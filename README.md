@@ -4,7 +4,7 @@ Ein kleines Online-Koop-Abenteuer für genau zwei Spieler im Browser.
 
 Nachts wachen zwei Spielzeugfiguren in einer Spielkiste auf. Jedes Fach der Kiste ist eine eigene Themenwelt, und wer dort den goldenen Schlüssel findet, schließt das nächste Fach auf. Spielbar ist bisher **Welt 1: die Pirateninsel** (etwa 15–20 Minuten) mit Strand, Schiffsfahrt, Schatzinsel und dem Kampf gegen die Riesenkrake.
 
-**▶ Jetzt spielen: https://suicidealone.github.io/spielkiste/**
+**▶ Jetzt spielen: https://suicidealone.github.io/deluxe_Spiel/**
 
 ## Zu zweit spielen
 
