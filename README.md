@@ -1,0 +1,35 @@
+# Die Spielkiste
+
+Ein kleines Online-Koop-Abenteuer für genau zwei Spieler im Browser.
+
+Nachts wachen zwei Spielzeugfiguren in einer Spielkiste auf. Jedes Fach der Kiste ist eine eigene Themenwelt, und wer dort den goldenen Schlüssel findet, schließt das nächste Fach auf. Spielbar ist bisher **Welt 1: die Pirateninsel** (etwa 15–20 Minuten) mit Strand, Schiffsfahrt, Schatzinsel und dem Kampf gegen die Riesenkrake.
+
+**▶ Jetzt spielen: https://suicidealone.github.io/spielkiste/**
+
+## Zu zweit spielen
+
+1. Eine Person öffnet den Link und klickt auf **„Raum erstellen“**.
+2. Sie schickt der zweiten Person den **Einladungslink** oder den 5-stelligen Raumcode, zum Beispiel über Discord.
+3. Die zweite Person öffnet den Einladungslink. Oder sie öffnet die Seite, klickt auf **„Raum beitreten“** und gibt den Code ein.
+4. Beide bauen ihre Figur und drücken **„Bereit!“**. Dann öffnet sich die Spielkiste: Pirateninsel anklicken, und los geht's.
+
+Der Spielstand (Checkpoints, Münzen, Hüte, Schlüssel) wird im Browser der Person gespeichert, die den Raum erstellt hat. Zum Weiterspielen erstellt am besten wieder dieselbe Person am selben PC den Raum.
+
+## Steuerung
+
+| Taste | Aktion |
+| --- | --- |
+| W A S D oder Pfeiltasten | Laufen |
+| E | Aktion, zum Beispiel High-Five; zum Wiederbeleben 2 Sekunden halten |
+| Q | Markierung setzen |
+| 1 – 4 | Emotes |
+| M | Musik an/aus |
+| Esc | Menü |
+
+Auf dem Schiff gibt es zwei Rollen: Am **Steuer** regeln W/S das Tempo und A/D die Richtung. An der **Kanone** zielt man mit der Maus und schießt per Klick, E lädt nach. Auf der Schatzinsel öffnet nur der **Kartenleser** mit K die Schatzkarte, und nur der **Gräber** hat die Schaufel (E halten).
+
+## Technik
+
+- Eine einzige `index.html` ohne Build-Schritt: Vanilla-JavaScript, alles mit Canvas gezeichnet, Töne und Musik per Web Audio.
+- Die beiden Browser verbinden sich direkt per WebRTC über [PeerJS](https://peerjs.com/), es gibt keinen eigenen Server. Der Browser, der den Raum erstellt, rechnet das Spiel; der zweite schickt nur seine Eingaben.
+- Lokal testen: im Projektordner `python -m http.server 8765` starten und http://localhost:8765 in zwei Browserfenstern öffnen.
