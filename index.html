@@ -117,7 +117,45 @@ body.im-spiel #leinwand{cursor:crosshair}
 #hud{position:absolute;inset:0;pointer-events:none;display:none}
 #hud.an{display:block}
 .hud-box{background:rgba(255,250,240,.94);border-radius:18px;box-shadow:0 5px 0 rgba(0,0,0,.15),0 10px 24px rgba(0,0,0,.22);padding:8px 14px;font-weight:900}
-#hud-muenzen{position:absolute;left:14px;top:12px;min-width:160px}
+#hud-links{position:absolute;left:14px;top:12px;display:flex;flex-direction:column;gap:8px;min-width:170px}
+#hud-team .team-zeile{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.55}
+#hud-team .team-zeile i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 2px #fff;flex:none}
+#hud-team .team-zeile b{flex:1;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.herzen span{font-size:17px;margin-left:1px}.herzen .voll{color:#ff4d6a}.herzen .leer{color:#ddd2ea}
+.herzen em{font-style:normal;color:#e2462f;font-size:12px}
+#hud-schiff,#hud-rolle{display:none}
+#hud[data-ab="schiff"] #hud-schiff{display:block}
+#hud[data-ab="schiff"] #hud-team,#hud[data-ab="schiff"] #hud-tasten{display:none}
+.schiff-zeile{display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
+.hp{flex:1;height:11px;border-radius:6px;background:#eadff5;overflow:hidden;min-width:90px}
+.hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#43be63,#8fe36b);border-radius:6px;transition:width .3s}
+.hp i.knapp{background:linear-gradient(90deg,#ef5a48,#ff9a5b)}
+.route{margin-top:7px;font-size:11px;color:var(--tinte2);display:flex;align-items:center;gap:6px}
+.routen-linie{position:relative;flex:1;height:4px;border-radius:2px;background:repeating-linear-gradient(90deg,#c9b8e0 0 6px,transparent 6px 10px);min-width:80px}
+.routen-linie i{position:absolute;top:-10px;left:0;transform:translateX(-50%);font-style:normal;font-size:14px;transition:left .3s}
+#hud-rolle{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);align-items:center;gap:12px;font-size:13px;font-weight:800;padding:9px 16px;white-space:nowrap}
+#hud[data-ab="schiff"] #hud-rolle:not(:empty){display:flex}
+.rollen-name{font-size:16px;font-weight:900}
+.gashebel{width:90px;height:10px;border-radius:6px;background:#eadff5;overflow:hidden}
+.gashebel i{display:block;height:100%;background:linear-gradient(90deg,#4d8ff0,#79b2ff);border-radius:6px}
+.kugeln b{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:3px;vertical-align:middle;background:radial-gradient(circle at 35% 30%,#8a8496,#1d1a24);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.kugeln b.leer{background:#e4dcef;box-shadow:inset 0 1px 2px rgba(0,0,0,.2)}
+.ladebalken{width:70px;height:8px;border-radius:5px;background:#eadff5;overflow:hidden}
+.ladebalken i{display:block;height:100%;background:linear-gradient(90deg,#ffd84a,#f7a21a)}
+.tasten-info{color:var(--tinte2)}.partner-info{color:var(--tinte2);border-left:2px solid #e6dcf2;padding-left:12px}
+/* Rollenwahl */
+.rollen-karte{width:min(720px,96vw);text-align:center}
+.rollen{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.rolle{width:250px;border:0;border-radius:22px;background:#f6f0fd;padding:14px;cursor:pointer;box-shadow:0 5px 0 #d8cbea;transition:transform .1s;color:var(--tinte)}
+.rolle:hover{transform:translateY(-3px)}
+.rolle.meine{background:#fff0bd;box-shadow:0 5px 0 #dcaa2c,0 0 0 4px #e2a31a}
+.rolle h3{margin:6px 0 4px;font-size:22px;font-weight:900}
+.rolle ul{list-style:none;padding:0;margin:0 0 8px;font-weight:700;font-size:14px;color:var(--tinte2);line-height:1.6}
+.rollen-bild{width:180px;height:130px;display:block;margin:0 auto}
+.wer{min-height:28px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.chip{color:#fff;font-weight:900;font-size:13px;padding:4px 10px;border-radius:12px;box-shadow:0 2px 0 rgba(0,0,0,.2);text-shadow:0 1px 0 rgba(0,0,0,.2)}
+.rollen-status{margin-top:12px;font-weight:900;min-height:1.4em;font-size:17px}
+.gross-symbol{font-size:56px;line-height:1.1}
 .muenzzeile{display:flex;align-items:center;gap:9px;font-size:26px;line-height:1}
 .muenzsymbol{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fffbd0 0 14%,#ffd84a 32%,#eaa514 74%,#b97a04);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),0 2px 0 rgba(0,0,0,.2)}
 .muenzzeile.ploppt{animation:ploppen .3s ease-out}
@@ -226,9 +264,16 @@ body.im-spiel #leinwand{cursor:crosshair}
 
   <!-- ═══ HUD (im Spiel) ═══ -->
   <div id="hud">
-    <div class="hud-box" id="hud-muenzen">
-      <div class="muenzzeile" id="hud-muenzzeile"><span class="muenzsymbol"></span><span id="hud-muenzzahl">0</span></div>
-      <div class="hutfortschritt" id="hud-hut"></div>
+    <div id="hud-links">
+      <div class="hud-box" id="hud-muenzen">
+        <div class="muenzzeile" id="hud-muenzzeile"><span class="muenzsymbol"></span><span id="hud-muenzzahl">0</span></div>
+        <div class="hutfortschritt" id="hud-hut"></div>
+      </div>
+      <div class="hud-box" id="hud-team"></div>
+      <div class="hud-box" id="hud-schiff">
+        <div class="schiff-zeile"><span>⛵ Schiff</span><span class="hp"><i id="hud-hp-balken"></i></span><span id="hud-hp-text">100 %</span></div>
+        <div class="route"><span>Strand</span><span class="routen-linie"><i id="hud-route-schiff">⛵</i></span><span>Schatzinsel</span></div>
+      </div>
     </div>
     <div class="hud-box" id="hud-hinweis"></div>
     <div id="hud-rechts">
@@ -243,6 +288,7 @@ body.im-spiel #leinwand{cursor:crosshair}
       <span><span class="taste">M</span>Musik</span>
       <span><span class="taste">Esc</span>Menü</span>
     </div>
+    <div class="hud-box" id="hud-rolle"></div>
   </div>
   <div id="toasts"></div>
   <div id="titelkarte"><span class="band" id="titelkarte-band"></span><span class="unter" id="titelkarte-unter"></span></div>
@@ -252,6 +298,30 @@ body.im-spiel #leinwand{cursor:crosshair}
     <div class="mond">🌙</div>
     <p id="intro-1">Mitternacht im Kinderzimmer …</p>
     <p id="intro-2">In der Spielkiste erwachen zwei kleine Figuren.</p>
+  </section>
+
+  <!-- ═══ Rollenwahl (vor Abschnitten mit verteilten Aufgaben) ═══ -->
+  <section class="bildschirm overlay" id="ov-rollen">
+    <div class="karte rollen-karte">
+      <h2 id="rollen-titel">Wer übernimmt was?</h2>
+      <p>Klickt auf die Rolle, die ihr übernehmen wollt – und sprecht euch ab!</p>
+      <div class="rollen" id="rollen-liste"></div>
+      <div class="rollen-status" id="rollen-status"></div>
+      <div class="knopfreihe"><button class="knopf lila klein" id="k-rollen-zufall">🎲 Zufällig verteilen</button></div>
+    </div>
+  </section>
+
+  <!-- ═══ Ziel der Schiffsfahrt ═══ -->
+  <section class="bildschirm overlay" id="ov-ziel">
+    <div class="karte schmal mitte">
+      <div class="gross-symbol">🏝️</div>
+      <h2>Land in Sicht!</h2>
+      <p>Ihr habt die Schatzinsel erreicht! Hier endet Meilenstein 2 – als Nächstes kommt die Schatzsuche.</p>
+      <div class="knopfreihe">
+        <button class="knopf grau" id="k-ziel-weiter">Weiter herumsegeln</button>
+        <button class="knopf gelb" id="k-ziel-neu">Welt 1 von vorn</button>
+      </div>
+    </div>
   </section>
 
   <!-- ═══ Warten auf Mitspieler / Verbindung verloren ═══ -->
@@ -323,7 +393,7 @@ body.im-spiel #leinwand{cursor:crosshair}
    1. KONFIGURATION & SPIELDATEN
    ════════════════════════════════════════════════════════════════════ */
 const KONFIG = Object.freeze({
-  version: 'm1.0',                      // muss bei Host und Gast gleich sein
+  version: 'm2.0',                      // muss bei Host und Gast gleich sein
   peerPraefix: 'spielkiste-dsk-7q2w-',  // eindeutiges Präfix: PeerJS-ID = Präfix + Raumcode
   codeZeichen: '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', // ohne verwechselbare Zeichen (0/O, 1/I)
   codeLaenge: 5,
@@ -346,6 +416,12 @@ const KONFIG = Object.freeze({
   introZeit: 4.6,
   ballRadius: 14,
   muenzRadius: 30,
+  herzen: 3,                    // Herzen pro Figur
+  unverwundbar: 1.6,            // s nach einem Treffer
+  wiederbelebenZeit: 2.0,       // s E halten
+  wiederbelebenAbstand: 76,     // gemessen von der Körpermitte der liegenden Figur
+  plattenRadius: 30,
+  krabbenRadius: 16,
 });
 
 const HAUTTOENE = ['#ffe3cf', '#f7cba6', '#dca27a', '#ae7048', '#734a2e'];
@@ -514,7 +590,9 @@ function neuerSpielstand() {
     muenzenGesamt: 0,          // alle jemals gesammelten Münzen des Teams (schaltet Hüte frei)
     huete: START_HUETE.slice(), // freigeschaltete Kopfbedeckungen
     highFives: 0,
-    welt1: { abschnitt: 'strand', checkpoint: 'start', muenzen: [], tutorial: neuesTutorial(), introGesehen: false },
+    // Fortschritt in Welt 1: Abschnitt ('strand' | 'schiff'), Checkpoint ('start' | 'nord' | 'see0'…'see3'),
+    // gesammelte Münzen am Strand (ids) und auf dem Meer (Index)
+    welt1: { abschnitt: 'strand', checkpoint: 'start', muenzen: [], seeMuenzen: [], tutorial: neuesTutorial(), introGesehen: false },
   };
 }
 // Spielstand des Hosts (Checkpoints, Münzen, Hüte) – wird in localStorage gesichert
@@ -528,8 +606,11 @@ const Spielstand = {
       if (Array.isArray(roh.huete)) n.huete = [...new Set([...START_HUETE, ...roh.huete.filter((h) => HUT_NACH_ID[h])])];
       n.highFives = roh.highFives | 0;
       const w = roh.welt1 || {};
-      n.welt1.abschnitt = w.abschnitt === 'strand' ? w.abschnitt : 'strand';
+      n.welt1.abschnitt = w.abschnitt === 'schiff' ? 'schiff' : 'strand';
+      const cpGueltig = n.welt1.abschnitt === 'schiff' ? /^see[0-3]$/ : /^(start|nord)$/;
+      n.welt1.checkpoint = cpGueltig.test(w.checkpoint) ? w.checkpoint : n.welt1.abschnitt === 'schiff' ? 'see0' : 'start';
       n.welt1.muenzen = Array.isArray(w.muenzen) ? w.muenzen.filter(Number.isInteger) : [];
+      n.welt1.seeMuenzen = Array.isArray(w.seeMuenzen) ? w.seeMuenzen.filter(Number.isInteger) : [];
       n.welt1.introGesehen = !!w.introGesehen;
       const t = w.tutorial || {};
       n.welt1.tutorial = {
@@ -595,7 +676,7 @@ const Sound = (() => {
   // Ein Ton mit kurzer Hüllkurve (Anschlag → exponentielles Abklingen)
   function ton(o) {
     const t0 = o.t != null ? o.t : ac.currentTime + (o.start || 0);
-    const a = o.angriff ?? 0.005, d = o.dauer ?? 0.2, l = o.laut ?? 0.2;
+    const a = o.angriff ?? 0.005, d = o.dauer ?? 0.2, l = o.laut ?? 0.2, h = o.halten || 0;   // halten: Ton bleibt stehen (Akkordeon)
     const osz = ac.createOscillator();
     osz.type = o.typ || 'sine';
     osz.frequency.setValueAtTime(o.f, t0);
@@ -603,11 +684,12 @@ const Sound = (() => {
     const g = ac.createGain();
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.exponentialRampToValueAtTime(l, t0 + a);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + d);
+    if (h) g.gain.setValueAtTime(l, t0 + a + h);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + h + d);
     let knoten = osz;
     if (o.filter) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.filter; osz.connect(f); knoten = f; }
     knoten.connect(g); g.connect(o.bus || sfxBus);
-    osz.start(t0); osz.stop(t0 + a + d + 0.03);
+    osz.start(t0); osz.stop(t0 + a + h + d + 0.03);
   }
   // Gefiltertes Rauschen (Platsch, Klatschen, Shaker …)
   function rauschen(o) {
@@ -667,12 +749,38 @@ const Sound = (() => {
     verbunden() { [72, 79, 84].forEach((m, i) => ton({ f: N(m), start: i * 0.09, dauer: 0.3, laut: 0.11 })); },
     getrennt() { [79, 72].forEach((m, i) => ton({ f: N(m), start: i * 0.14, dauer: 0.35, laut: 0.11 })); },
     aufwachen() { ton({ f: 180, fEnde: 720, gleiten: 0.22, dauer: 0.3, laut: 0.15 }); ton({ typ: 'triangle', f: 360, fEnde: 1080, gleiten: 0.2, start: 0.08, dauer: 0.25, laut: 0.05 }); },
+    // ── Meilenstein 2 ──
+    platteAn() { ton({ typ: 'triangle', f: 330, fEnde: 210, gleiten: 0.06, dauer: 0.09, laut: 0.16 }); rauschen({ filterTyp: 'bandpass', f: 900, q: 2, dauer: 0.05, laut: 0.12 }); },
+    platteAus() { ton({ typ: 'triangle', f: 240, fEnde: 360, gleiten: 0.06, dauer: 0.08, laut: 0.1 }); },
+    tor() { rauschen({ filterTyp: 'bandpass', f: 480, fEnde: 900, q: 6, dauer: 0.45, laut: 0.14 }); ton({ typ: 'sawtooth', f: 92, fEnde: 70, dauer: 0.35, laut: 0.03, filter: 400 }); },
+    autsch() { ton({ typ: 'square', f: 520, fEnde: 250, gleiten: 0.15, dauer: 0.18, laut: 0.07, filter: 1800 }); rauschen({ filterTyp: 'bandpass', f: 2500, q: 3, dauer: 0.06, laut: 0.15 }); },
+    umgefallen() { [67, 63, 60, 55].forEach((m, i) => ton({ typ: 'triangle', f: N(m), start: i * 0.13, dauer: 0.22, laut: 0.1 })); },
+    wiederbelebt() { [60, 64, 67, 72, 76].forEach((m, i) => ton({ f: N(m), start: i * 0.06, dauer: 0.35, laut: 0.09 })); },
+    neustart() { ton({ f: N(72), fEnde: N(60), gleiten: 0.4, dauer: 0.45, laut: 0.1 }); },
+    checkpoint() { [76, 79, 84].forEach((m, i) => ton({ typ: 'triangle', f: N(m), start: i * 0.1, dauer: 0.3, laut: 0.12 })); ton({ f: N(91), start: 0.3, dauer: 0.6, laut: 0.06 }); },
+    glocke() { for (let i = 0; i < 2; i++) { ton({ f: 1180, start: i * 0.32, dauer: 1.1, laut: 0.11 }); ton({ f: 1180 * 2.76, start: i * 0.32, dauer: 0.5, laut: 0.03 }); ton({ f: 1180 * 5.4, start: i * 0.32, dauer: 0.25, laut: 0.012 }); } },
+    nachladen() { rauschen({ filterTyp: 'bandpass', f: 1400, q: 4, dauer: 0.05, laut: 0.18 }); rauschen({ filterTyp: 'bandpass', f: 2000, q: 4, start: 0.25, dauer: 0.05, laut: 0.18 }); },
+    geladen() { ton({ typ: 'square', f: N(79), dauer: 0.05, laut: 0.05, filter: 2500 }); ton({ typ: 'square', f: N(84), start: 0.06, dauer: 0.1, laut: 0.05, filter: 2500 }); },
+    holz(staerke = 1) {
+      rauschen({ filterTyp: 'lowpass', f: 900, fEnde: 200, dauer: 0.35, laut: 0.4 * staerke });
+      ton({ typ: 'triangle', f: 140, fEnde: 70, dauer: 0.3, laut: 0.25 * staerke });
+      rauschen({ filterTyp: 'bandpass', f: 2400, q: 2, start: 0.03, dauer: 0.12, laut: 0.12 * staerke });
+    },
+    gurgeln() { for (let i = 0; i < 4; i++) ton({ f: 180 + Math.random() * 160, fEnde: 420 + Math.random() * 200, gleiten: 0.05, start: i * 0.06, dauer: 0.06, laut: 0.06 }); },
+    krach() { this.holz(1.1); this.platsch(); },
+    repariert() { [72, 76, 79, 84, 88].forEach((m, i) => ton({ typ: 'triangle', f: N(m), start: i * 0.05, dauer: 0.25, laut: 0.08 })); rauschen({ filterTyp: 'highpass', f: 5000, dauer: 0.3, laut: 0.05 }); },
+    sinkt() {
+      ton({ f: 300, fEnde: 60, gleiten: 1.6, dauer: 1.8, laut: 0.18 });
+      for (let i = 0; i < 6; i++) ton({ f: 300 + Math.random() * 300, fEnde: 700, gleiten: 0.06, start: 0.3 + i * 0.22, dauer: 0.06, laut: 0.05 });
+      this.platsch();
+    },
   };
   function spiele(name, ...args) { if (!aktiv() || !effekte[name]) return; try { effekte[name](...args); } catch (e) { /* Audio ist nur Schmuck */ } }
 
   // ── Musik: kleiner Schrittsequenzer (6/8-Takt) mit Spieluhr, Bass und Shaker ──
   // Eigene Komposition: ein sanftes Piraten-Wiegenlied in G-Dur.
-  const AKKORD = { G: ['G2', 'D3', 'G3', 'B3'], C: ['C3', 'G3', 'C4', 'E4'], D: ['D3', 'A3', 'D4', 'F#4'], Em: ['E2', 'B2', 'E3', 'G3'], Am: ['A2', 'E3', 'A3', 'C4'] };
+  const AKKORD = { G: ['G2', 'D3', 'G3', 'B3'], C: ['C3', 'G3', 'C4', 'E4'], D: ['D3', 'A3', 'D4', 'F#4'], Em: ['E2', 'B2', 'E3', 'G3'], Am: ['A2', 'E3', 'A3', 'C4'],
+    Dm: ['D2', 'A2', 'D3', 'F3'], A: ['A2', 'E3', 'A3', 'C#4'], Bb: ['Bb2', 'F3', 'Bb3', 'D4'] };
   const STUECKE = {
     strand: {
       achtel: 0.27,
@@ -686,6 +794,21 @@ const Sound = (() => {
         [['C5', 1], ['D5', 1], ['E5', 1], ['A4', 2], ['C5', 1]], [['B4', 1], ['C5', 1], ['B4', 1], ['A4', 3]],
         [['G4', 1], ['A4', 1], ['B4', 1], ['C5', 2], ['E5', 1]], [['D5', 2], ['B4', 1], ['G4', 2], ['B4', 1]],
         [['A4', 2], ['B4', 1], ['C5', 2], ['F#4', 1]], [['G4', 5], [null, 1]],
+      ],
+    },
+    // Eigene Komposition: ein flottes Seemannslied in d-Moll mit Akkordeon
+    schiff: {
+      achtel: 0.19, instrument: 'akkordeon',
+      akkorde: ['Dm', 'C', 'Dm', 'A', 'Dm', 'C', 'A', 'Dm', 'Bb', 'C', 'Dm', 'A', 'Bb', 'C', 'A', 'Dm'],
+      melodie: [
+        [['D5', 1], ['D5', 1], ['D5', 1], ['F5', 2], ['D5', 1]], [['E5', 1], ['E5', 1], ['E5', 1], ['G5', 2], ['E5', 1]],
+        [['F5', 2], ['E5', 1], ['D5', 2], ['C5', 1]], [['A4', 3], ['C#5', 2], ['E5', 1]],
+        [['D5', 1], ['E5', 1], ['F5', 1], ['A5', 2], ['F5', 1]], [['G5', 2], ['E5', 1], ['C5', 2], ['E5', 1]],
+        [['E5', 2], ['C#5', 1], ['A4', 2], ['C#5', 1]], [['D5', 5], [null, 1]],
+        [['D5', 2], ['F5', 1], ['Bb4', 2], ['D5', 1]], [['E5', 2], ['G5', 1], ['C5', 2], ['E5', 1]],
+        [['F5', 1], ['E5', 1], ['D5', 1], ['A5', 2], ['F5', 1]], [['E5', 3], ['C#5', 3]],
+        [['F5', 2], ['D5', 1], ['Bb4', 2], ['D5', 1]], [['G5', 2], ['E5', 1], ['C5', 2], ['G4', 1]],
+        [['A4', 1], ['C#5', 1], ['E5', 1], ['A5', 2], ['G5', 1]], [['F5', 1], ['E5', 1], ['D5', 3], [null, 1]],
       ],
     },
   };
@@ -721,7 +844,8 @@ const Sound = (() => {
   function schrittSpielen(s, i, t) {
     const pos = i % 6, akk = s.akkordMidi[Math.floor(i / 6)];
     const noten = s.noten.get(i);
-    if (noten) for (const [m, l] of noten) spieluhr(m, t, l * s.achtel);
+    if (noten) for (const [m, l] of noten) (s.instrument === 'akkordeon' ? akkordeon : spieluhr)(m, t, l * s.achtel);
+    if (s.instrument === 'akkordeon' && pos === 3) ton({ t, f: 130, fEnde: 55, gleiten: 0.08, angriff: 0.002, dauer: 0.11, laut: 0.08, bus: musikBus });
     if (pos === 0) bass(akk[0], t, s.achtel * 2.7);
     if (pos === 3) bass(akk[1], t, s.achtel * 2.7);
     if (pos === 1 || pos === 4) begleitung(akk[2], t);
@@ -734,6 +858,12 @@ const Sound = (() => {
     ton({ t, f, angriff: 0.003, dauer: 0.9 + dauer * 0.5, laut: 0.09, bus: musikBus });
     ton({ t, f: f * 2, angriff: 0.002, dauer: 0.4, laut: 0.028, bus: musikBus });
     ton({ t, f: f * 3.01, angriff: 0.002, dauer: 0.18, laut: 0.01, bus: musikBus });
+  }
+  function akkordeon(m, t, dauer) {        // Akkordeon: zwei leicht verstimmte Sägezähne + leiser Grundton
+    const f = N(m), h = Math.max(0.05, dauer * 0.85 - 0.03);
+    ton({ t, typ: 'sawtooth', f, angriff: 0.02, halten: h, dauer: 0.08, laut: 0.032, filter: 1700, bus: musikBus });
+    ton({ t, typ: 'sawtooth', f: f * 1.004, angriff: 0.02, halten: h, dauer: 0.08, laut: 0.026, filter: 1500, bus: musikBus });
+    ton({ t, typ: 'square', f: f * 0.5, angriff: 0.02, halten: h, dauer: 0.08, laut: 0.01, filter: 900, bus: musikBus });
   }
   function bass(m, t, dauer) { ton({ t, typ: 'triangle', f: N(m), angriff: 0.01, dauer, laut: 0.12, filter: 650, bus: musikBus }); }
   function begleitung(m, t) { ton({ t, typ: 'triangle', f: N(m), angriff: 0.006, dauer: 0.28, laut: 0.03, bus: musikBus }); }
@@ -934,7 +1064,7 @@ const Netz = (() => {
       const timer = setTimeout(() => { if (!fertig) { fertig = true; nein({ type: 'zeit' }); } }, KONFIG.beitrittTimeout);
       const versuch = (c) => {
         let p;
-        try { p = new window.Peer(peerId(c), { debug: 1 }); } catch (e) { fertig = true; clearTimeout(timer); nein({ type: 'browser-incompatible' }); return; }
+        try { p = new window.Peer(peerId(c), { debug: 0 }); } catch (e) { fertig = true; clearTimeout(timer); nein({ type: 'browser-incompatible' }); return; }
         p.on('open', () => { if (fertig) { p.destroy(); return; } fertig = true; clearTimeout(timer); peer = p; code = c; peerAnmelden(p); ok(c); });
         p.on('connection', (neu) => { if (peer === p) neueVerbindung(neu); });
         p.on('error', (err) => {
@@ -998,7 +1128,7 @@ const Netz = (() => {
       if (peer && !peer.destroyed && peer.disconnected) { try { peer.reconnect(); peer.once('open', verbinden); return; } catch (e) {} }
       if (peer) { try { peer.destroy(); } catch (e) {} }
       let p;
-      try { p = new window.Peer({ debug: 1 }); } catch (e) { ende({ type: 'browser-incompatible' }); return; }
+      try { p = new window.Peer({ debug: 0 }); } catch (e) { ende({ type: 'browser-incompatible' }); return; }
       peer = p;
       peerAnmelden(p);
       p.on('open', () => { if (peer === p) verbinden(); });
@@ -1031,9 +1161,9 @@ const Netz = (() => {
 })();
 
 /* ════════════════════════════════════════════════════════════════════
-   8. WELT – Leveldaten des Strands (bei Host und Gast identisch)
-   Koordinaten in Welteinheiten. (0,0) ist die linke obere Ecke der
-   Meeres-Wanne des Spielsets; drumherum liegt der Kinderzimmer-Teppich.
+   8. WELT – Leveldaten (bei Host und Gast identisch)
+   Koordinaten in Welteinheiten. (0,0) ist jeweils die linke obere Ecke der
+   Meeres-Wanne eines Spielsets; drumherum liegt der Kinderzimmer-Teppich.
    ════════════════════════════════════════════════════════════════════ */
 
 // ── Geometrie für Kollisionen ──
@@ -1102,6 +1232,7 @@ function kollidieren(w, x, y, r) {
   return [x, y];
 }
 
+// ── Abschnitt 1: der Strand ──
 // Küstenlinie (Kontrollpunkte im Uhrzeigersinn): Hauptinsel im Süden, schmale
 // Landenge mit Palisade im Nordosten, kleine Halbinsel mit Steg im Norden.
 const STRAND_PUNKTE = [
@@ -1120,6 +1251,14 @@ const WELT = (() => {
     begehbar: [{ x: 1470, y: 96, w: 64, h: 250 }],   // der Holzsteg
     steg: { x: 1470, y: 96, w: 64, h: 250 },
     spawn: [{ x: 690, y: 1215 }, { x: 772, y: 1232 }],
+    checkpoints: {
+      start: [{ x: 690, y: 1215 }, { x: 772, y: 1232 }],
+      nord: [{ x: 1462, y: 522 }, { x: 1548, y: 522 }],
+    },
+    einstieg: { x: 1470, y: 96, w: 64, h: 116 },          // Ende des Stegs: hier geht es an Bord
+    schiffDeko: { x: 1612, y: 182, w: -Math.PI / 2 },       // das Schiff liegt am Steg
+    platten: [{ x: 1440, y: 724 }, { x: 1405, y: 470 }],    // Druckplatten vor und hinter dem Tor
+    krabben: [{ x0: 1475, x1: 1650, y: 445, v: 60 }, { x0: 1425, x1: 1655, y: 372, v: 74 }],
     ballStart: { x: 640, y: 1330 },
     kreise: [], boxen: [], deko: [], boden: [], lichter: [], schilder: [], muenzen: [], wellen: [],
     mitte: { x: 1100, y: 1150 },
@@ -1136,7 +1275,7 @@ const WELT = (() => {
   // Palmen
   palme(430, 1010, 138, -0.12); palme(360, 1430, 120, 0.12); palme(690, 1590, 142, 0.05);
   palme(1150, 790, 152, -0.1); palme(1460, 1560, 130, 0.12); palme(1810, 960, 146, -0.12);
-  palme(1760, 1360, 126, 0.08); palme(1372, 390, 120, 0.12); palme(1700, 428, 132, -0.1);
+  palme(1760, 1360, 126, 0.08); palme(1330, 428, 118, 0.14); palme(1712, 470, 128, -0.12);
   // Felsen
   fels(1262, 1555, 1.2); fels(1307, 1590, 0.7); fels(1870, 1160, 1.0); fels(320, 1262, 0.9);
   fels(1720, 790, 0.8); fels(560, 805, 0.85);
@@ -1145,9 +1284,8 @@ const WELT = (() => {
   deko.push({ typ: 'eimer', x: 988, y: 952 }); kreise.push({ x: 988, y: 946, r: 13 });
   deko.push({ typ: 'feuer', x: 1060, y: 1215 }); kreise.push({ x: 1060, y: 1208, r: 30 });
   W.lichter.push({ x: 1060, y: 1190, r: 260, staerke: 0.7 });
-  // Kisten und Fässer an der Palisade, ein paar auch auf der Nord-Halbinsel
+  // Kisten und Fässer vor der Palisade
   kiste(1395, 642); kiste(1362, 702); fass(1615, 640); fass(1650, 702);
-  kiste(1415, 470); fass(1630, 468); fass(1660, 500);
   // Palisade mit Tor (quer über die Landenge)
   const ZAUN_Y = 575;
   for (let x = 1330; x <= 1430; x += 20) deko.push({ typ: 'pfosten', x, y: ZAUN_Y, h: 56 + ((x * 7) % 9), dick: 9 });
@@ -1159,15 +1297,17 @@ const WELT = (() => {
   boxen.push({ x: 1316, y: ZAUN_Y - 12, w: 152, h: 24 }, { x: 1542, y: ZAUN_Y - 12, w: 170, h: 24 });
   boxen.push({ x: 1466, y: ZAUN_Y - 12, w: 78, h: 24, schalter: 'tor' });
   fackel(1440, 602); fackel(1572, 602);
+  W.lichter.push({ x: 1510, y: 140, r: 150, staerke: 0.45 });     // Laterne am Schiff
   // Hinweisschilder (Tutorial)
   schild(610, 1105, ['W', 'A', 'S', 'D'], 'Laufen. Sammelt zusammen alle Münzen am Strand ein!');
   schild(880, 1352, ['1', '2', '3', '4'], 'Emotes: Herz · Lachen · „Hilfe!“ · „Hier!“');
   schild(1238, 990, ['Q'], 'Setzt eine Markierung dort, wo eure Maus gerade zeigt.');
   schild(1168, 1338, ['E'], 'Stellt euch nebeneinander und drückt beide E: High-Five!');
   schild(700, 1385, ['M', 'Esc'], 'M schaltet die Musik an/aus. Esc öffnet das Menü.');
-  schild(1505, 662, [], 'Das Tor ist noch verschlossen … Hier geht es bald weiter!');
+  schild(1590, 694, [], 'Druckplatten! Solange jemand auf einer Platte steht, bleibt das Tor offen.');
+  schild(1650, 530, ['E'], 'Krabben zwicken! Wer umfällt, wird wiederbelebt: hinlaufen und E 2 Sekunden halten.');
 
-  // ── Münzen (30 Stück) ──
+  // ── Münzen (33 Stück) ──
   const m = [
     [850, 1215], [905, 1205], [960, 1195],                                   // Spur vom Start
     [1138, 1260], [1060, 1305], [982, 1262], [990, 1150], [1060, 1122], [1138, 1170], // Ring ums Lagerfeuer
@@ -1178,19 +1318,21 @@ const WELT = (() => {
     [1335, 1528],                                                             // versteckt hinter den Felsen
     [1505, 712], [1455, 765], [1555, 765],                                    // vor dem Tor
     [1320, 1150], [1420, 1262], [1250, 1385], [640, 1452],                    // Mitte & Handtuch
+    [1560, 405], [1452, 410], [1600, 338],                                    // bei den Krabben
   ];
   m.forEach(([x, y], i) => W.muenzen.push({ id: i, x, y }));
 
   // ── flache Deko auf dem Sand (deterministisch gewürfelt) ──
   const rnd = zufallsGen(4242);
   const frei = (x, y, abstand) => kreise.every((k) => Math.hypot(k.x - x, k.y - y) > k.r + abstand)
-    && boxen.every((b) => boxAbstand(b, x, y).d < -abstand) && W.muenzen.every((mm) => Math.hypot(mm.x - x, mm.y - y) > 26);
+    && boxen.every((b) => boxAbstand(b, x, y).d < -abstand) && W.muenzen.every((mm) => Math.hypot(mm.x - x, mm.y - y) > 26)
+    && W.platten.every((p) => Math.hypot(p.x - x, p.y - y) > 48);
   const streuen = (anzahl, minRand, maxRand, abstand, erzeugen) => {
     let n = 0, versuche = 0;
     while (n < anzahl && versuche++ < 4000) {
       const x = 260 + rnd() * 1720, y = 280 + rnd() * 1460;
       const a = polygonAbstand(W.insel, x, y);
-      if (a.d < minRand || a.d > maxRand || !frei(x, y, abstand) || y < ZAUN_Y + 30 && y > ZAUN_Y - 60) continue;
+      if (a.d < minRand || a.d > maxRand || !frei(x, y, abstand) || (y < ZAUN_Y + 30 && y > ZAUN_Y - 60)) continue;
       W.boden.push(erzeugen(x, y)); n++;
     }
   };
@@ -1204,21 +1346,92 @@ const WELT = (() => {
   while (W.wellen.length < 120 && versuche++ < 5000) {
     const x = 80 + rnd() * 2440, y = 80 + rnd() * 1840;
     if (polygonAbstand(W.insel, x, y).d > -70) continue;
-    if (x > 1430 && x < 1580 && y < 360) continue;   // nicht unter dem Steg
+    if (x > 1430 && x < 1690 && y < 380) continue;   // nicht unter Steg und Schiff
     W.wellen.push({ x, y, l: 10 + rnd() * 14, ph: rnd() * TAU, v: 0.4 + rnd() * 0.6 });
   }
   return W;
 })();
 
+// ── Abschnitt 2: der Seeweg zur Schatzinsel (eine lange Meeres-Wanne) ──
+const INSEL_PUNKTE = [[180, 700], [260, 430], [520, 230], [900, 170], [1280, 220], [1560, 400], [1660, 700],
+  [1600, 960], [1380, 1110], [1000, 1170], [640, 1150], [340, 1020]];
+const STARTSTRAND_PUNKTE = [[120, 12660], [200, 12480], [460, 12410], [800, 12450], [1100, 12455], [1400, 12405], [1640, 12470], [1700, 12660]];
+const WELT_SEE = (() => {
+  const S = {
+    name: 'See',
+    wanne: { x: 0, y: 0, w: 1800, h: 12600, r: 170 },
+    mitteX: 900,
+    start: { x: 900, y: 12150 },
+    zielY: 1360,                                    // nördlich davon: Schatzinsel erreicht
+    insel: catmullRom(INSEL_PUNKTE, 8),
+    startStrand: catmullRom(STARTSTRAND_PUNKTE, 8),
+    stege: [{ x: 870, y: 12236, w: 60, h: 210 }, { x: 870, y: 1150, w: 60, h: 170 }],
+    felsen: [], strudel: [], floesse: [], muenzen: [], faesser: [], bojen: [], wellen: [], palmen: [],
+  };
+  const fels = (x, y, r) => S.felsen.push({ typ: 'fels', x, y, r, s: r / 30, seed: (x * 7 + y) % 997 });
+  // A: Felsen-Slalom
+  fels(560, 11050, 95); fels(1260, 10620, 115); fels(640, 10180, 100); fels(1180, 9820, 85); fels(380, 9620, 75); fels(1480, 9480, 90);
+  // B: Krabben-Flöße
+  fels(900, 8250, 75); fels(300, 7650, 70); fels(1520, 8000, 80);
+  S.floesse.push({ x: 380, y: 8850 }, { x: 1420, y: 8550 }, { x: 560, y: 7900 }, { x: 1330, y: 7550 });
+  // C: Strudel
+  S.strudel.push({ x: 600, y: 6400, r: 230 }, { x: 1260, y: 5750, r: 250 }, { x: 520, y: 5100, r: 210 });
+  fels(1520, 6600, 85); fels(1020, 5150, 70);
+  S.floesse.push({ x: 1450, y: 6250 }, { x: 300, y: 5650 });
+  // D: Finale vor der Insel
+  fels(420, 4050, 105); fels(1360, 3650, 120); fels(820, 3150, 90); fels(1460, 2650, 85); fels(360, 2350, 95); fels(1050, 1900, 70);
+  S.strudel.push({ x: 930, y: 2650, r: 190 });
+  S.floesse.push({ x: 1300, y: 4250 }, { x: 480, y: 3450 }, { x: 1250, y: 2950 }, { x: 650, y: 2150 }, { x: 1420, y: 1850 });
+  // Checkpoint-Bojen und Reparatur-Fässer
+  S.bojen.push({ y: 9250 }, { y: 7000 }, { y: 4620 });
+  S.faesser.push({ x: 900, y: 7180 }, { x: 900, y: 4800 }, { x: 1120, y: 3380 });
+  // Münzketten zwischen den Hindernissen
+  const kette = (x0, y0, x1, y1, n) => { for (let i = 0; i < n; i++) S.muenzen.push({ x: lerp(x0, x1, i / (n - 1)), y: lerp(y0, y1, i / (n - 1)) }); };
+  kette(900, 11850, 900, 11450, 4); kette(950, 10900, 950, 10450, 3); kette(860, 9700, 860, 9420, 3);
+  kette(1100, 8620, 1100, 8320, 3); kette(900, 6900, 900, 6720, 2); kette(930, 6020, 930, 5520, 4);
+  kette(1150, 4480, 1000, 4220, 3); kette(1100, 2420, 1250, 2120, 3); kette(700, 1720, 900, 1520, 3);
+  // Palmen auf Startstrand und Schatzinsel (Deko)
+  for (const [x, y, h, n] of [[300, 12560, 120, 0.1], [1500, 12545, 130, -0.1], [500, 640, 140, 0.08], [1250, 560, 150, -0.1],
+    [900, 420, 130, 0.05], [1430, 880, 120, -0.12], [380, 930, 125, 0.1], [700, 990, 110, -0.06]]) S.palmen.push({ typ: 'palme', x, y, h, neig: n, seed: (x * 7 + y * 13) % 997 });
+  // Wellen-Glanzlichter
+  const rnd = zufallsGen(777);
+  let versuche = 0;
+  while (S.wellen.length < 650 && versuche++ < 9000) {
+    const x = 70 + rnd() * 1660, y = 70 + rnd() * 12460;
+    if (y < 1300 && polygonAbstand(S.insel, x, y).d > -60) continue;
+    if (y > 12300 && polygonAbstand(S.startStrand, x, y).d > -60) continue;
+    if (S.felsen.some((f) => Math.hypot(f.x - x, f.y - y) < f.r + 30)) continue;
+    S.wellen.push({ x, y, l: 10 + rnd() * 14, ph: rnd() * TAU, v: 0.4 + rnd() * 0.6 });
+  }
+  return S;
+})();
+
 /* ════════════════════════════════════════════════════════════════════
    9. LOGIK – die Spielsimulation. Läuft NUR beim Host (feste Tickrate).
-   Ausnahme: bewegeSpieler() benutzt auch der Gast zur Vorhersage seiner
-   eigenen Figur – darum ist sie rein deterministisch.
+   Ausnahmen: bewegeSpieler() und bewegeSchiff() benutzt auch der Gast, um
+   seine eigene Figur bzw. (als Steuermann) das Schiff vorherzusagen – darum
+   sind beide rein deterministisch und lösen selbst keine Ereignisse aus.
    ════════════════════════════════════════════════════════════════════ */
-const K_BESCHL = 1 - Math.exp(-KONFIG.beschleunigung * KONFIG.tick);
+const DT = KONFIG.tick;
+const K_BESCHL = 1 - Math.exp(-KONFIG.beschleunigung * DT);
 const ERLAUBTE_AKTIONEN = new Set(['a', 'q', '1', '2', '3', '4', 'k']);
+// Winkel auf −π…π bringen, weich annähern, interpolieren
+const normWinkel = (w) => { w = (w + Math.PI) % TAU; if (w < 0) w += TAU; return w - Math.PI; };
+const winkelNaehern = (a, ziel, max) => a + clamp(normWinkel(ziel - a), -max, max);
+const winkelLerp = (a, b, t) => a + normWinkel(b - a) * t;
 
-// Eine Figur um genau einen Tick bewegen (Eingabe f: {x, y} in −1…1)
+// Rollen für Abschnitte mit verteilten Aufgaben (vor jedem dieser Abschnitte wird gewählt)
+const ROLLEN = {
+  schiff: {
+    titel: 'Abschnitt 2: Die Schiffsfahrt',
+    liste: [
+      { id: 'steuer', name: 'Steuer', zeilen: ['W / S: Tempo', 'A / D: lenken', 'E: Schiffsglocke'] },
+      { id: 'kanone', name: 'Kanone', zeilen: ['Maus: zielen', 'Klick: Feuer!', 'E: nachladen'] },
+    ],
+  },
+};
+
+// ── Eine Figur um genau einen Tick bewegen (Eingabe f: {x, y} in −1…1) ──
 function bewegeSpieler(sp, f, welt, partner) {
   let ix = 0, iy = 0;
   if (sp.kannLaufen && f) {
@@ -1228,7 +1441,7 @@ function bewegeSpieler(sp, f, welt, partner) {
   }
   sp.vx += (ix * KONFIG.tempo - sp.vx) * K_BESCHL;
   sp.vy += (iy * KONFIG.tempo - sp.vy) * K_BESCHL;
-  let nx = sp.x + sp.vx * KONFIG.tick, ny = sp.y + sp.vy * KONFIG.tick;
+  let nx = sp.x + sp.vx * DT, ny = sp.y + sp.vy * DT;
   // "Leine": nie weiter als KONFIG.leine vom Partner entfernt (die Kamera zeigt immer beide)
   if (partner) {
     const dx = nx - partner.x, dy = ny - partner.y, d = Math.hypot(dx, dy);
@@ -1236,10 +1449,85 @@ function bewegeSpieler(sp, f, welt, partner) {
   }
   [nx, ny] = kollidieren(welt, nx, ny, KONFIG.radius);
   // Geschwindigkeit = tatsächliche Bewegung (an Wänden bleibt die Figur stehen statt zu zappeln)
-  sp.vx = (nx - sp.x) / KONFIG.tick; sp.vy = (ny - sp.y) / KONFIG.tick;
+  sp.vx = (nx - sp.x) / DT; sp.vy = (ny - sp.y) / DT;
   sp.x = nx; sp.y = ny;
 }
 
+// ── Das Schiff ──
+const SCHIFF = {
+  vmax: 240, gasRate: 0.8, gasMin: -0.25, drehMax: 1.35,
+  kBeschl: 1 - Math.exp(-1.3 * DT), kDreh: 1 - Math.exp(-5 * DT), kDrift: Math.exp(-2.2 * DT),
+  kreise: [[54, 24], [0, 31], [-52, 27]],     // Kollisionskreise entlang der Längsachse: [Versatz, Radius]
+  platz: { steuer: -64, kanone: 22 },         // Standplätze der Figuren entlang der Längsachse
+  kanoneA: 48, radA: -50, mastA: 2,
+  hpMax: 100, kugelnMax: 5, ladeZeit: 2.0, reichweite: 680, kugelTempo: 760, trefferRadius: 64,
+};
+function neuesSchiff(x, y, w) {
+  return { x, y, w, v: 0, gas: 0, dw: 0, sx: 0, sy: 0, ruder: 0, hp: SCHIFF.hpMax, kugeln: SCHIFF.kugelnMax, laden: 0,
+    kanoneW: w, sinkt: 0, unv: 0, px: x, py: y, pw: w };
+}
+// Punkt auf dem Schiff (a: entlang der Längsachse, q: quer dazu) in Weltkoordinaten
+const schiffPunkt = (s, a, q = 0) => ({ x: s.x + Math.cos(s.w) * a - Math.sin(s.w) * q, y: s.y + Math.sin(s.w) * a + Math.cos(s.w) * q });
+
+// Ein Tick Schiffsbewegung (f: Eingabe des Steuermanns: y = Gas, x = Ruder). Liefert den stärksten Aufprall.
+function bewegeSchiff(s, f, welt) {
+  if (s.sinkt > 0) {
+    s.v *= 0.97; s.dw *= 0.95;
+    s.x += (Math.cos(s.w) * s.v + s.sx) * DT; s.y += (Math.sin(s.w) * s.v + s.sy) * DT;
+    s.sx *= SCHIFF.kDrift; s.sy *= SCHIFF.kDrift;
+    return null;
+  }
+  const gas = f ? clamp(-(+f.y || 0), -1, 1) : 0, ruder = f ? clamp(+f.x || 0, -1, 1) : 0;
+  s.gas = clamp(s.gas + gas * SCHIFF.gasRate * DT, SCHIFF.gasMin, 1);   // Gashebel bleibt stehen, wenn man loslässt
+  s.ruder = ruder;
+  s.v += (s.gas * SCHIFF.vmax - s.v) * SCHIFF.kBeschl;
+  const wirkung = 0.3 + 0.7 * Math.min(1, Math.abs(s.v) / 150);       // langsam dreht das Schiff schwerer
+  const drehZiel = ruder * SCHIFF.drehMax * wirkung * (s.v < -5 ? -1 : 1);
+  s.dw += (drehZiel - s.dw) * SCHIFF.kDreh;
+  for (const st of welt.strudel) {       // Strudel: Sog zur Mitte, Strömung im Kreis, Drehung
+    const dx = st.x - s.x, dy = st.y - s.y, d = Math.hypot(dx, dy);
+    if (d < st.r && d > 1) {
+      const k = 1 - d / st.r, nx = dx / d, ny = dy / d;
+      s.sx += (nx * 230 - ny * 150) * k * DT;
+      s.sy += (ny * 230 + nx * 150) * k * DT;
+      s.dw += 1.1 * k * DT;
+    }
+  }
+  s.w += s.dw * DT;
+  s.x += (Math.cos(s.w) * s.v + s.sx) * DT;
+  s.y += (Math.sin(s.w) * s.v + s.sy) * DT;
+  s.sx *= SCHIFF.kDrift; s.sy *= SCHIFF.kDrift;
+  return schiffKollision(s, welt);
+}
+// Felsen und Wannenrand: herausschieben, abprallen, Aufprallstärke melden
+function schiffKollision(s, welt) {
+  let aufprall = null;
+  const W = welt.wanne, rand = 36;
+  for (let iter = 0; iter < 2; iter++) {
+    const cw = Math.cos(s.w), sw = Math.sin(s.w);
+    for (const [a, r] of SCHIFF.kreise) {
+      const kx = s.x + cw * a, ky = s.y + sw * a;
+      let tiefe = 0, nx = 0, ny = 0;
+      for (const fe of welt.felsen) {
+        const dx = kx - fe.x, dy = ky - fe.y, d = Math.hypot(dx, dy), min = fe.r + r;
+        if (d < min && d > 0.01 && min - d > tiefe) { tiefe = min - d; nx = dx / d; ny = dy / d; }
+      }
+      const raender = [[W.x + rand - (kx - r), 1, 0], [kx + r - (W.x + W.w - rand), -1, 0], [W.y + rand - (ky - r), 0, 1], [ky + r - (W.y + W.h - rand), 0, -1]];
+      for (const [t, rx, ry] of raender) if (t > tiefe) { tiefe = t; nx = rx; ny = ry; }
+      if (tiefe <= 0) continue;
+      s.x += nx * tiefe; s.y += ny * tiefe;
+      const vx = cw * s.v + s.sx, vy = sw * s.v + s.sy, vn = vx * nx + vy * ny;
+      if (vn < 0) {
+        s.sx -= vn * nx * 1.25; s.sy -= vn * ny * 1.25;    // abprallen wie ein Spielzeugboot
+        s.v *= 0.55;
+        if (!aufprall || -vn > aufprall.staerke) aufprall = { staerke: -vn, x: kx - nx * r, y: ky - ny * r };
+      }
+    }
+  }
+  return aufprall;
+}
+
+// ── Host-Zustand ──
 const Host = {
   z: null,           // kompletter Spielzustand
   queue: [],         // noch nicht verarbeitete Eingaben des Gastes
@@ -1247,25 +1535,40 @@ const Host = {
   letzteSeq: 0,      // höchste angenommene Eingabe-Nummer des Gastes
   seq: 0,            // Zähler für die eigenen Eingaben
   ausgehend: [],     // Ereignisse für den nächsten Snapshot
+  letzteGastEingabe: null,
 };
-function neuerSpieler(i) {
-  const s = WELT.spawn[i];
-  return { x: s.x, y: s.y, px: s.x, py: s.y, vx: 0, vy: 0, kannLaufen: false, emote: 0, emoteRest: 0, mark: null,
-    hand: 0, hf: 0, hfRichtung: 0, tp: 0, ack: 0, kombo: 0, komboZeit: 0 };
+function neuerSpieler(i, pos) {
+  return { x: pos.x, y: pos.y, px: pos.x, py: pos.y, vx: 0, vy: 0, kannLaufen: false, emote: 0, emoteRest: 0, mark: null,
+    hand: 0, hf: 0, hfRichtung: 0, tp: 0, ack: 0, kombo: 0, komboZeit: 0,
+    herzen: KONFIG.herzen, ko: false, wb: 0, unv: 0, halten: 0 };
 }
+const neueRollenwahl = (fuer) => ({ fuer, wahl: [null, null], countdown: -1 });
 function neuerSpielzustand() {
   const sd = Spielstand.d.welt1, b = WELT.ballStart;
-  return {
-    tick: 0, zeit: 0, abschnitt: 'strand',
-    spieler: [neuerSpieler(0), neuerSpieler(1)],
+  const cp = sd.checkpoint === 'nord' ? 'nord' : 'start';
+  const z = {
+    tick: 0, zeit: 0, ab: 'strand', phase: 'spiel', blende: 0, blendeAktion: null, blendeErledigt: true,
+    spieler: [0, 1].map((i) => neuerSpieler(i, WELT.checkpoints[cp][i])),
     muenzenWeg: WELT.muenzen.map((m) => sd.muenzen.includes(m.id)),
-    tutorial: JSON.parse(JSON.stringify(sd.tutorial)),
-    tutorialGeaendert: false,
-    intro: sd.introGesehen ? 0 : KONFIG.introZeit,
-    wachGemeldet: sd.introGesehen,
-    markZaehler: 0,
+    tutorial: JSON.parse(JSON.stringify(sd.tutorial)), tutorialGeaendert: false,
+    intro: sd.introGesehen ? 0 : KONFIG.introZeit, wachGemeldet: sd.introGesehen,
+    markZaehler: 0, kugelZaehler: 0,
     ball: { x: b.x, y: b.y, z: 0, vx: 0, vy: 0, vz: 0, dreh: 0, px: b.x, py: b.y, pz: 0, cool: 0 },
+    tor: 0, platten: [false, false],
+    krabben: WELT.krabben.map((k, i) => ({ x: lerp(k.x0, k.x1, i ? 0.75 : 0.25), r: i ? -1 : 1, pause: 0, zwick: 0 })),
+    cpStrand: cp, einstiegZeit: 0,
+    rollen: null, rollenFest: null,
+    schiff: null, schiffTp: 0, kugeln: [], floesse: [], seeMuenzenWeg: [], faesserWeg: [], flossWeg: [], cpSee: 0,
+    seeKombo: 0, seeKomboZeit: 0,
   };
+  if (sd.abschnitt === 'schiff') {
+    // Fortsetzen auf dem Meer: erst die Rollen wählen, dann geht es am letzten Checkpoint weiter
+    const cpi = clamp(parseInt(String(sd.checkpoint).replace('see', ''), 10) || 0, 0, WELT_SEE.bojen.length);
+    schiffAufbauen(z, cpi);
+    z.intro = 0; z.wachGemeldet = true;
+    z.phase = 'rollen'; z.rollen = neueRollenwahl('schiff');
+  }
+  return z;
 }
 // Ein Ereignis (Sound/Effekt) passiert: lokal sofort abspielen und an den Gast weitergeben
 function ereignis(e) { Host.ausgehend.push(e); Effekte.ausloesen(e); }
@@ -1280,56 +1583,108 @@ function gastEingabenAnnehmen(liste) {
     if (Array.isArray(f.ev)) g.ev = f.ev.filter((e) => ERLAUBTE_AKTIONEN.has(e)).slice(0, 6);
     Host.queue.push(g);
   }
-  // Riesiger Rückstau (z. B. eingefrorener Tab): älteste Eingaben sofort verarbeiten
-  while (Host.queue.length > 30) { const f = Host.queue.shift(); spielerSchritt(Host.z, 1, f); Host.z.spieler[1].ack = f.s; }
+  // Riesiger Rückstau (z. B. kurz eingefrorener Tab): alte Bewegungen verwerfen, Aktionen behalten
+  if (Host.queue.length > 40) {
+    const weg = Host.queue.splice(0, Host.queue.length - 30), ev = [];
+    for (const f of weg) if (f.ev) ev.push(...f.ev);
+    if (ev.length) Host.queue[0].ev = [...ev, ...(Host.queue[0].ev || [])].slice(0, 12);
+  }
 }
-
-// Ein Simulationsschritt beim Host
-function hostTick() {
-  const z = Host.z;
-  z.tick++; z.zeit += KONFIG.tick;
-  for (const sp of z.spieler) { sp.px = sp.x; sp.py = sp.y; }
-  const b = z.ball; b.px = b.x; b.py = b.y; b.pz = b.z;
-  Weltschalter.tor = false;                         // Meilenstein 1: das Tor bleibt zu
-  // 1) eigene Eingabe des Hosts → Spieler 0
-  spielerSchritt(z, 0, eingabeErfassen(++Host.seq));
-  // 2) Eingaben des Gastes → Spieler 1 (je Tick eine; bei Rückstau etwas mehr)
+// Pro Tick normalerweise genau eine Gast-Eingabe; bei Rückstau etwas mehr, bei Lücken kurz puffern
+function gastEingabenHolen() {
   const q = Host.queue;
   if (Host.puffern && q.length >= 2) Host.puffern = false;
-  if (!Host.puffern) {
-    const n = q.length > 8 ? 3 : q.length > 4 ? 2 : q.length ? 1 : 0;
-    if (!n) Host.puffern = true;
-    for (let k = 0; k < n; k++) { const f = q.shift(); spielerSchritt(z, 1, f); z.spieler[1].ack = f.s; }
-  }
-  // 3) alles, was beide betrifft
-  weltSchritt(z, KONFIG.tick);
+  if (Host.puffern) return [];
+  const n = q.length > 8 ? 3 : q.length > 4 ? 2 : q.length ? 1 : 0;
+  if (!n) { Host.puffern = true; return []; }
+  const frames = q.splice(0, n);
+  Host.letzteGastEingabe = frames[frames.length - 1];
+  return frames;
+}
+
+// ── Ein Simulationsschritt beim Host ──
+function hostTick() {
+  const z = Host.z;
+  z.tick++; z.zeit += DT;
+  for (const sp of z.spieler) { sp.px = sp.x; sp.py = sp.y; }
+  if (z.ab === 'strand') { const b = z.ball; b.px = b.x; b.py = b.y; b.pz = b.z; }
+  else if (z.schiff) { const s = z.schiff; s.px = s.x; s.py = s.y; s.pw = s.w; }
+  const eigene = eingabeErfassen(++Host.seq);   // Spieler 0 = Host
+  const gast = gastEingabenHolen();             // Spieler 1 = Gast
+  if (z.ab === 'strand') strandTick(z, eigene, gast); else schiffTick(z, eigene, gast);
+  if (z.phase === 'rollen') rollenTick(z);
+  blendeTick(z);
   if (z.tick % KONFIG.snapshotJedeNTicks === 0) snapshotSenden(z);
 }
-function spielerSchritt(z, i, f) {
+
+// ── Gemeinsame Aktionen ──
+function emoteZeigen(z, i, n) {
   const sp = z.spieler[i];
-  sp.kannLaufen = z.intro <= 0 && sp.hf <= KONFIG.highFiveZeit - 0.35;
-  bewegeSpieler(sp, f, WELT, z.spieler[1 - i]);
-  if (f.ev) for (const e of f.ev) aktion(z, i, e, f);
+  sp.emote = n; sp.emoteRest = KONFIG.emoteZeit;
+  ereignis(['emo', i, n]);
+  if (!z.tutorial.emote[i]) { z.tutorial.emote[i] = true; z.tutorialGeaendert = true; }
 }
-function aktion(z, i, e, f) {
+function markierungSetzen(z, i, f) {
   const sp = z.spieler[i];
-  if (e === '1' || e === '2' || e === '3' || e === '4') {
-    sp.emote = +e; sp.emoteRest = KONFIG.emoteZeit;
-    ereignis(['emo', i, +e]);
-    if (!z.tutorial.emote[i]) { z.tutorial.emote[i] = true; z.tutorialGeaendert = true; }
-  } else if (e === 'q') {
-    const x = clamp(+f.mx || 0, sp.x - 1600, sp.x + 1600), y = clamp(+f.my || 0, sp.y - 1200, sp.y + 1200);
-    sp.mark = { x, y, rest: KONFIG.markierungZeit, id: ++z.markZaehler };
-    ereignis(['mk', i, Math.round(x), Math.round(y)]);
-    if (!z.tutorial.mark[i]) { z.tutorial.mark[i] = true; z.tutorialGeaendert = true; }
-  } else if (e === 'a') {
-    highFiveVersuch(z, i);
+  const x = clamp(+f.mx || 0, sp.x - 1600, sp.x + 1600), y = clamp(+f.my || 0, sp.y - 1200, sp.y + 1200);
+  sp.mark = { x, y, rest: KONFIG.markierungZeit, id: ++z.markZaehler };
+  ereignis(['mk', i, Math.round(x), Math.round(y)]);
+  if (!z.tutorial.mark[i]) { z.tutorial.mark[i] = true; z.tutorialGeaendert = true; }
+}
+function spielerTimer(z, dt) {
+  for (const sp of z.spieler) {
+    if (sp.emoteRest > 0) { sp.emoteRest = Math.max(0, sp.emoteRest - dt); if (!sp.emoteRest) sp.emote = 0; }
+    if (sp.mark) { sp.mark.rest -= dt; if (sp.mark.rest <= 0) sp.mark = null; }
+    if (sp.hand > 0) sp.hand = Math.max(0, sp.hand - dt);
+    if (sp.hf > 0) sp.hf = Math.max(0, sp.hf - dt);
+    if (sp.unv > 0) sp.unv = Math.max(0, sp.unv - dt);
+    if (sp.komboZeit > 0) { sp.komboZeit -= dt; if (sp.komboZeit <= 0) sp.kombo = 0; }
+  }
+}
+// Abblenden (Checkpoint, Abschnittswechsel): in der Mitte der Blende passiert der Wechsel
+function blendeStarten(z, aktion) { if (z.blende > 0) return; z.blende = 1.2; z.blendeAktion = aktion; z.blendeErledigt = false; }
+function blendeTick(z) {
+  if (z.blende <= 0) return;
+  z.blende = Math.max(0, z.blende - DT);
+  if (!z.blendeErledigt && z.blende <= 0.6) {
+    z.blendeErledigt = true;
+    if (z.blendeAktion === 'cpStrand') strandCheckpointLaden(z);
+    else if (z.blendeAktion === 'cpSchiff') schiffCheckpointLaden(z);
+    else if (z.blendeAktion === 'zumSchiff') schiffStarten(z, 0);
+  }
+}
+
+// ═══ Abschnitt 1: Strand ═══
+function strandTick(z, eigene, gast) {
+  const spielt = z.phase === 'spiel' && z.blende <= 0;
+  // Tor: offen, solange irgendwer auf einer der beiden Druckplatten steht
+  const vorher = z.platten;
+  z.platten = WELT.platten.map((p) => z.spieler.some((sp) => Math.hypot(sp.x - p.x, sp.y - p.y) < KONFIG.plattenRadius));
+  z.platten.forEach((an, k) => { if (an !== vorher[k]) ereignis(['platte', k, an ? 1 : 0]); });
+  const warOffen = z.tor > 0.75;
+  z.tor = z.platten.some(Boolean) ? Math.min(1, z.tor + DT * 3.5) : Math.max(0, z.tor - DT * 2.8);
+  Weltschalter.tor = z.tor > 0.75;
+  if (Weltschalter.tor !== warOffen) ereignis(['tor', Weltschalter.tor ? 1 : 0]);
+  spielerSchritt(z, 0, eigene, spielt);
+  for (const f of gast) { spielerSchritt(z, 1, f, spielt); z.spieler[1].ack = f.s; }
+  weltSchrittStrand(z, DT, spielt);
+}
+function spielerSchritt(z, i, f, spielt) {
+  const sp = z.spieler[i];
+  sp.halten = f.h | 0;
+  sp.kannLaufen = spielt && z.intro <= 0 && !sp.ko && sp.hf <= KONFIG.highFiveZeit - 0.35;
+  bewegeSpieler(sp, f, WELT, z.spieler[1 - i]);
+  if (!f.ev) return;
+  for (const e of f.ev) {
+    if (e === '1' || e === '2' || e === '3' || e === '4') emoteZeigen(z, i, +e);
+    else if (e === 'q') markierungSetzen(z, i, f);
+    else if (e === 'a' && spielt) highFiveVersuch(z, i);
   }
 }
 // E gedrückt: Hand hoch – hat der Partner seine Hand schon oben und steht daneben → High-Five!
 function highFiveVersuch(z, i) {
   const sp = z.spieler[i], o = z.spieler[1 - i];
-  if (sp.hf > 0 || z.intro > 0) return;
+  if (sp.hf > 0 || z.intro > 0 || sp.ko || o.ko) return;   // liegt jemand: E halten belebt (siehe wiederbeleben)
   const d = Math.hypot(o.x - sp.x, o.y - sp.y);
   if (o.hand > 0 && o.hf <= 0 && d < KONFIG.highFiveAbstand) {
     sp.hand = 0; o.hand = 0;
@@ -1344,7 +1699,7 @@ function highFiveVersuch(z, i) {
     ereignis(['hand', i]);
   }
 }
-function weltSchritt(z, dt) {
+function weltSchrittStrand(z, dt, spielt) {
   if (z.intro > 0) {
     z.intro = Math.max(0, z.intro - dt);
     if (!z.wachGemeldet && z.intro <= 0.8) {
@@ -1353,21 +1708,19 @@ function weltSchritt(z, dt) {
       Spielstand.d.welt1.introGesehen = true; Spielstand.bald();
     }
   }
-  for (const sp of z.spieler) {
-    if (sp.emoteRest > 0) { sp.emoteRest = Math.max(0, sp.emoteRest - dt); if (!sp.emoteRest) sp.emote = 0; }
-    if (sp.mark) { sp.mark.rest -= dt; if (sp.mark.rest <= 0) sp.mark = null; }
-    if (sp.hand > 0) sp.hand = Math.max(0, sp.hand - dt);
-    if (sp.hf > 0) sp.hf = Math.max(0, sp.hf - dt);
-    if (sp.komboZeit > 0) { sp.komboZeit -= dt; if (sp.komboZeit <= 0) sp.kombo = 0; }
-  }
+  spielerTimer(z, dt);
   spielerTrennen(z);
   ballSchritt(z, dt);
+  krabbenSchritt(z, dt, spielt);
+  wiederbeleben(z, dt);
   muenzenPruefen(z);
+  if (spielt) { checkpointsStrand(z); einstiegPruefen(z, dt); }
   tutorialPruefen(z);
 }
 // Figuren schieben sich sanft auseinander, statt sich zu überlappen
 function spielerTrennen(z) {
   const a = z.spieler[0], b = z.spieler[1];
+  if (a.ko || b.ko) return;
   const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), min = KONFIG.radius * 2;
   if (d >= min) return;
   const nx = d > 0.01 ? dx / d : 1, ny = d > 0.01 ? dy / d : 0, schub = (min - d) / 2;
@@ -1407,6 +1760,53 @@ function ballSchritt(z, dt) {
   }
   b.dreh = (b.dreh + (Math.hypot(b.vx, b.vy) * dt) / R) % TAU;
 }
+// Krabben laufen seitwärts hin und her und zwicken, wer ihnen zu nahe kommt
+function krabbenSchritt(z, dt, spielt) {
+  z.krabben.forEach((k, idx) => {
+    const d = WELT.krabben[idx];
+    if (k.zwick > 0) k.zwick = Math.max(0, k.zwick - dt);
+    if (k.pause > 0) k.pause = Math.max(0, k.pause - dt);
+    else {
+      k.x += k.r * d.v * dt;
+      if (k.x > d.x1) { k.x = d.x1; k.r = -1; k.pause = 0.6; }
+      if (k.x < d.x0) { k.x = d.x0; k.r = 1; k.pause = 0.6; }
+    }
+    if (!spielt) return;
+    for (let i = 0; i < 2; i++) {
+      const sp = z.spieler[i];
+      if (Math.hypot(sp.x - k.x, sp.y - d.y) < KONFIG.radius + KONFIG.krabbenRadius && schaden(z, i, 1, k.x, d.y)) {
+        k.pause = 0.9; k.zwick = 0.5;
+      }
+    }
+  });
+}
+// Treffer: ein Herz weniger, kleiner Rückstoß, kurz unverwundbar – bei 0 Herzen fällt die Figur um
+function schaden(z, i, wert, vonX, vonY) {
+  const sp = z.spieler[i];
+  if (sp.ko || sp.unv > 0 || z.blende > 0 || z.phase !== 'spiel') return false;
+  sp.herzen = Math.max(0, sp.herzen - wert);
+  sp.unv = KONFIG.unverwundbar;
+  const dx = sp.x - vonX, dy = sp.y - vonY, d = Math.hypot(dx, dy) || 1;
+  sp.vx = (dx / d) * 360; sp.vy = (dy / d) * 360;
+  ereignis(['au', i]);
+  if (sp.herzen <= 0) { sp.ko = true; sp.wb = 0; sp.hand = 0; sp.emote = 0; sp.emoteRest = 0; ereignis(['ko', i]); }
+  return true;
+}
+// Abstand von Figur o zur Körpermitte der liegenden Figur sp (Index i: liegt nach rechts bzw. links)
+const liegeAbstand = (sp, i, o) => Math.hypot(o.x - (sp.x + (i ? -1 : 1) * 18), o.y - (sp.y - 6));
+// Wiederbeleben: Partner steht daneben und hält E (2 Sekunden). Liegen beide → Checkpoint.
+function wiederbeleben(z, dt) {
+  for (let i = 0; i < 2; i++) {
+    const sp = z.spieler[i], o = z.spieler[1 - i];
+    if (!sp.ko) continue;
+    const nah = !o.ko && liegeAbstand(sp, i, o) < KONFIG.wiederbelebenAbstand;
+    if (nah && (o.halten & 1) && z.blende <= 0) {
+      sp.wb = Math.min(1, sp.wb + dt / KONFIG.wiederbelebenZeit);
+      if (sp.wb >= 1) { sp.ko = false; sp.herzen = KONFIG.herzen; sp.wb = 0; sp.unv = 1.5; ereignis(['wb', i]); }
+    } else sp.wb = Math.max(0, sp.wb - dt * 0.7);
+  }
+  if (z.spieler[0].ko && z.spieler[1].ko) blendeStarten(z, 'cpStrand');
+}
 function muenzenPruefen(z) {
   const r2 = KONFIG.muenzRadius * KONFIG.muenzRadius;
   for (let k = 0; k < WELT.muenzen.length; k++) {
@@ -1414,7 +1814,7 @@ function muenzenPruefen(z) {
     const m = WELT.muenzen[k];
     for (let i = 0; i < 2; i++) {
       const sp = z.spieler[i], dx = sp.x - m.x, dy = sp.y - m.y;
-      if (dx * dx + dy * dy < r2) { muenzeEinsammeln(z, k, i); break; }
+      if (!sp.ko && dx * dx + dy * dy < r2) { muenzeEinsammeln(z, k, i); break; }
     }
   }
 }
@@ -1429,6 +1829,30 @@ function muenzeEinsammeln(z, k, i) {
   for (const h of Spielstand.huetePruefen()) ereignis(['hut', h]);
   Spielstand.bald();
 }
+// Checkpoint hinter dem Tor: sobald beide durch sind (heilt auch)
+function checkpointsStrand(z) {
+  if (z.cpStrand === 'start' && z.spieler.every((sp) => !sp.ko && sp.y < 552 && sp.x > 1280 && sp.x < 1780)) {
+    z.cpStrand = 'nord';
+    for (const sp of z.spieler) sp.herzen = KONFIG.herzen;
+    ereignis(['cp']);
+    Spielstand.d.welt1.checkpoint = 'nord'; Spielstand.bald();
+  }
+}
+function strandCheckpointLaden(z) {
+  const cp = WELT.checkpoints[z.cpStrand] || WELT.checkpoints.start;
+  z.spieler.forEach((sp, i) => Object.assign(sp, { x: cp[i].x, y: cp[i].y, px: cp[i].x, py: cp[i].y, vx: 0, vy: 0,
+    herzen: KONFIG.herzen, ko: false, wb: 0, unv: 1.2, hand: 0, hf: 0, tp: sp.tp + 1 }));
+  z.einstiegZeit = 0;
+  ereignis(['neustart']);
+}
+// Stehen beide am Ende des Stegs, geht es an Bord → Rollen wählen
+const imEinstieg = (sp) => { const e = WELT.einstieg; return sp.x > e.x && sp.x < e.x + e.w && sp.y > e.y && sp.y < e.y + e.h; };
+function einstiegPruefen(z, dt) {
+  if (z.spieler.every((sp) => !sp.ko && imEinstieg(sp))) {
+    z.einstiegZeit += dt;
+    if (z.einstiegZeit > 0.5) { z.phase = 'rollen'; z.rollen = neueRollenwahl('schiff'); ereignis(['rollen']); }
+  } else z.einstiegZeit = 0;
+}
 function tutorialPruefen(z) {
   const t = z.tutorial;
   let gesammelt = 0;
@@ -1441,25 +1865,289 @@ function tutorialPruefen(z) {
     Spielstand.bald();
   }
 }
+
+// ═══ Rollenwahl (vor Abschnitten mit verteilten Aufgaben) ═══
+function rollenTick(z) {
+  const r = z.rollen;
+  if (!r) return;
+  const [a, b] = r.wahl;
+  if (a && b && a !== b) {
+    if (r.countdown < 0) r.countdown = 3;
+    else { r.countdown -= DT; if (r.countdown <= 0) rollenFertig(z); }
+  } else r.countdown = -1;
+}
+function rolleWaehlen(i, rolle) {
+  const z = Host.z;
+  if (!z || z.phase !== 'rollen' || !z.rollen) return;
+  const erlaubt = ROLLEN[z.rollen.fuer].liste.map((x) => x.id);
+  z.rollen.wahl[i] = erlaubt.includes(rolle) ? rolle : null;
+}
+function rollenZufall() {
+  const z = Host.z;
+  if (!z || z.phase !== 'rollen' || !z.rollen) return;
+  const ids = ROLLEN[z.rollen.fuer].liste.map((x) => x.id), k = Math.random() < 0.5 ? 0 : 1;
+  z.rollen.wahl = [ids[k], ids[1 - k]];
+}
+function rollenFertig(z) {
+  const w = z.rollen.wahl, fuer = z.rollen.fuer;
+  z.rollenFest = { steuer: w.indexOf('steuer'), kanone: w.indexOf('kanone') };
+  z.rollen = null;
+  if (fuer === 'schiff') {
+    if (z.ab === 'schiff') { z.phase = 'spiel'; ereignis(['los']); }     // Fortsetzen: Schiff liegt schon bereit
+    else { z.phase = 'uebergang'; blendeStarten(z, 'zumSchiff'); }
+  }
+}
+
+// ═══ Abschnitt 2: Schiffsfahrt ═══
+function neuesFloss(f, k, weg) { return { k, x: f.x, y: f.y, w: Math.PI / 2, v: 0, zustand: weg ? 3 : 0, t: weg ? 99 : 0 }; }
+// Zustände der Krabben-Flöße: 0 wartet · 1 jagt · 2 zieht sich zurück · 3 versenkt
+function schiffAufbauen(z, cpi) {
+  const S = WELT_SEE, pos = cpi > 0 ? { x: S.mitteX, y: S.bojen[cpi - 1].y + 260 } : S.start;
+  z.ab = 'schiff';
+  z.schiff = neuesSchiff(pos.x, pos.y, -Math.PI / 2);
+  z.schiffTp = (z.schiffTp || 0) + 1;
+  z.cpSee = cpi;
+  z.kugeln = [];
+  z.floesse = S.floesse.map((f, k) => neuesFloss(f, k, z.flossWeg[k]));
+  z.flossRuhe = 3;   // nach dem (Wieder-)Start lassen die Krabben euch kurz in Ruhe
+  z.seeMuenzenWeg = S.muenzen.map((m, k) => Spielstand.d.welt1.seeMuenzen.includes(k));
+  z.faesserWeg = S.faesser.map(() => false);
+  z.spieler.forEach((sp) => Object.assign(sp, { ko: false, herzen: KONFIG.herzen, wb: 0, hand: 0, hf: 0, unv: 0, vx: 0, vy: 0, tp: sp.tp + 1 }));
+  figurenAufsSchiff(z);
+  for (const sp of z.spieler) { sp.px = sp.x; sp.py = sp.y; }
+}
+function schiffStarten(z, cpi) {
+  schiffAufbauen(z, cpi);
+  z.phase = 'spiel';
+  Spielstand.d.welt1.abschnitt = 'schiff'; Spielstand.d.welt1.checkpoint = 'see' + cpi; Spielstand.bald();
+  ereignis(['abschnitt', 'schiff']);
+}
+function schiffCheckpointLaden(z) {
+  schiffAufbauen(z, z.cpSee);
+  z.phase = 'spiel';
+  ereignis(['neustart']);
+}
+function figurenAufsSchiff(z) {
+  const s = z.schiff, rf = z.rollenFest || { steuer: 0, kanone: 1 };
+  z.spieler.forEach((sp, i) => {
+    const p = schiffPunkt(s, i === rf.steuer ? SCHIFF.platz.steuer : SCHIFF.platz.kanone);
+    sp.x = p.x; sp.y = p.y; sp.vx = 0; sp.vy = 0;
+  });
+}
+function schiffTick(z, eigene, gast) {
+  const s = z.schiff, rf = z.rollenFest || { steuer: 0, kanone: 1 };
+  const spielt = (z.phase === 'spiel' || z.phase === 'ziel') && z.blende <= 0;
+  schiffAktionen(z, 0, eigene, spielt, rf);
+  for (const f of gast) { schiffAktionen(z, 1, f, spielt, rf); z.spieler[1].ack = f.s; }
+  const eingabe = (i) => (i === 0 ? eigene : gast.length ? gast[gast.length - 1] : Host.letzteGastEingabe);
+  // Die Kanone zeigt immer dorthin, wo die Maus des Kanoniers ist
+  const kf = eingabe(rf.kanone);
+  if (kf && !s.sinkt) { const k = schiffPunkt(s, SCHIFF.kanoneA); s.kanoneW = Math.atan2(kf.my - k.y, kf.mx - k.x); }
+  const aufprall = bewegeSchiff(s, spielt ? eingabe(rf.steuer) : null, WELT_SEE);
+  if (aufprall && aufprall.staerke > 70) schiffSchaden(z, clamp(Math.round(aufprall.staerke / 15), 5, 16), aufprall.x, aufprall.y);
+  if (s.unv > 0) s.unv = Math.max(0, s.unv - DT);
+  if (s.laden > 0) { s.laden = Math.max(0, s.laden - DT); if (!s.laden) { s.kugeln = SCHIFF.kugelnMax; ereignis(['geladen']); } }
+  if (z.seeKomboZeit > 0) z.seeKomboZeit -= DT;
+  // Im Kern eines Strudels knirscht der Rumpf
+  if (spielt) for (const st of WELT_SEE.strudel) if (Math.hypot(st.x - s.x, st.y - s.y) < st.r * 0.42) schiffSchaden(z, 5, s.x, s.y, true);
+  kugelnSchritt(z);
+  // Nach der Ankunft ('ziel') geben die Krabben auf – dann darf man in Ruhe herumsegeln
+  if (spielt && z.flossRuhe > 0) z.flossRuhe -= DT;
+  const gefahr = spielt && z.phase === 'spiel' && !(z.flossRuhe > 0);
+  for (const fl of z.floesse) flossSchritt(z, fl, DT, gefahr);
+  floesseAuseinander(z.floesse);
+  if (spielt) { schiffSammeln(z); bojenPruefen(z); }
+  if (z.phase === 'spiel' && z.blende <= 0 && !s.sinkt && s.y < WELT_SEE.zielY) { z.phase = 'ziel'; s.gas = 0; ereignis(['ziel']); }
+  if (s.sinkt > 0) { s.sinkt += DT; if (s.sinkt > 2.4) blendeStarten(z, 'cpSchiff'); }
+  figurenAufsSchiff(z);
+  spielerTimer(z, DT);
+  tutorialPruefenSchiff(z);
+}
+function schiffAktionen(z, i, f, spielt, rf) {
+  z.spieler[i].halten = f.h | 0;
+  if (!f.ev) return;
+  for (const e of f.ev) {
+    if (e === '1' || e === '2' || e === '3' || e === '4') emoteZeigen(z, i, +e);
+    else if (e === 'q') markierungSetzen(z, i, f);
+    else if (!spielt || z.schiff.sinkt) continue;
+    else if (rf.kanone === i && e === 'k') schiessen(z, f.mx, f.my, i);
+    else if (rf.kanone === i && e === 'a') nachladen(z);
+    else if (rf.steuer === i && e === 'a') ereignis(['glocke']);
+  }
+}
+function schiessen(z, mx, my, i) {
+  const s = z.schiff;
+  if (s.laden > 0 || s.kugeln <= 0) return;
+  const k = schiffPunkt(s, SCHIFF.kanoneA);
+  let dx = mx - k.x, dy = my - k.y, d = Math.hypot(dx, dy);
+  if (d < 1) { dx = Math.cos(s.kanoneW); dy = Math.sin(s.kanoneW); d = 1; }
+  const ux = dx / d, uy = dy / d, weite = clamp(d, 90, SCHIFF.reichweite);
+  const x0 = k.x + ux * 24, y0 = k.y + uy * 24, x1 = k.x + ux * weite, y1 = k.y + uy * weite;
+  z.kugeln.push({ x0, y0, x1, y1, t: 0, dauer: 0.22 + Math.hypot(x1 - x0, y1 - y0) / SCHIFF.kugelTempo, id: ++z.kugelZaehler });
+  s.kanoneW = Math.atan2(uy, ux);
+  s.kugeln--;
+  if (s.kugeln <= 0) s.laden = SCHIFF.ladeZeit;
+  ereignis(['schuss', Math.round(x0), Math.round(y0), rund2(s.kanoneW), i]);
+}
+function nachladen(z) {
+  const s = z.schiff;
+  if (s.laden > 0 || s.kugeln >= SCHIFF.kugelnMax) return;
+  s.laden = SCHIFF.ladeZeit;
+  ereignis(['nachladen']);
+}
+// Kanonenkugeln fliegen im Bogen und schlagen genau am Zielpunkt ein
+function kugelnSchritt(z) {
+  for (let i = z.kugeln.length - 1; i >= 0; i--) {
+    const k = z.kugeln[i];
+    k.t += DT;
+    if (k.t < k.dauer) continue;
+    z.kugeln.splice(i, 1);
+    let treffer = false;
+    for (const fl of z.floesse) {
+      if (fl.zustand === 3 || Math.hypot(fl.x - k.x1, fl.y - k.y1) > SCHIFF.trefferRadius) continue;
+      fl.zustand = 3; fl.t = 0; z.flossWeg[fl.k] = true; treffer = true;
+      Spielstand.d.muenzenGesamt += 2;
+      ereignis(['floss', Math.round(fl.x), Math.round(fl.y)]);
+      for (const h of Spielstand.huetePruefen()) ereignis(['hut', h]);
+      Spielstand.bald();
+    }
+    if (!treffer) {
+      const fels = WELT_SEE.felsen.some((fe) => Math.hypot(fe.x - k.x1, fe.y - k.y1) < fe.r);
+      ereignis(['platsch', Math.round(k.x1), Math.round(k.y1), fels ? 1 : 0]);
+    }
+  }
+}
+// Krabben-Flöße: warten, jagen das Schiff, rammen, ziehen sich kurz zurück
+function flossSchritt(z, fl, dt, spielt) {
+  if (fl.zustand === 3) { fl.t += dt; return; }
+  const s = z.schiff;
+  fl.t += dt;
+  const dx = s.x - fl.x, dy = s.y - fl.y, d = Math.hypot(dx, dy);
+  if (fl.zustand === 0 && spielt && d < 760 && !s.sinkt) { fl.zustand = 1; fl.t = 0; }
+  else if (fl.zustand === 2 && fl.t > 2.2) { fl.zustand = 1; fl.t = 0; }
+  else if (fl.zustand === 1 && (d > 1250 || s.sinkt || !spielt)) { fl.zustand = 0; fl.t = 0; }
+  let ziel = 0;
+  if (fl.zustand === 1) { ziel = 118; fl.w = winkelNaehern(fl.w, Math.atan2(dy, dx), 2.2 * dt); }
+  else if (fl.zustand === 2) { ziel = 95; fl.w = winkelNaehern(fl.w, Math.atan2(-dy, -dx), 3.5 * dt); }
+  fl.v += (ziel - fl.v) * (1 - Math.exp(-2.5 * dt));
+  fl.x += Math.cos(fl.w) * fl.v * dt; fl.y += Math.sin(fl.w) * fl.v * dt;
+  for (const fe of WELT_SEE.felsen) {        // nicht durch Felsen paddeln
+    const ex = fl.x - fe.x, ey = fl.y - fe.y, e = Math.hypot(ex, ey), min = fe.r + 30;
+    if (e < min && e > 0.01) { fl.x = fe.x + (ex / e) * min; fl.y = fe.y + (ey / e) * min; }
+  }
+  if (fl.zustand !== 1 || s.sinkt || z.blende > 0 || !spielt) return;
+  for (const [a, r] of SCHIFF.kreise) {      // Rammen!
+    const p = schiffPunkt(s, a), e = Math.hypot(p.x - fl.x, p.y - fl.y);
+    if (e < r + 30) {
+      const nx = (p.x - fl.x) / (e || 1), ny = (p.y - fl.y) / (e || 1);
+      s.sx += nx * 130; s.sy += ny * 130;
+      schiffSchaden(z, 8, fl.x, fl.y);
+      fl.zustand = 2; fl.t = 0; fl.v = 60;
+      break;
+    }
+  }
+}
+// Flöße schieben sich gegenseitig weg, statt übereinander zu paddeln
+function floesseAuseinander(liste) {
+  for (let i = 0; i < liste.length; i++) {
+    const a = liste[i];
+    if (a.zustand === 3) continue;
+    for (let j = i + 1; j < liste.length; j++) {
+      const b = liste[j];
+      if (b.zustand === 3) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), min = 64;
+      if (d >= min) continue;
+      const nx = d > 0.01 ? dx / d : 1, ny = d > 0.01 ? dy / d : 0, h = (min - d) / 2;
+      a.x -= nx * h; a.y -= ny * h; b.x += nx * h; b.y += ny * h;
+    }
+  }
+}
+function schiffSchaden(z, wert, x, y, strudel) {
+  const s = z.schiff;
+  if (s.unv > 0 || s.sinkt || z.blende > 0 || z.phase !== 'spiel') return;   // nach der Ankunft ist das Schiff sicher
+  s.hp = Math.max(0, s.hp - wert);
+  s.unv = strudel ? 0.7 : 0.9;
+  ereignis(['rumms', Math.round(x), Math.round(y), strudel ? 0 : 1]);
+  if (s.hp <= 0) { s.sinkt = 0.001; s.gas = 0; ereignis(['sinkt', Math.round(s.x), Math.round(s.y)]); }
+}
+// Münzen und Reparatur-Fässer einsammeln, indem man drüberfährt
+function schiffSammeln(z) {
+  const s = z.schiff;
+  if (s.sinkt) return;
+  const punkte = SCHIFF.kreise.map(([a, r]) => [schiffPunkt(s, a), r]);
+  const beruehrt = (x, y, extra) => punkte.some(([p, r]) => Math.hypot(p.x - x, p.y - y) < r + extra);
+  WELT_SEE.muenzen.forEach((m, k) => {
+    if (z.seeMuenzenWeg[k] || !beruehrt(m.x, m.y, 22)) return;
+    const sd = Spielstand.d;
+    z.seeMuenzenWeg[k] = true;
+    sd.muenzenGesamt++;
+    if (!sd.welt1.seeMuenzen.includes(k)) sd.welt1.seeMuenzen.push(k);
+    z.seeKombo = z.seeKomboZeit > 0 ? z.seeKombo + 1 : 0; z.seeKomboZeit = 1.5;
+    ereignis(['m2', k, z.seeKombo]);
+    for (const h of Spielstand.huetePruefen()) ereignis(['hut', h]);
+    Spielstand.bald();
+  });
+  WELT_SEE.faesser.forEach((f, k) => {
+    if (z.faesserWeg[k] || !beruehrt(f.x, f.y, 26)) return;
+    z.faesserWeg[k] = true;
+    s.hp = Math.min(SCHIFF.hpMax, s.hp + 30);
+    ereignis(['fass', k]);
+  });
+}
+// Checkpoint-Bojen: wer sie passiert, startet nach dem Sinken dort neu
+function bojenPruefen(z) {
+  const s = z.schiff;
+  WELT_SEE.bojen.forEach((b, k) => {
+    if (z.cpSee >= k + 1 || s.y > b.y) return;
+    z.cpSee = k + 1;
+    ereignis(['cp', k]);
+    Spielstand.d.welt1.checkpoint = 'see' + z.cpSee; Spielstand.bald();
+  });
+}
+function tutorialPruefenSchiff(z) {
+  if (!z.tutorialGeaendert) return;
+  z.tutorialGeaendert = false;
+  Spielstand.d.welt1.tutorial = JSON.parse(JSON.stringify(z.tutorial));
+  Spielstand.bald();
+}
+
 const tutorialKompakt = (t) => [t.laufen, t.emote[0], t.emote[1], t.mark[0], t.mark[1], t.highfive, t.alle].map((b) => (b ? 1 : 0)).join('');
 const tutorialAusKompakt = (s) => {
   s = String(s || '');
   const b = (i) => s[i] === '1';
   return { laufen: b(0), emote: [b(1), b(2)], mark: [b(3), b(4)], highfive: b(5), alle: b(6) };
 };
+const r3 = (v) => Math.round(v * 1000) / 1000;
 // Zustand für den Gast verpacken (kompakte Arrays, gerundete Zahlen)
 function snapshotSenden(z) {
   const s = {
-    t: 'z', hz: rund1(performance.now()), ack: z.spieler[1].ack,
+    t: 'z', hz: rund1(performance.now()), ack: z.spieler[1].ack, ab: z.ab, ph: z.phase, bl: rund2(z.blende),
     sp: z.spieler.map((p) => [rund1(p.x), rund1(p.y), rund1(p.vx), rund1(p.vy), p.kannLaufen ? 1 : 0,
-      rund2(p.hand), rund2(p.hf), p.hfRichtung, p.emote, rund2(p.emoteRest), p.tp]),
+      rund2(p.hand), rund2(p.hf), p.hfRichtung, p.emote, rund2(p.emoteRest), p.tp, p.herzen, p.ko ? 1 : 0, rund2(p.wb), rund2(p.unv)]),
     mk: z.spieler.map((p) => (p.mark ? [Math.round(p.mark.x), Math.round(p.mark.y), rund2(p.mark.rest), p.mark.id] : 0)),
-    ba: [rund1(z.ball.x), rund1(z.ball.y), rund1(z.ball.z), rund2(z.ball.dreh)],
-    mw: z.muenzenWeg.map((w) => (w ? 1 : 0)).join(''),
     tu: tutorialKompakt(z.tutorial),
     in: rund2(z.intro),
     mg: Spielstand.d.muenzenGesamt,
+    ro: z.rollen ? [z.rollen.fuer, z.rollen.wahl[0] || '', z.rollen.wahl[1] || '', rund2(z.rollen.countdown)] : 0,
+    rf: z.rollenFest ? [z.rollenFest.steuer, z.rollenFest.kanone] : 0,
   };
+  if (z.ab === 'strand') {
+    s.mw = z.muenzenWeg.map((w) => (w ? 1 : 0)).join('');
+    s.ba = [rund1(z.ball.x), rund1(z.ball.y), rund1(z.ball.z), rund2(z.ball.dreh)];
+    s.to = rund2(z.tor);
+    s.pl = z.platten.map((b) => (b ? 1 : 0)).join('');
+    s.kr = z.krabben.map((k) => [rund1(k.x), k.r, rund2(k.zwick), rund2(k.pause)]);
+    s.cp = z.cpStrand;
+  } else {
+    const h = z.schiff;
+    s.sh = [rund1(h.x), rund1(h.y), r3(h.w), rund1(h.v), r3(h.gas), r3(h.dw), Math.round(h.hp), h.kugeln, rund2(h.laden),
+      rund2(h.kanoneW), rund2(h.sinkt), rund1(h.sx), rund1(h.sy), h.ruder, rund2(h.unv), z.schiffTp];
+    s.ku = z.kugeln.map((k) => [Math.round(k.x0), Math.round(k.y0), Math.round(k.x1), Math.round(k.y1), rund2(k.t / k.dauer), k.id]);
+    s.fl = z.floesse.map((f) => [rund1(f.x), rund1(f.y), rund2(f.w), f.zustand, rund2(Math.min(f.t, 9))]);
+    s.sm = z.seeMuenzenWeg.map((w) => (w ? 1 : 0)).join('');
+    s.fa = z.faesserWeg.map((w) => (w ? 1 : 0)).join('');
+    s.cs = z.cpSee;
+  }
   if (Host.ausgehend.length) { s.ev = Host.ausgehend; Host.ausgehend = []; }
   Netz.senden(s);
 }
@@ -1480,25 +2168,35 @@ function eingabeErfassen(seq) {
 
 /* ════════════════════════════════════════════════════════════════════
    10. GAST – zeichnet die Host-Zustände ca. 110 ms verzögert (Interpolation
-   zwischen zwei Snapshots, dadurch ruckelfrei) und sagt die Bewegung der
-   eigenen Figur sofort voraus. Kommt ein Snapshot, wird die eigene Figur auf
-   den Host-Zustand zurückgesetzt und die noch unbestätigten Eingaben werden
-   erneut angewendet ("Reconciliation"). Kleine Abweichungen werden weich
-   ausgeglichen.
+   zwischen zwei Snapshots, dadurch ruckelfrei) und sagt sofort voraus, was
+   er selbst steuert: am Strand die eigene Figur, auf dem Schiff (als
+   Steuermann) das Schiff. Kommt ein Snapshot, wird auf den Host-Zustand
+   zurückgesetzt und die noch unbestätigten Eingaben werden erneut angewendet
+   ("Reconciliation"). Kleine Abweichungen werden weich ausgeglichen.
    ════════════════════════════════════════════════════════════════════ */
 const Gast = {
   snaps: [], offset: null, evQueue: [], seq: 0, unbestaetigt: [], sendePuffer: [],
-  v: null, korrX: 0, korrY: 0, tp: -1,
-  lokalEmote: null, lokalMark: null, kombo: 0, komboBis: 0,
+  v: null, korrX: 0, korrY: 0, tp: -1,                          // Vorhersage der eigenen Figur
+  schiff: null, schiffTp: -1, sKorrX: 0, sKorrY: 0, sKorrW: 0,   // Vorhersage des Schiffs (als Steuermann)
+  lokalEmote: null, lokalMark: null, offeneSchuesse: [], schussEcho: 0, kombo: 0, komboBis: 0,
   muenzVorhersage: new Map(),
   huete: START_HUETE.slice(), muenzenGesamt: 0,
   zuruecksetzen() {
     this.snaps = []; this.offset = null; this.evQueue = []; this.unbestaetigt = []; this.sendePuffer = [];
-    this.v = null; this.korrX = this.korrY = 0; this.tp = -1; this.lokalEmote = this.lokalMark = null;
+    this.v = null; this.korrX = this.korrY = 0; this.tp = -1;
+    this.schiff = null; this.schiffTp = -1; this.sKorrX = this.sKorrY = this.sKorrW = 0;
+    this.lokalEmote = this.lokalMark = null; this.offeneSchuesse = []; this.schussEcho = 0;
     this.muenzVorhersage.clear();
   },
 };
+const letzterSnap = () => Gast.snaps[Gast.snaps.length - 1];
 const partnerAusSnap = (s) => (s ? { x: s.sp[0][0], y: s.sp[0][1] } : null);
+// Welche Rolle hat dieser PC gerade? (aus einem Snapshot bzw. einer Ansicht)
+const rolleVon = (rf, i) => (!rf ? null : rf[0] === i ? 'steuer' : rf[1] === i ? 'kanone' : null);
+const meineRolle = (s) => rolleVon(s && s.rf, App.ich);
+const schiffAusSnap = (h) => ({ x: h[0], y: h[1], w: h[2], v: h[3], gas: h[4], dw: h[5], hp: h[6], kugeln: h[7], laden: h[8],
+  kanoneW: h[9], sinkt: h[10], sx: h[11], sy: h[12], ruder: h[13], unv: h[14] });
+const snapSpielt = (s) => (s.ph === 'spiel' || s.ph === 'ziel') && !(s.bl > 0);
 
 function gastTick() {
   const f = eingabeErfassen(++Gast.seq);
@@ -1506,21 +2204,34 @@ function gastTick() {
   if (Gast.unbestaetigt.length > 300) Gast.unbestaetigt.shift();
   Gast.sendePuffer.push(f);
   if (Gast.sendePuffer.length >= KONFIG.eingabeBuendel || f.ev) { Netz.senden({ t: 'in', r: Gast.sendePuffer }); Gast.sendePuffer = []; }
-  const v = Gast.v, letzter = Gast.snaps[Gast.snaps.length - 1];
-  if (!v || !letzter) return;
-  bewegeSpieler(v, f, WELT, partnerAusSnap(letzter));
-  if (f.ev) for (const e of f.ev) gastAktionVorhersagen(e, f);
-  muenzenVorhersagen(v, letzter);
+  const s = letzterSnap();
+  if (!s) return;
+  if (s.ab === 'strand' && Gast.v) {
+    Weltschalter.tor = (s.to || 0) > 0.75;
+    bewegeSpieler(Gast.v, f, WELT, partnerAusSnap(s));
+    muenzenVorhersagen(Gast.v, s);
+  } else if (s.ab === 'schiff' && Gast.schiff) {
+    bewegeSchiff(Gast.schiff, snapSpielt(s) ? f : null, WELT_SEE);
+  }
+  if (f.ev) for (const e of f.ev) gastAktionVorhersagen(e, f, s);
 }
-// Emote & Markierung erscheinen beim Gast sofort (der Host bestätigt sie ohnehin)
-function gastAktionVorhersagen(e, f) {
+// Emote, Markierung und Kanonenschuss erscheinen beim Gast sofort (der Host bestätigt sie ohnehin)
+function gastAktionVorhersagen(e, f, s) {
   const jetzt = performance.now();
   if (e >= '1' && e <= '4') { Gast.lokalEmote = { n: +e, bis: jetzt + KONFIG.emoteZeit * 1000 }; Sound.spiele('emote', +e); }
   else if (e === 'q') { Gast.lokalMark = { x: f.mx, y: f.my, bis: jetzt + KONFIG.markierungZeit * 1000, start: jetzt }; Sound.spiele('markierung'); }
+  else if (e === 'k' && s.ab === 'schiff' && meineRolle(s) === 'kanone' && snapSpielt(s) && s.sh) {
+    const kugeln = s.sh[7] - Gast.offeneSchuesse.length;
+    if (s.sh[8] <= 0 && kugeln > 0 && !(s.sh[10] > 0)) {
+      Gast.offeneSchuesse.push(f.s); Gast.schussEcho++;
+      Sound.spiele('bumm'); Kamera.schuetteln(0.12);
+    }
+  }
 }
 // Münzen, die die eigene Figur berührt, verschwinden sofort mit Pling (Host bestätigt später)
 function muenzenVorhersagen(v, s) {
   const jetzt = performance.now(), r2 = KONFIG.muenzRadius * KONFIG.muenzRadius;
+  if (!s.mw || !v.kannLaufen) return;
   for (let k = 0; k < WELT.muenzen.length; k++) {
     if (s.mw[k] === '1' || Gast.muenzVorhersage.has(k)) continue;
     const m = WELT.muenzen[k], dx = v.x - m.x, dy = v.y - m.y;
@@ -1528,13 +2239,14 @@ function muenzenVorhersagen(v, s) {
       Gast.muenzVorhersage.set(k, jetzt);
       Gast.kombo = jetzt < Gast.komboBis ? Gast.kombo + 1 : 0;
       Gast.komboBis = jetzt + 1500;
-      Effekte.muenze(m, Gast.kombo);
+      Effekte.muenze(m.x, m.y, Gast.kombo);
     }
   }
   for (const [k, t] of Gast.muenzVorhersage) if (jetzt - t > 3000) Gast.muenzVorhersage.delete(k);
 }
 function gastSnapshot(s) {
-  if (!Array.isArray(s.sp) || s.sp.length !== 2 || typeof s.mw !== 'string') return;
+  if (!Array.isArray(s.sp) || s.sp.length !== 2 || !Array.isArray(s.mk)) return;
+  if (s.ab === 'strand' ? typeof s.mw !== 'string' || !Array.isArray(s.kr) : !Array.isArray(s.sh) || !Array.isArray(s.fl)) return;
   const jetzt = performance.now(), probe = s.hz - jetzt;
   // Uhrenabgleich: größter Wert = Paket mit der geringsten Laufzeit; driftet langsam nach
   if (Gast.offset === null || probe > Gast.offset) Gast.offset = probe; else Gast.offset += (probe - Gast.offset) * 0.02;
@@ -1544,24 +2256,42 @@ function gastSnapshot(s) {
   Gast.muenzenGesamt = s.mg | 0;
   abgleichen(s);
 }
-// Reconciliation der eigenen Figur
+// Reconciliation: Host-Zustand übernehmen und unbestätigte Eingaben erneut anwenden
 function abgleichen(s) {
-  const a = s.sp[1];
-  const auth = { x: a[0], y: a[1], vx: a[2], vy: a[3], kannLaufen: !!a[4] };
   Gast.unbestaetigt = Gast.unbestaetigt.filter((f) => f.s > s.ack);
-  const partner = partnerAusSnap(s);
-  const v = Gast.v;
-  if (!v || a[10] !== Gast.tp) {
-    // erster Snapshot oder Teleport (Checkpoint …): hart übernehmen
-    Gast.v = { ...auth }; Gast.tp = a[10]; Gast.korrX = Gast.korrY = 0;
-    for (const f of Gast.unbestaetigt) bewegeSpieler(Gast.v, f, WELT, partner);
+  Gast.offeneSchuesse = Gast.offeneSchuesse.filter((q) => q > s.ack);
+  if (s.ab === 'strand') {
+    Gast.schiff = null;
+    Weltschalter.tor = (s.to || 0) > 0.75;
+    const a = s.sp[1], partner = partnerAusSnap(s);
+    const auth = { x: a[0], y: a[1], vx: a[2], vy: a[3], kannLaufen: !!a[4] };
+    const v = Gast.v;
+    if (!v || a[10] !== Gast.tp) {
+      // erster Snapshot oder Teleport (Checkpoint …): hart übernehmen
+      Gast.v = { ...auth }; Gast.tp = a[10]; Gast.korrX = Gast.korrY = 0;
+      for (const f of Gast.unbestaetigt) bewegeSpieler(Gast.v, f, WELT, partner);
+      return;
+    }
+    const altX = v.x, altY = v.y;
+    Object.assign(v, auth);
+    for (const f of Gast.unbestaetigt) bewegeSpieler(v, f, WELT, partner);
+    Gast.korrX += altX - v.x; Gast.korrY += altY - v.y;
+    if (Math.hypot(Gast.korrX, Gast.korrY) > 120) Gast.korrX = Gast.korrY = 0;   // zu weit weg: lieber springen
     return;
   }
-  const altX = v.x, altY = v.y;
-  Object.assign(v, auth);
-  for (const f of Gast.unbestaetigt) bewegeSpieler(v, f, WELT, partner);
-  Gast.korrX += altX - v.x; Gast.korrY += altY - v.y;
-  if (Math.hypot(Gast.korrX, Gast.korrY) > 120) Gast.korrX = Gast.korrY = 0;   // zu weit weg: lieber springen
+  Gast.v = null;
+  if (meineRolle(s) !== 'steuer') { Gast.schiff = null; return; }
+  const h = s.sh, auth = schiffAusSnap(h), spielt = snapSpielt(s);
+  if (!Gast.schiff || h[15] !== Gast.schiffTp) {
+    Gast.schiff = auth; Gast.schiffTp = h[15]; Gast.sKorrX = Gast.sKorrY = Gast.sKorrW = 0;
+    for (const f of Gast.unbestaetigt) bewegeSchiff(Gast.schiff, spielt ? f : null, WELT_SEE);
+    return;
+  }
+  const alt = Gast.schiff;
+  Gast.schiff = auth;
+  for (const f of Gast.unbestaetigt) bewegeSchiff(Gast.schiff, spielt ? f : null, WELT_SEE);
+  Gast.sKorrX += alt.x - Gast.schiff.x; Gast.sKorrY += alt.y - Gast.schiff.y; Gast.sKorrW += normWinkel(alt.w - Gast.schiff.w);
+  if (Math.hypot(Gast.sKorrX, Gast.sKorrY) > 150) Gast.sKorrX = Gast.sKorrY = Gast.sKorrW = 0;
 }
 // Fällige Ereignisse (Sounds/Effekte) passend zur verzögerten Darstellung auslösen
 function gastEreignisseVerarbeiten() {
@@ -1572,39 +2302,56 @@ function gastEreignisseVerarbeiten() {
     if (rz - zeit < 1500) Effekte.ausloesen(e); else Effekte.stillUebernehmen(e);
   }
 }
-// Winkel auf kürzestem Weg interpolieren
-function winkelLerp(a, b, t) { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return a + d * t; }
 // Timer, die neu gestartet wurden, nicht "zurück" interpolieren
 const timerLerp = (a, b, t) => (b > a + 0.05 ? b : lerp(a, b, t));
 
 // Die "Ansicht" ist das, was gezeichnet wird – beim Host direkt aus dem Spielzustand,
-// beim Gast aus den interpolierten Snapshots plus der vorhergesagten eigenen Figur.
+// beim Gast aus den interpolierten Snapshots plus dem, was er selbst vorhersagt.
 function hostAnsicht(alpha) {
-  const z = Host.z, b = z.ball;
-  return {
-    intro: z.intro,
+  const z = Host.z;
+  const v = {
+    ab: z.ab, phase: z.phase, blende: z.blende, intro: z.intro,
     spieler: z.spieler.map((sp, i) => ({
       x: lerp(sp.px, sp.x, alpha), y: lerp(sp.py, sp.y, alpha), vx: sp.vx, vy: sp.vy,
       emote: sp.emote, emoteRest: sp.emoteRest, hand: sp.hand, hf: sp.hf, hfRichtung: sp.hfRichtung,
       mark: sp.mark ? { x: sp.mark.x, y: sp.mark.y, rest: sp.mark.rest, id: sp.mark.id } : null,
+      herzen: sp.herzen, ko: sp.ko, wb: sp.wb, unv: sp.unv,
       profil: App.profile[i],
     })),
-    muenzenWeg: z.muenzenWeg,
     tutorial: z.tutorial,
     muenzenGesamt: Spielstand.d.muenzenGesamt,
-    ball: { x: lerp(b.px, b.x, alpha), y: lerp(b.py, b.y, alpha), z: lerp(b.pz, b.z, alpha), dreh: b.dreh },
+    rollen: z.rollen ? { fuer: z.rollen.fuer, wahl: z.rollen.wahl.slice(), countdown: z.rollen.countdown } : null,
+    rollenFest: z.rollenFest,
   };
+  if (z.ab === 'strand') {
+    const b = z.ball;
+    Object.assign(v, {
+      muenzenWeg: z.muenzenWeg, tor: z.tor, platten: z.platten, cp: z.cpStrand,
+      ball: { x: lerp(b.px, b.x, alpha), y: lerp(b.py, b.y, alpha), z: lerp(b.pz, b.z, alpha), dreh: b.dreh },
+      krabben: z.krabben.map((k) => ({ x: k.x, r: k.r, zwick: k.zwick, pause: k.pause })),
+    });
+  } else {
+    const s = z.schiff;
+    v.schiff = { ...s, x: lerp(s.px, s.x, alpha), y: lerp(s.py, s.y, alpha), w: winkelLerp(s.pw, s.w, alpha) };
+    v.kugeln = z.kugeln.map((k) => ({ x0: k.x0, y0: k.y0, x1: k.x1, y1: k.y1, p: Math.min(1, (k.t + alpha * DT) / k.dauer), id: k.id }));
+    v.floesse = z.floesse.map((f) => ({ x: f.x, y: f.y, w: f.w, zustand: f.zustand, t: f.t }));
+    v.seeMuenzenWeg = z.seeMuenzenWeg; v.faesserWeg = z.faesserWeg; v.cpSee = z.cpSee;
+    schiffFigurenSetzen(v);
+  }
+  return v;
 }
 function gastAnsicht() {
   const sn = Gast.snaps;
   if (!sn.length || Gast.offset === null) return null;
   const jetzt = performance.now();
   const rz = jetzt + Gast.offset - KONFIG.interpVerzoegerung;
+  const neu = sn[sn.length - 1];
   let a = sn[0], b = sn[0];
-  if (rz >= sn[sn.length - 1].hz) a = b = sn[sn.length - 1];
+  if (rz >= neu.hz) a = b = neu;
   else for (let i = sn.length - 2; i >= 0; i--) if (sn[i].hz <= rz) { a = sn[i]; b = sn[i + 1]; break; }
+  if (a.ab !== b.ab) a = b;      // Abschnittswechsel: nicht zwischen zwei Welten interpolieren
   const t = b.hz > a.hz ? clamp((rz - a.hz) / (b.hz - a.hz), 0, 1) : 0;
-  const extra = a === b ? clamp((rz - a.hz) / 1000, 0, 0.1) : 0;   // höchstens 100 ms vorausrechnen
+  const extra = a === b && b.ab === 'strand' ? clamp((rz - a.hz) / 1000, 0, 0.1) : 0;   // höchstens 100 ms vorausrechnen
   const spieler = [0, 1].map((i) => {
     const pa = a.sp[i], pb = b.sp[i], ma = a.mk[i], mb = b.mk[i];
     return {
@@ -1612,43 +2359,80 @@ function gastAnsicht() {
       vx: lerp(pa[2], pb[2], t), vy: lerp(pa[3], pb[3], t),
       hand: timerLerp(pa[5], pb[5], t), hf: timerLerp(pa[6], pb[6], t), hfRichtung: pb[7],
       emote: pb[8], emoteRest: timerLerp(pa[9], pb[9], t),
+      herzen: pb[11], ko: !!pb[12], wb: lerp(pa[13], pb[13], t), unv: timerLerp(pa[14], pb[14], t),
       mark: mb ? { x: mb[0], y: mb[1], rest: ma && ma[3] === mb[3] ? lerp(ma[2], mb[2], t) : mb[2], id: mb[3] } : null,
       profil: App.profile[i],
     };
   });
-  // eigene Figur: vorhergesagte Position + weicher Korrekturrest
-  const ich = spieler[1], v = Gast.v;
-  if (v) { ich.x = v.x + Gast.korrX; ich.y = v.y + Gast.korrY; ich.vx = v.vx; ich.vy = v.vy; }
+  const v = {
+    ab: b.ab, phase: b.ph, blende: timerLerp(a.bl, b.bl, t), intro: lerp(a.in, b.in, t),
+    spieler,
+    tutorial: tutorialAusKompakt(neu.tu),
+    muenzenGesamt: Gast.muenzenGesamt + [...Gast.muenzVorhersage.keys()].filter((k) => !neu.mw || neu.mw[k] !== '1').length,
+    rollen: neu.ro ? { fuer: neu.ro[0], wahl: [neu.ro[1] || null, neu.ro[2] || null], countdown: neu.ro[3] } : null,
+    rollenFest: b.rf ? { steuer: b.rf[0], kanone: b.rf[1] } : null,
+  };
+  const ich = spieler[1];
+  if (v.ab === 'strand') {
+    if (Gast.v) { ich.x = Gast.v.x + Gast.korrX; ich.y = Gast.v.y + Gast.korrY; ich.vx = Gast.v.vx; ich.vy = Gast.v.vy; }
+    const ba = a.ba, bb = b.ba;
+    Object.assign(v, {
+      muenzenWeg: WELT.muenzen.map((m, k) => b.mw[k] === '1' || Gast.muenzVorhersage.has(k)),
+      ball: { x: lerp(ba[0], bb[0], t), y: lerp(ba[1], bb[1], t), z: lerp(ba[2], bb[2], t), dreh: winkelLerp(ba[3], bb[3], t) },
+      tor: lerp(a.to, b.to, t), platten: [b.pl[0] === '1', b.pl[1] === '1'], cp: b.cp,
+      krabben: b.kr.map((k, i) => ({ x: lerp((a.kr[i] || k)[0], k[0], t), r: k[1], zwick: k[2], pause: k[3] })),
+    });
+  } else {
+    const ha = a.sh, hb = b.sh;
+    v.schiff = { ...schiffAusSnap(hb), x: lerp(ha[0], hb[0], t), y: lerp(ha[1], hb[1], t), w: winkelLerp(ha[2], hb[2], t), v: lerp(ha[3], hb[3], t),
+      kanoneW: winkelLerp(ha[9], hb[9], t), sinkt: timerLerp(ha[10], hb[10], t), unv: timerLerp(ha[14], hb[14], t) };
+    if (Gast.schiff) {   // eigene Vorhersage als Steuermann
+      const g = Gast.schiff;
+      Object.assign(v.schiff, { x: g.x + Gast.sKorrX, y: g.y + Gast.sKorrY, w: g.w + Gast.sKorrW, v: g.v, gas: g.gas, dw: g.dw, ruder: g.ruder });
+    }
+    if (rolleVon(b.rf, App.ich) === 'kanone' && !Eingabe.gesperrt) {   // eigene Kanone folgt sofort der eigenen Maus
+      const k = schiffPunkt(v.schiff, SCHIFF.kanoneA), m = Kamera.bildZuWelt(Eingabe.maus.x, Eingabe.maus.y);
+      v.schiff.kanoneW = Math.atan2(m.y - k.y, m.x - k.x);
+      v.schiff.kugeln = Math.max(0, hb[7] - Gast.offeneSchuesse.length);
+    }
+    v.kugeln = b.ku.map((k) => { const alt = a.ku.find((q) => q[5] === k[5]); return { x0: k[0], y0: k[1], x1: k[2], y1: k[3], p: alt ? lerp(alt[4], k[4], t) : k[4], id: k[5] }; });
+    v.floesse = b.fl.map((f, i) => { const fa = a.fl[i] || f; return { x: lerp(fa[0], f[0], t), y: lerp(fa[1], f[1], t), w: winkelLerp(fa[2], f[2], t), zustand: f[3], t: f[4] }; });
+    v.seeMuenzenWeg = WELT_SEE.muenzen.map((m, k) => b.sm[k] === '1');
+    v.faesserWeg = WELT_SEE.faesser.map((f, k) => b.fa[k] === '1');
+    v.cpSee = b.cs;
+    schiffFigurenSetzen(v);
+  }
   if (Gast.lokalEmote && jetzt < Gast.lokalEmote.bis) { ich.emote = Gast.lokalEmote.n; ich.emoteRest = (Gast.lokalEmote.bis - jetzt) / 1000; }
   if (Gast.lokalMark && jetzt < Gast.lokalMark.bis) {
     const lm = Gast.lokalMark;
     // eigene Markierung sofort zeigen, bis die bestätigte vom Host da ist
     if (!ich.mark || Math.hypot(ich.mark.x - lm.x, ich.mark.y - lm.y) > 2) ich.mark = { x: lm.x, y: lm.y, rest: (lm.bis - jetzt) / 1000, id: 'lokal' + lm.start };
   }
-  const muenzenWeg = WELT.muenzen.map((m, k) => b.mw[k] === '1' || Gast.muenzVorhersage.has(k));
-  const ba = a.ba, bb = b.ba;
-  return {
-    intro: lerp(a.in, b.in, t),
-    spieler,
-    muenzenWeg,
-    tutorial: tutorialAusKompakt(sn[sn.length - 1].tu),
-    muenzenGesamt: Gast.muenzenGesamt + [...Gast.muenzVorhersage.keys()].filter((k) => sn[sn.length - 1].mw[k] !== '1').length,
-    ball: { x: lerp(ba[0], bb[0], t), y: lerp(ba[1], bb[1], t), z: lerp(ba[2], bb[2], t), dreh: winkelLerp(ba[3], bb[3], t) },
-  };
+  return v;
+}
+// Auf dem Schiff stehen die Figuren an festen Plätzen (Steuerrad hinten, Kanone vorne)
+function schiffFigurenSetzen(v) {
+  const rf = v.rollenFest || { steuer: 0, kanone: 1 };
+  v.spieler.forEach((sp, i) => {
+    const rolle = i === rf.steuer ? 'steuer' : 'kanone', p = schiffPunkt(v.schiff, SCHIFF.platz[rolle]);
+    sp.x = p.x; sp.y = p.y; sp.vx = 0; sp.vy = 0; sp.rolle = rolle;
+  });
 }
 
 // ── Effekte: Sound, Partikel und Hinweise zu Ereignissen (bei Host und Gast gleich) ──
 const Effekte = {
   ausloesen(e) {
-    const gast = App.rolle === 'gast', ich = App.ich;
+    const gast = App.rolle === 'gast', ich = App.ich, v = App.ansicht;
+    const figur = (i) => (v && v.spieler[i]) || null;
     switch (e[0]) {
       case 'm': {
         const [, k, i, kombo] = e, m = WELT.muenzen[k];
         if (!m) return;
         if (gast && i === ich && Gast.muenzVorhersage.has(k)) { Gast.muenzVorhersage.delete(k); return; } // schon gezeigt
-        this.muenze(m, kombo | 0);
+        this.muenze(m.x, m.y, kombo | 0);
         break;
       }
+      case 'm2': { const m = WELT_SEE.muenzen[e[1]]; if (m) this.muenze(m.x, m.y, e[2] | 0); break; }
       case 'emo': if (!(gast && e[1] === ich)) Sound.spiele('emote', e[2] | 0); break;
       case 'mk': if (!(gast && e[1] === ich)) Sound.spiele('markierung'); break;
       case 'hand': Sound.spiele('hand'); break;
@@ -1657,17 +2441,73 @@ const Effekte = {
       case 'ball': Sound.spiele('plopp', +e[1] || 0.5); break;
       case 'alle': UI.toast('Alle Münzen am Strand gefunden! 🎉', 'gold'); Sound.spiele('fanfare'); break;
       case 'wach': this.aufwachen(); break;
+      case 'platte': Sound.spiele(e[2] ? 'platteAn' : 'platteAus'); break;
+      case 'tor': Sound.spiele('tor'); break;
+      case 'au': {
+        const f = figur(e[1]);
+        Sound.spiele('autsch');
+        if (f) { Partikel.funken(f.x, f.y - 34, 7, '#ff7b7b'); Partikel.text(f.x, f.y - 62, 'Aua!', '#ff8a8a', 1.05); }
+        Kamera.schuetteln(e[1] === ich ? 0.35 : 0.15);
+        break;
+      }
+      case 'ko': { const f = figur(e[1]); Sound.spiele('umgefallen'); if (f) Partikel.text(f.x, f.y - 58, 'Uff!', '#ffffff', 1.1); break; }
+      case 'wb': {
+        const f = figur(e[1]);
+        Sound.spiele('wiederbelebt');
+        if (f) { Partikel.funken(f.x, f.y - 26, 18); Partikel.text(f.x, f.y - 70, 'Wieder da!', '#8dffa8', 1.2); }
+        break;
+      }
+      case 'neustart': UI.toast('Zurück zum letzten Checkpoint!'); Sound.spiele('neustart'); break;
+      case 'cp': UI.toast('Checkpoint erreicht! ✔', 'gold'); Sound.spiele('checkpoint'); break;
+      case 'rollen': case 'los': case 'glocke': Sound.spiele('glocke'); break;
+      case 'schuss': {
+        const [, x, y, w, i] = e;
+        if (gast && i === ich && Gast.schussEcho > 0) Gast.schussEcho--;     // schon beim Klick abgespielt
+        else { Sound.spiele('bumm'); Kamera.schuetteln(0.12); }
+        Partikel.rauch(x + Math.cos(w) * 8, y + Math.sin(w) * 8, 9);
+        break;
+      }
+      case 'platsch': {
+        const [, x, y, fels] = e;
+        if (fels) { Partikel.rauch(x, y, 7); Sound.spiele('holz', 0.3); } else { Partikel.spritzer(x, y, 16); Sound.spiele('platsch'); }
+        break;
+      }
+      case 'floss': {
+        const [, x, y] = e;
+        Partikel.splitter(x, y, 18); Partikel.spritzer(x, y, 20);
+        Partikel.text(x, y - 40, '+2', '#ffd84a', 1.25);
+        Sound.spiele('krach'); UI.muenzPlopp(); Kamera.schuetteln(0.15);
+        break;
+      }
+      case 'rumms': {
+        const [, x, y, stark] = e;
+        Partikel.splitter(x, y, stark ? 10 : 3);
+        if (stark) { Sound.spiele('holz', 1); Kamera.schuetteln(0.4); } else Sound.spiele('gurgeln');
+        break;
+      }
+      case 'fass': {
+        const f = WELT_SEE.faesser[e[1]];
+        if (f) { Partikel.funken(f.x, f.y - 20, 16); Partikel.text(f.x, f.y - 44, 'Schiff repariert!', '#8dffa8', 1.05); }
+        Sound.spiele('repariert');
+        break;
+      }
+      case 'nachladen': Sound.spiele('nachladen'); break;
+      case 'geladen': Sound.spiele('geladen'); break;
+      case 'sinkt': Sound.spiele('sinkt'); Partikel.spritzer(e[1], e[2], 34); Kamera.schuetteln(0.5); UI.toast('Oh nein – das Schiff sinkt!', 'warn'); break;
+      case 'ziel': Sound.spiele('fanfare'); if (v && v.schiff) Partikel.konfetti(v.schiff.x, v.schiff.y - 60, 90); zielZeigen(); break;
     }
   },
   // Ereignis kam zu spät (Tab war im Hintergrund): nur den Zustand übernehmen, ohne Effekte
   stillUebernehmen(e) {
     if (e[0] === 'hut') hutFreigeschaltet(e[1], true);
     if (e[0] === 'm' && App.rolle === 'gast' && e[2] === App.ich) Gast.muenzVorhersage.delete(e[1]);
+    if (e[0] === 'schuss' && App.rolle === 'gast' && e[4] === App.ich && Gast.schussEcho > 0) Gast.schussEcho--;
+    if (e[0] === 'ziel') zielZeigen();
   },
-  muenze(m, kombo) {
+  muenze(x, y, kombo) {
     Sound.spiele('muenze', kombo);
-    Partikel.funken(m.x, m.y - 18, 9);
-    Partikel.text(m.x, m.y - 30, kombo > 1 ? `+1 ×${kombo + 1}` : '+1', '#ffd84a');
+    Partikel.funken(x, y - 18, 9);
+    Partikel.text(x, y - 30, kombo > 1 ? `+1 ×${kombo + 1}` : '+1', '#ffd84a');
     UI.muenzPlopp();
   },
   highFive(x, y) {
@@ -2080,18 +2920,22 @@ function neueAnim() {
     naechstesBlinzeln: performance.now() + 1500 + Math.random() * 3000, armL: 0.08, armR: 0.08, lachen: false, jubeln: false,
     liegen: 0, zzz: 0, staub: 0 };
 }
-function animieren(a, sp, partner, dt, jetzt, i, intro) {
+function animieren(a, sp, partner, dt, jetzt, i, intro, schiff) {
   const v = Math.hypot(sp.vx, sp.vy), laeuft = v > 28;
   const t = jetzt / 1000;
   // Blickrichtung
-  if (sp.hf > 0) a.richtung = sp.hfRichtung > 0 ? 'rechts' : 'links';
+  if (schiff) {
+    // Auf dem Schiff: der Steuermann schaut in Fahrtrichtung, der Kanonier dorthin, wo die Kanone zielt
+    const w = sp.rolle === 'kanone' ? schiff.kanoneW : schiff.w, cx = Math.cos(w), cy = Math.sin(w);
+    a.richtung = Math.abs(cx) > Math.abs(cy) * 1.1 ? (cx > 0 ? 'rechts' : 'links') : cy > 0 ? 'vorne' : 'hinten';
+  } else if (sp.hf > 0) a.richtung = sp.hfRichtung > 0 ? 'rechts' : 'links';
   else if (laeuft) {
     if (Math.abs(sp.vx) > Math.abs(sp.vy) * 1.15) a.richtung = sp.vx > 0 ? 'rechts' : 'links';
     else if (Math.abs(sp.vy) > Math.abs(sp.vx) * 1.15) a.richtung = sp.vy > 0 ? 'vorne' : 'hinten';
   }
   // Hüpfen: jede halbe Phase ein Hopser; im Stand wird der letzte Hopser zu Ende geführt
   const vorher = Math.floor(a.phase / Math.PI);
-  if (laeuft) { a.phase += dt * (7 + v / 45); a.lauf = Math.min(1, a.lauf + dt * 5); }
+  if (laeuft && !sp.ko) { a.phase += dt * (7 + v / 45); a.lauf = Math.min(1, a.lauf + dt * 5); }
   else { const ziel = Math.ceil(a.phase / Math.PI - 1e-4) * Math.PI; a.phase = Math.min(ziel, a.phase + dt * 10); a.lauf = Math.max(0, a.lauf - dt * 3); }
   a.gelandet = Math.floor(a.phase / Math.PI) > vorher && a.lauf > 0.3;
   const s = Math.sin(a.phase);
@@ -2102,8 +2946,14 @@ function animieren(a, sp, partner, dt, jetzt, i, intro) {
   if (!laeuft) { const atem = Math.sin(t * 2.4 + i * 1.7) * 0.018; sy += atem; sx -= atem * 0.5; }
   let armL = 0.08 + s * 0.12 * a.lauf, armR = 0.08 - s * 0.12 * a.lauf;
   a.lachen = false; a.jubeln = false;
+  if (schiff) {
+    // Hände am Steuerrad bzw. an der Kanone, leichtes Schaukeln mit dem Schiff
+    if (sp.rolle === 'steuer') { armL = 0.45 + (schiff.ruder || 0) * 0.18 + Math.sin(t * 3) * 0.03; armR = 0.45 - (schiff.ruder || 0) * 0.18; }
+    else { armL = armR = 0.36; }
+    kipp += Math.sin(t * 1.7 + i) * 0.04;
+  }
   const zumPartner = partner && partner.x > sp.x ? 1 : -1;
-  if (sp.emoteRest > 0) {
+  if (sp.emoteRest > 0 && !sp.ko) {
     switch (sp.emote) {
       case 1: armL = armR = 0.5; a.jubeln = true; hoehe += Math.abs(Math.sin(t * 6)) * 2; break;
       case 2: a.lachen = true; kipp += Math.sin(t * 28) * 0.06; hoehe += Math.abs(Math.sin(t * 13)) * 2.5; break;
@@ -2119,13 +2969,16 @@ function animieren(a, sp, partner, dt, jetzt, i, intro) {
     kipp += sp.hfRichtung * 0.16 * Math.sin(Math.min(1, p / 0.55) * Math.PI);
     a.jubeln = true;
   }
-  // Intro: Figuren liegen schlafend im Sand und hüpfen dann auf
-  if (intro > 0.8) { a.liegen = (i ? -1 : 1) * Math.PI / 2; hoehe = 0; kipp = 0; sx = sy = 1; armL = armR = 0.1; }
+  // Umgefallen (0 Herzen) bzw. Intro: die Figur liegt im Sand
+  if (sp.ko) { a.liegen = (i ? -1 : 1) * Math.PI / 2; hoehe = 0; kipp = 0; sx = sy = 1; armL = armR = 0.62; }
+  else if (intro > 0.8) { a.liegen = (i ? -1 : 1) * Math.PI / 2; hoehe = 0; kipp = 0; sx = sy = 1; armL = armR = 0.1; }
   else if (intro > 0) { const p = 1 - intro / 0.8; a.liegen = (i ? -1 : 1) * (Math.PI / 2) * (1 - easeOutBack(p)); hoehe = Math.sin(p * Math.PI) * 26; }
-  else a.liegen = 0;
-  // Blinzeln
+  else a.liegen = glatt(a.liegen || 0, 0, 14, dt);     // nach dem Wiederbeleben schwungvoll aufstehen
+  // Blinzeln (umgefallen: Augen zu)
   if (jetzt > a.naechstesBlinzeln) { a.blinzelBis = jetzt + 130; a.naechstesBlinzeln = jetzt + 2200 + Math.random() * 3500; }
-  a.blinzeln = jetzt < a.blinzelBis || intro > 0.8;
+  a.blinzeln = jetzt < a.blinzelBis || intro > 0.8 || sp.ko;
+  // Nach einem Treffer kurz durchsichtig flackern
+  a.flackern = sp.unv > 0 && !sp.ko && Math.floor(t * 12) % 2 === 0;
   Object.assign(a, { hoehe, kipp, sx, sy, armL, armR });
 }
 
@@ -2518,17 +3371,22 @@ function zeichnePfosten(c, d) {
   if (d.gross) { c.fillStyle = '#ffc928'; kreis(c, 0, -h - 7, 3.4); c.fill(); glanz(c, -1.2, -h - 8.4, 1.2, 0.8, 0, 0.7); }
   glanz(c, -w * 0.5, -h * 0.55, 1.5, h * 0.25, 0, 0.25);
 }
-function zeichneTor(c, d) {    // geschlossenes Holztor mit Schloss
-  const B = d.breite / 2;
+function zeichneTor(c, d, offen) {    // Holztor mit Schloss – die Flügel schwingen nach Norden auf
+  const B = d.breite / 2, o = clamp(offen || 0, 0, 1);
   for (const s of [-1, 1]) {
-    c.fillStyle = '#9b6233'; rundRechteck(c, s < 0 ? -B : 1, -54, B - 1, 54, 3); c.fill();
-    for (let k = 0; k < 3; k++) { c.fillStyle = k % 2 ? '#b97b43' : '#c88a4e'; rundRechteck(c, (s < 0 ? -B : 1) + 1 + k * (B - 2) / 3, -53, (B - 2) / 3 - 1, 51, 2); c.fill(); }
-    c.fillStyle = '#7a4a22'; c.fillRect(s < 0 ? -B : 1, -44, B - 1, 5); c.fillRect(s < 0 ? -B : 1, -15, B - 1, 5);
+    const breite = (B - 1) * (1 - o * 0.8), x0 = s < 0 ? -B : B - breite;
+    c.save(); c.translate(0, -o * 10);
+    c.fillStyle = '#9b6233'; rundRechteck(c, x0, -54, breite, 54, 3); c.fill();
+    for (let k = 0; k < 3; k++) { c.fillStyle = k % 2 ? '#b97b43' : '#c88a4e'; rundRechteck(c, x0 + 1 + (k * (breite - 2)) / 3, -53, (breite - 2) / 3 - 1, 51, 2); c.fill(); }
+    c.fillStyle = '#7a4a22'; c.fillRect(x0, -44, breite, 5); c.fillRect(x0, -15, breite, 5);
+    c.restore();
   }
-  c.fillStyle = '#ffc928'; rundRechteck(c, -6, -34, 12, 11, 2.5); c.fill();
-  c.strokeStyle = '#d9a514'; c.lineWidth = 2; c.beginPath(); c.arc(0, -34, 4, Math.PI, TAU); c.stroke();
-  c.fillStyle = '#5a3a00'; kreis(c, 0, -29.5, 1.5); c.fill();
-  glanz(c, -3, -32, 1.5, 1, 0, 0.7);
+  if (o < 0.15) {
+    c.fillStyle = '#ffc928'; rundRechteck(c, -6, -34, 12, 11, 2.5); c.fill();
+    c.strokeStyle = '#d9a514'; c.lineWidth = 2; c.beginPath(); c.arc(0, -34, 4, Math.PI, TAU); c.stroke();
+    c.fillStyle = '#5a3a00'; kreis(c, 0, -29.5, 1.5); c.fill();
+    glanz(c, -3, -32, 1.5, 1, 0, 0.7);
+  }
 }
 function zeichneFackel(c, t, d) {
   c.fillStyle = '#7a4a26'; rundRechteck(c, -2.6, -52, 5.2, 52, 2.6); c.fill();
@@ -2596,10 +3454,14 @@ function zeichneSchatten(v, t, s) {
     }
   }
   WELT.muenzen.forEach((m, k) => { if (!v.muenzenWeg[k]) weicherSchatten(ctx, m.x, m.y + 1, 8.5, 3.6, 0.22); });
-  v.spieler.forEach((sp, i) => { const h = Anim[i].hoehe; weicherSchatten(ctx, sp.x, sp.y + 1, 16 - h * 0.35, 6.5 - h * 0.12, 0.34 - h * 0.008); });
+  v.krabben.forEach((k, i) => weicherSchatten(ctx, k.x + 2, WELT.krabben[i].y + 1, 19, 7, 0.3));
+  v.spieler.forEach((sp, i) => { const h = Anim[i].hoehe; weicherSchatten(ctx, sp.x, sp.y + 1, (sp.ko ? 24 : 16) - h * 0.35, 6.5 - h * 0.12, 0.34 - h * 0.008); });
   weicherSchatten(ctx, v.ball.x, v.ball.y + 1, 15 - v.ball.z * 0.08, 6, Math.max(0.08, 0.3 - v.ball.z * 0.004));
 }
 const imBild = (d, s) => d.x > s.x0 - 220 && d.x < s.x1 + 220 && d.y > s.y0 - 40 && d.y < s.y1 + 240;
+
+// Das Schiff, das am Steg wartet (nur Deko am Strand)
+const STEGSCHIFF = neuesSchiff(WELT.schiffDeko.x, WELT.schiffDeko.y, WELT.schiffDeko.w);
 
 /* ── Alle stehenden Dinge nach Tiefe (y) sortiert zeichnen ── */
 function zeichneObjekte(v, t, s) {
@@ -2608,14 +3470,22 @@ function zeichneObjekte(v, t, s) {
   for (const d of WELT.deko) if (imBild(d, s)) liste.push(d);
   WELT.muenzen.forEach((m, k) => { if (!v.muenzenWeg[k] && imBild(m, s)) liste.push({ typ: 'muenze', x: m.x, y: m.y, k }); });
   v.spieler.forEach((sp, i) => liste.push({ typ: 'figur', x: sp.x, y: sp.y + 0.5, i, sp }));
+  v.krabben.forEach((k, i) => liste.push({ typ: 'krabbe', x: k.x, y: WELT.krabben[i].y, k }));
   liste.push({ typ: 'ball', x: v.ball.x, y: v.ball.y, b: v.ball });
+  if (imBild(STEGSCHIFF, s)) {
+    const m = schiffPunkt(STEGSCHIFF, SCHIFF.mastA), r = schiffPunkt(STEGSCHIFF, SCHIFF.radA);
+    liste.push({ typ: 'mast', x: m.x, y: m.y, schiff: STEGSCHIFF }, { typ: 'rad', x: r.x, y: r.y, schiff: STEGSCHIFF });
+  }
   liste.sort((a, b) => a.y - b.y);
   for (const o of liste) {
     ctx.save(); ctx.translate(o.x, o.y);
     switch (o.typ) {
-      case 'figur': Figur.zeichnen(ctx, o.sp.profil || standardProfil(o.i), Anim[o.i]); break;
+      case 'figur': if (Anim[o.i].flackern) ctx.globalAlpha = 0.45; Figur.zeichnen(ctx, o.sp.profil || standardProfil(o.i), Anim[o.i]); break;
       case 'muenze': zeichneMuenze(ctx, t, o.k); break;
       case 'ball': zeichneBall(ctx, o.b); break;
+      case 'krabbe': zeichneKrabbe(ctx, t + o.x * 0.01, o.k.zwick > 0, 1, o.k.pause <= 0); break;
+      case 'mast': zeichneMast(ctx, o.schiff, t, false); break;
+      case 'rad': zeichneSteuerrad(ctx, o.schiff, t); break;
       case 'palme': {
         const tx = o.x + o.neig * o.h;
         const durch = v.spieler.some((sp) => sp.y < o.y - 4 && sp.y > o.y - o.h - 70 && Math.abs(sp.x - tx) < 78);
@@ -2628,7 +3498,7 @@ function zeichneObjekte(v, t, s) {
       case 'kiste': zeichneKiste(ctx); break;
       case 'fass': zeichneFass(ctx); break;
       case 'pfosten': zeichnePfosten(ctx, o); break;
-      case 'tor': zeichneTor(ctx, o); break;
+      case 'tor': zeichneTor(ctx, o, v.tor); break;
       case 'fackel': zeichneFackel(ctx, t, o); break;
       case 'schild': zeichneSchild(ctx, o); break;
     }
@@ -2636,6 +3506,58 @@ function zeichneObjekte(v, t, s) {
   }
 }
 
+/* ── Druckplatten (flach im Sand) und die Planke zum Schiff ── */
+function zeichnePlatten(v, t) {
+  WELT.platten.forEach((p, k) => {
+    const an = v.platten[k], tief = an ? 2.5 : 0;
+    ctx.save(); ctx.translate(p.x, p.y);
+    ctx.fillStyle = '#b98a4e'; ellipse(ctx, 0, 4, 31, 17); ctx.fill();                      // Fassung
+    ctx.fillStyle = an ? '#ffd34a' : '#e8c27a'; ellipse(ctx, 0, tief, 26, 14); ctx.fill();    // Platte
+    ctx.strokeStyle = an ? '#ffb000' : '#c99a55'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = an ? '#fff4b8' : '#d4a862';                                               // Pfeil-Symbol zum Tor
+    ctx.beginPath(); ctx.moveTo(0, -7 + tief); ctx.lineTo(8, 1 + tief); ctx.lineTo(3, 1 + tief); ctx.lineTo(3, 7 + tief); ctx.lineTo(-3, 7 + tief); ctx.lineTo(-3, 1 + tief); ctx.lineTo(-8, 1 + tief); ctx.closePath(); ctx.fill();
+    if (an) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 + Math.sin(t * 6) * 0.1; ctx.fillStyle = '#ffd34a'; ellipse(ctx, 0, 0, 40, 22); ctx.fill(); }
+    ctx.restore();
+  });
+}
+function zeichnePlanke() {
+  ctx.save(); ctx.translate(1532, 150); ctx.rotate(0.06);
+  ctx.fillStyle = '#7a4a22'; rundRechteck(ctx, 0, 3, 52, 15, 4); ctx.fill();
+  ctx.fillStyle = '#c98c52'; rundRechteck(ctx, 0, 0, 52, 14, 4); ctx.fill();
+  ctx.strokeStyle = 'rgba(120,70,30,0.6)'; ctx.lineWidth = 1.5;
+  for (let x = 10; x < 52; x += 10) { ctx.beginPath(); ctx.moveTo(x, 2); ctx.lineTo(x, 12); ctx.stroke(); }
+  ctx.restore();
+}
+
+/* ── Krabbe (Strand und Flöße) ── */
+function zeichneKrabbe(c, t, wuetend, s = 1, laeuft = false) {
+  c.save(); c.scale(s, s);
+  c.strokeStyle = '#c23a2c'; c.lineWidth = 2.6; c.lineCap = 'round';
+  for (const seite of [-1, 1]) for (let k = 0; k < 3; k++) {          // sechs kleine Beine
+    const ph = laeuft ? Math.sin(t * 16 + k * 2.1 + seite) * 2.5 : 0;
+    c.beginPath(); c.moveTo(seite * 9, -6 + k * 3); c.lineTo(seite * (17 + k * 1.5), -1 + k * 3.5 + ph); c.stroke();
+  }
+  c.fillStyle = verlauf(c, 'krabbe', (g) => radVerlauf(g, -4, -13, 1, 0, -8, 17, [[0, '#ff9a80'], [0.55, '#e8483a'], [1, '#b02e28']]));
+  ellipse(c, 0, -8, 15, 10); c.fill();
+  c.strokeStyle = '#a02a24'; c.lineWidth = 1; c.stroke();
+  glanz(c, -5, -12.5, 4.2, 1.9, -0.3, 0.6);
+  for (const ax of [-5, 5]) {                                           // Augen auf Stielen
+    c.strokeStyle = '#c23a2c'; c.lineWidth = 2; c.beginPath(); c.moveTo(ax, -15); c.lineTo(ax * 1.25, -22); c.stroke();
+    c.fillStyle = '#fff'; kreis(c, ax * 1.25, -23, 3.3); c.fill();
+    c.fillStyle = '#2b1a2e'; kreis(c, ax * 1.25 + (wuetend ? -ax * 0.12 : 0.5), -23 + (wuetend ? 0.6 : 0), 1.7); c.fill();
+    if (wuetend) { c.strokeStyle = '#2b1a2e'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(ax * 1.25 - 3, -27 + (ax < 0 ? -1 : 1)); c.lineTo(ax * 1.25 + 3, -27 + (ax < 0 ? 1 : -1)); c.stroke(); }
+  }
+  const auf = wuetend ? Math.abs(Math.sin(t * 14)) * 0.7 + 0.2 : 0.18 + Math.abs(Math.sin(t * 2)) * 0.1;
+  for (const seite of [-1, 1]) {                                        // Scheren
+    const sx = seite * 18, sy = -14 - (wuetend ? 5 : 0);
+    c.fillStyle = '#e8483a'; c.strokeStyle = '#a02a24'; c.lineWidth = 1;
+    c.save(); c.translate(sx, sy); c.rotate(seite * -0.3);
+    c.beginPath(); c.arc(0, 0, 6, Math.PI * (0.5 + auf * 0.4), Math.PI * (2.5 - auf * 0.4)); c.lineTo(0, 0); c.closePath(); c.fill(); c.stroke();
+    c.restore();
+  }
+  c.fillStyle = '#7a1f1a'; c.beginPath(); c.arc(0, -5, 2.4, 0.1, Math.PI - 0.1); c.fill();
+  c.restore();
+}
 /* ── Markierungen (Q): Ring am Boden + hüpfende Nadel ── */
 function zeichneMarkierungenBoden(v, t) {
   v.spieler.forEach((sp) => {
@@ -2682,34 +3604,54 @@ function zeichneGluehwuermchen(t) {
   ctx.restore();
 }
 
-/* ── Partikel (Konfetti, Funken, Sand, Glut, Zzz) & schwebende Zahlen ── */
+/* ── Partikel (Konfetti, Funken, Sand, Glut, Zzz, Rauch, Spritzer, Splitter, Schaum) & schwebende Texte ── */
 const Partikel = (() => {
   const liste = [], texte = [];
   const KONFETTI = ['#ef5a48', '#ffc928', '#43be63', '#4d8ff0', '#8a63d8', '#ff6fae', '#ffffff'];
-  const neu = (p) => { if (liste.length > 700) liste.shift(); liste.push(p); };
+  const neu = (p) => { if (liste.length > 900) liste.shift(); liste.push(p); };
+  const zuf = (a, b) => a + Math.random() * (b - a);
   return {
     konfetti(x, y, n) {
       for (let i = 0; i < n; i++) {
-        const w = Math.random() * TAU, v = 60 + Math.random() * 240;
-        neu({ typ: 'konfetti', x, y, z: 0, vx: Math.cos(w) * v, vy: Math.sin(w) * v * 0.6, vz: 160 + Math.random() * 340, g: 520, leben: 1.8 + Math.random() * 1.4, alter: 0,
-          farbe: wahl(KONFETTI), rot: Math.random() * TAU, vrot: (Math.random() - 0.5) * 14, gr: 4 + Math.random() * 3 });
+        const w = Math.random() * TAU, v = zuf(60, 300);
+        neu({ typ: 'konfetti', x, y, z: 0, vx: Math.cos(w) * v, vy: Math.sin(w) * v * 0.6, vz: zuf(160, 500), g: 520, leben: zuf(1.8, 3.2), alter: 0,
+          farbe: wahl(KONFETTI), rot: Math.random() * TAU, vrot: (Math.random() - 0.5) * 14, gr: zuf(4, 7) });
       }
     },
-    funken(x, y, n) {
+    funken(x, y, n, farbe) {
       for (let i = 0; i < n; i++) {
-        const w = Math.random() * TAU, v = 40 + Math.random() * 110;
-        neu({ typ: 'funke', x, y, z: 0, vx: Math.cos(w) * v, vy: Math.sin(w) * v * 0.7, vz: 0, g: 0, leben: 0.45 + Math.random() * 0.3, alter: 0, farbe: Math.random() < 0.5 ? '#fff6b0' : '#ffd84a', gr: 3 + Math.random() * 3 });
+        const w = Math.random() * TAU, v = zuf(40, 150);
+        neu({ typ: 'funke', x, y, z: 0, vx: Math.cos(w) * v, vy: Math.sin(w) * v * 0.7, vz: 0, g: 0, leben: zuf(0.45, 0.75), alter: 0, farbe: farbe || (Math.random() < 0.5 ? '#fff6b0' : '#ffd84a'), gr: zuf(3, 6) });
       }
     },
     sand(x, y, n) {
       for (let i = 0; i < n; i++) {
-        const w = Math.random() * TAU, v = 20 + Math.random() * 40;
-        neu({ typ: 'sand', x, y, z: 1, vx: Math.cos(w) * v, vy: Math.sin(w) * v * 0.5, vz: 40 + Math.random() * 50, g: 300, leben: 0.4 + Math.random() * 0.25, alter: 0, farbe: Math.random() < 0.5 ? '#e9c27a' : '#f7dca0', gr: 1.6 + Math.random() * 1.4 });
+        const w = Math.random() * TAU, v = zuf(20, 60);
+        neu({ typ: 'sand', x, y, z: 1, vx: Math.cos(w) * v, vy: Math.sin(w) * v * 0.5, vz: zuf(40, 90), g: 300, leben: zuf(0.4, 0.65), alter: 0, farbe: Math.random() < 0.5 ? '#e9c27a' : '#f7dca0', gr: zuf(1.6, 3) });
       }
     },
-    glut(x, y) { neu({ typ: 'glut', x: x + (Math.random() - 0.5) * 16, y, z: 20, vx: (Math.random() - 0.5) * 16, vy: 0, vz: 40 + Math.random() * 40, g: -10, leben: 1 + Math.random() * 0.8, alter: 0, farbe: Math.random() < 0.5 ? '#ffb347' : '#ff7a2a', gr: 1.6 + Math.random() }); },
-    zzz(x, y) { neu({ typ: 'zzz', x, y, z: 40, vx: 8 + Math.random() * 6, vy: 0, vz: 22, g: 0, leben: 1.8, alter: 0, farbe: '#ffffff', gr: 9 + Math.random() * 4 }); },
+    glut(x, y) { neu({ typ: 'glut', x: x + (Math.random() - 0.5) * 16, y, z: 20, vx: (Math.random() - 0.5) * 16, vy: 0, vz: zuf(40, 80), g: -10, leben: zuf(1, 1.8), alter: 0, farbe: Math.random() < 0.5 ? '#ffb347' : '#ff7a2a', gr: zuf(1.6, 2.6) }); },
+    zzz(x, y) { neu({ typ: 'zzz', x, y, z: 40, vx: zuf(8, 14), vy: 0, vz: 22, g: 0, leben: 1.8, alter: 0, farbe: '#ffffff', gr: zuf(9, 13) }); },
     stern(x, y) { neu({ typ: 'blitz', x, y, z: 0, vx: 0, vy: 0, vz: 0, g: 0, leben: 0.4, alter: 0, farbe: '#ffffff', gr: 40 }); },
+    rauch(x, y, n) {
+      for (let i = 0; i < n; i++) neu({ typ: 'rauch', x: x + zuf(-8, 8), y: y + zuf(-6, 6), z: zuf(4, 16), vx: zuf(-30, 30), vy: zuf(-20, 20), vz: zuf(10, 45), g: -8, leben: zuf(0.6, 1.1), alter: 0, farbe: Math.random() < 0.5 ? '#ece7f3' : '#cdc6d8', gr: zuf(5, 10) });
+    },
+    spritzer(x, y, n) {
+      for (let i = 0; i < n; i++) {
+        const w = Math.random() * TAU, v = zuf(40, 170);
+        neu({ typ: 'tropfen', x, y, z: 2, vx: Math.cos(w) * v, vy: Math.sin(w) * v * 0.6, vz: zuf(140, 340), g: 700, leben: zuf(0.5, 0.9), alter: 0, farbe: Math.random() < 0.6 ? '#c4f1ff' : '#ffffff', gr: zuf(2, 4.5) });
+      }
+      neu({ typ: 'ring', unten: true, x, y, z: 0, vx: 0, vy: 0, vz: 0, g: 0, leben: 0.8, alter: 0, farbe: '#ffffff', gr: 10 });
+    },
+    splitter(x, y, n) {
+      for (let i = 0; i < n; i++) {
+        const w = Math.random() * TAU, v = zuf(50, 190);
+        neu({ typ: 'splitter', x, y, z: 6, vx: Math.cos(w) * v, vy: Math.sin(w) * v * 0.6, vz: zuf(120, 300), g: 620, leben: zuf(0.7, 1.2), alter: 0,
+          farbe: Math.random() < 0.5 ? '#a8693a' : '#d9a468', rot: Math.random() * TAU, vrot: (Math.random() - 0.5) * 18, gr: zuf(3, 6) });
+      }
+    },
+    schaum(x, y, gr) { neu({ typ: 'schaum', unten: true, x, y, z: 0, vx: zuf(-8, 8), vy: zuf(-8, 8), vz: 0, g: 0, leben: zuf(0.9, 1.6), alter: 0, farbe: '#ffffff', gr }); },
+    blase(x, y) { neu({ typ: 'blase', x, y, z: 0, vx: zuf(-10, 10), vy: 0, vz: zuf(20, 50), g: -20, leben: zuf(0.6, 1.1), alter: 0, farbe: '#ffffff', gr: zuf(2, 5) }); },
     text(x, y, s, farbe, gr = 1) { texte.push({ x, y, s, farbe, gr, alter: 0 }); },
     aktualisieren(dt) {
       for (let i = liste.length - 1; i >= 0; i--) {
@@ -2724,8 +3666,11 @@ const Partikel = (() => {
       }
       for (let i = texte.length - 1; i >= 0; i--) { texte[i].alter += dt; if (texte[i].alter > 1.1) texte.splice(i, 1); }
     },
-    zeichnen(c) {
+    // Partikel auf der Wasseroberfläche (unter dem Schiff) – vor den Objekten zeichnen
+    zeichnenUnten(c) { this.zeichnen(c, true); },
+    zeichnen(c, unten = false) {
       for (const p of liste) {
+        if (!!p.unten !== unten) continue;
         const rest = 1 - p.alter / p.leben;
         c.globalAlpha = p.typ === 'konfetti' ? Math.min(1, rest * 3) : rest;
         const x = p.x, y = p.y - p.z;
@@ -2734,9 +3679,14 @@ const Partikel = (() => {
             c.save(); c.translate(x, y); c.rotate(p.rot); c.scale(1, Math.abs(Math.cos(p.rot * 1.7)) * 0.8 + 0.2);
             c.fillStyle = p.farbe; c.fillRect(-p.gr / 2, -p.gr * 0.3, p.gr, p.gr * 0.6); c.restore(); break;
           case 'funke': c.fillStyle = p.farbe; sternPfad(c, x, y, p.gr * rest + 1, (p.gr * rest + 1) * 0.3, 0, 4); c.fill(); break;
-          case 'sand': case 'glut': c.fillStyle = p.farbe; kreis(c, x, y, p.gr); c.fill(); break;
+          case 'sand': case 'glut': case 'tropfen': c.fillStyle = p.farbe; kreis(c, x, y, p.gr); c.fill(); break;
           case 'zzz': c.fillStyle = 'rgba(255,255,255,0.9)'; c.font = `900 ${p.gr}px ${SCHRIFT}`; c.textAlign = 'center'; c.fillText('z', x + Math.sin(p.alter * 3) * 4, y); break;
           case 'blitz': { const g = p.gr * (1 - rest * rest) + 8; c.fillStyle = '#ffffff'; sternPfad(c, x, y, g, g * 0.22, 0, 8); c.fill(); break; }
+          case 'rauch': { c.globalAlpha = rest * 0.75; c.fillStyle = p.farbe; kreis(c, x, y, p.gr * (1 + p.alter * 1.6)); c.fill(); break; }
+          case 'ring': { const g = p.gr + p.alter * 60; c.strokeStyle = p.farbe; c.lineWidth = 3 * rest + 0.5; ellipse(c, x, y, g, g * 0.5); c.stroke(); break; }
+          case 'splitter': c.save(); c.translate(x, y); c.rotate(p.rot); c.fillStyle = p.farbe; c.fillRect(-p.gr, -p.gr * 0.3, p.gr * 2, p.gr * 0.6); c.restore(); break;
+          case 'schaum': c.globalAlpha = rest * 0.6; c.fillStyle = '#ffffff'; kreis(c, x, y, p.gr * (1 + p.alter * 0.8)); c.fill(); break;
+          case 'blase': c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 1.5; kreis(c, x, y, p.gr); c.stroke(); break;
         }
       }
       c.globalAlpha = 1;
@@ -2800,6 +3750,29 @@ function zeichneNamenUndBlasen(v, t) {
     ctx.fillStyle = f; rundRechteck(ctx, p.x - bw / 2, by - 9 * sk, bw, 18 * sk, 9 * sk); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.fillText(name, p.x, by + 0.5);
     ctx.globalAlpha = 1;
+    // Herzen unter dem Namen – nur am Strand und nur, wenn welche fehlen
+    if (v.ab === 'strand' && !sp.ko && (sp.herzen < KONFIG.herzen || sp.unv > 0)) zeichneHerzchen(ctx, p.x, by + 17 * sk, sp.herzen, sk);
+    // Umgefallen: Sternchen kreisen über dem Kopf, ein Ring zeigt das Wiederbeleben
+    if (sp.ko) {
+      const kopf = Kamera.weltZuBild(sp.x + (i ? -1 : 1) * 36, sp.y - 8);
+      for (let k = 0; k < 3; k++) {
+        const w = t * 3 + (k * TAU) / 3;
+        ctx.fillStyle = '#ffe66b'; sternPfad(ctx, kopf.x + Math.cos(w) * 16 * sk, kopf.y - 12 * sk + Math.sin(w) * 6 * sk, 5.5 * sk, 2.2 * sk); ctx.fill();
+      }
+      const mitte = Kamera.weltZuBild(sp.x + (i ? -1 : 1) * 18, sp.y - 8), r = 34 * sk;
+      ctx.lineCap = 'round'; ctx.lineWidth = 6 * sk;
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc(mitte.x, mitte.y, r, 0, TAU); ctx.stroke();
+      if (sp.wb > 0) { ctx.strokeStyle = '#7cff9e'; ctx.beginPath(); ctx.arc(mitte.x, mitte.y, r, -Math.PI / 2, -Math.PI / 2 + TAU * sp.wb); ctx.stroke(); }
+      // Hinweis für den eigenen Bildschirm, wenn man selbst helfen kann
+      const o = v.spieler[1 - i];
+      if (1 - i === App.ich && !o.ko && liegeAbstand(sp, i, o) < KONFIG.wiederbelebenAbstand + 40) {
+        const text = sp.wb > 0 ? 'Weiter E halten …' : 'E halten!';
+        ctx.font = `900 ${Math.round(13 * sk + 1)}px ${SCHRIFT}`;
+        const w = ctx.measureText(text).width + 16;
+        ctx.fillStyle = 'rgba(40,20,60,0.85)'; rundRechteck(ctx, mitte.x - w / 2, mitte.y - r - 30 * sk, w, 22 * sk, 11 * sk); ctx.fill();
+        ctx.fillStyle = '#7cff9e'; ctx.fillText(text, mitte.x, mitte.y - r - 19 * sk);
+      }
+    }
     // Sprechblase über dem Kopf (Emote oder "High-Five?")
     const kopfY = p.y - (66 + a.hoehe) * Kamera.zoom;
     let inhalt = null, alter = 0;
@@ -2815,6 +3788,15 @@ function zeichneNamenUndBlasen(v, t) {
     else zeichneEmoteInhalt(ctx, inhalt, 0, -h / 2);
     ctx.restore();
   });
+}
+function zeichneHerzchen(c, x, y, anzahl, sk) {
+  for (let k = 0; k < KONFIG.herzen; k++) {
+    c.save(); c.translate(x + (k - (KONFIG.herzen - 1) / 2) * 14 * sk, y); c.scale(sk, sk);
+    herzPfad(c, 0, 0, 5.6);
+    c.fillStyle = k < anzahl ? '#ff4d6a' : 'rgba(255,255,255,0.55)'; c.fill();
+    c.strokeStyle = 'rgba(70,20,40,0.55)'; c.lineWidth = 1.2; c.stroke();
+    c.restore();
+  }
 }
 // Info-Blasen der Hinweisschilder (erscheinen, wenn jemand nah dran steht)
 const schildSicht = [];
@@ -2884,8 +3866,390 @@ function zeichneVignette() {
   ctx.fillStyle = Grafik.vignette; ctx.fillRect(0, 0, W, H);
 }
 
+/* ── Das Piratenschiff (Spielzeug) – Draufsicht mit leichter Schräge ──
+   Rumpf, Deck und Kanone liegen flach und drehen sich mit dem Schiff;
+   Mast, Segel, Steuerrad und Figuren "stehen" nach oben (immer zur Kamera). */
+function rumpfPfad(c) {
+  c.beginPath();
+  c.moveTo(86, 0);
+  c.quadraticCurveTo(68, -27, 32, -31);
+  c.lineTo(-58, -31);
+  c.quadraticCurveTo(-82, -30, -82, 0);
+  c.quadraticCurveTo(-82, 30, -58, 31);
+  c.lineTo(32, 31);
+  c.quadraticCurveTo(68, 27, 86, 0);
+  c.closePath();
+}
+const schiffWippen = (t, s) => Math.sin(t * 1.7 + (s.x + s.y) * 0.001) * 1.6;
+const sinkAnteil = (s) => (s.sinkt > 0 ? clamp(s.sinkt / 2.2, 0, 1) : 0);
+function zeichneSchiffRumpf(c, s, t) {
+  const sink = sinkAnteil(s);
+  c.save(); c.translate(s.x, s.y + schiffWippen(t, s) + sink * 10);
+  c.save(); c.rotate(s.w); c.scale(1.08, 1.2);                       // Schaum an der Wasserlinie
+  c.strokeStyle = `rgba(255,255,255,${(0.5 * (1 - sink)).toFixed(2)})`; c.lineWidth = 5; rumpfPfad(c); c.stroke(); c.restore();
+  c.globalAlpha = 1 - sink * 0.85;
+  c.save(); c.translate(0, 10 * (1 - sink)); c.rotate(s.w);           // Bordwand (nach vorne sichtbar)
+  c.fillStyle = '#6a381b'; rumpfPfad(c); c.fill(); c.restore();
+  c.rotate(s.w);
+  if (sink) c.scale(1 - sink * 0.25, 1 - sink * 0.25);
+  c.fillStyle = verlauf(c, 'rumpf', (g) => linVerlauf(g, 0, -31, 0, 31, [[0, '#c27a3d'], [1, '#85471f']]));
+  rumpfPfad(c); c.fill();
+  c.save(); c.scale(0.86, 0.76); rumpfPfad(c); c.fillStyle = '#dcae78'; c.fill(); c.clip();   // Deck mit Planken
+  c.strokeStyle = 'rgba(140,90,40,0.35)'; c.lineWidth = 1.3;
+  for (let y = -32; y <= 32; y += 9) { c.beginPath(); c.moveTo(-95, y); c.lineTo(95, y); c.stroke(); }
+  c.restore();
+  c.strokeStyle = '#e8b87c'; c.lineWidth = 5; rumpfPfad(c); c.stroke();                       // Reling
+  c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1.4; c.save(); c.scale(0.97, 0.93); rumpfPfad(c); c.stroke(); c.restore();
+  c.fillStyle = '#c48a4e'; rundRechteck(c, -78, -23, 27, 46, 7); c.fill();                       // Achterdeck
+  c.fillStyle = 'rgba(255,240,210,0.35)'; c.fillRect(-74, -19, 19, 3);
+  c.fillStyle = '#ffc928'; sternPfad(c, 76, 0, 6.5, 2.8, 0); c.fill();                            // Stern am Bug
+  c.strokeStyle = '#ef5a48'; c.lineWidth = 3.4; kreis(c, -22, -25, 5); c.stroke();               // Rettungsring
+  c.strokeStyle = '#fffaf0'; c.lineWidth = 3.4; c.setLineDash([3.9, 3.9]); kreis(c, -22, -25, 5); c.stroke(); c.setLineDash([]);
+  c.fillStyle = '#ffe680'; kreis(c, -80, 0, 3.4); c.fill();                                         // Laterne
+  c.save(); c.translate(SCHIFF.kanoneA, 0); c.rotate((s.kanoneW || s.w) - s.w);               // Kanone
+  c.fillStyle = '#8a5528'; rundRechteck(c, -11, -10, 20, 20, 4); c.fill();
+  c.fillStyle = '#2b2733'; rundRechteck(c, -6, -5.5, 32, 11, 5); c.fill();
+  c.fillStyle = '#3d3846'; kreis(c, 26, 0, 6.5); c.fill();
+  c.fillStyle = '#111016'; kreis(c, 26, 0, 3.6); c.fill();
+  glanz(c, 7, -2.8, 9, 1.5, 0, 0.35);
+  c.restore();
+  if (s.unv > 0.35 && !s.sinkt) { c.fillStyle = 'rgba(255,80,80,0.35)'; rumpfPfad(c); c.fill(); }   // Treffer-Blitz
+  c.restore();
+}
+function zeichneMast(c, s, t, durchsicht) {
+  const sink = sinkAnteil(s);
+  c.save(); c.translate(0, schiffWippen(t, s) + sink * 10);
+  c.globalAlpha = (durchsicht ? 0.45 : 1) * (1 - sink * 0.85);
+  c.fillStyle = verlauf(c, 'mast', (g) => linVerlauf(g, -4, 0, 4, 0, [[0, '#a8693a'], [1, '#6a3d1c']]));
+  rundRechteck(c, -3.5, -130, 7, 132, 3.5); c.fill();
+  // Segel: von der Seite gesehen schmal, bläht sich bei Fahrt
+  const f = 0.28 + 0.72 * Math.abs(Math.sin(s.w)), B = 80 * f, bauch = 6 + 10 * clamp(Math.abs(s.v || 0) / 200, 0, 1);
+  const oben = -104, unten = -44;
+  c.beginPath(); c.moveTo(-B / 2, oben); c.quadraticCurveTo(0, oben - 6, B / 2, oben);
+  c.quadraticCurveTo(B / 2 + bauch * 0.4, (oben + unten) / 2, B / 2, unten); c.quadraticCurveTo(0, unten + bauch, -B / 2, unten);
+  c.quadraticCurveTo(-B / 2 - bauch * 0.4, (oben + unten) / 2, -B / 2, oben); c.closePath();
+  c.fillStyle = '#fffaf0'; c.fill();
+  c.save(); c.clip(); c.fillStyle = '#ef5a48';
+  for (let k = -2; k <= 2; k += 2) c.fillRect((k / 5) * B - B / 10, oben - 10, B / 5, unten - oben + 20);
+  c.fillStyle = 'rgba(255,255,255,0.25)'; c.fillRect(-B / 2, oben, B, 8);
+  c.restore();
+  c.strokeStyle = 'rgba(120,70,40,0.5)'; c.lineWidth = 1.2; c.stroke();
+  c.fillStyle = '#7a4a26'; rundRechteck(c, -B / 2 - 4, oben - 4, B + 8, 5, 2.5); c.fill();        // Rahe
+  c.fillStyle = '#a8693a'; rundRechteck(c, -11, -124, 22, 8, 3); c.fill();                       // Ausguck
+  const wehen = Math.sin(t * 6 + s.x * 0.01) * 3;                                                // Piratenflagge
+  c.fillStyle = '#2e2736'; c.beginPath(); c.moveTo(3, -132); c.quadraticCurveTo(13, -131 + wehen, 24, -128 + wehen);
+  c.lineTo(24, -117 + wehen); c.quadraticCurveTo(13, -119, 3, -120); c.closePath(); c.fill();
+  c.fillStyle = '#fffaf0'; kreis(c, 13, -125 + wehen * 0.5, 2.3); c.fill();
+  c.restore();
+}
+function zeichneSteuerrad(c, s, t) {
+  const sink = sinkAnteil(s);
+  c.save(); c.translate(0, schiffWippen(t, s) + sink * 10); c.globalAlpha = 1 - sink * 0.85;
+  c.fillStyle = '#7a4a26'; rundRechteck(c, -2.5, -24, 5, 24, 2); c.fill();
+  c.translate(0, -27); c.rotate(s.w * 2.2 + (s.ruder || 0) * 0.6);
+  c.strokeStyle = '#8a5528'; c.lineWidth = 2.2; c.lineCap = 'round';
+  for (let k = 0; k < 8; k++) { const w = (k / 8) * TAU; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(w) * 13.5, Math.sin(w) * 13.5); c.stroke(); }
+  c.strokeStyle = '#b97b43'; c.lineWidth = 3.2; kreis(c, 0, 0, 9.5); c.stroke();
+  c.fillStyle = '#ffc928'; kreis(c, 0, 0, 2.6); c.fill();
+  c.restore();
+}
+
+/* ── Abschnitt 2: die Seefahrt ── */
+const RIESEN_SEE = [
+  { typ: 'klotz', x: -340, y: 11700, g: 280, farbe: '#3f7fe4', buchstabe: 'C', r: 400 },
+  { typ: 'murmel', x: 2150, y: 11250, g: 60, farbe: '#43be63', r: 120 },
+  { typ: 'stift', x: -300, y: 10650, rot: -1.57, g: 1000, farbe: '#f68b1f', r: 1100 },
+  { typ: 'socke', x: 1960, y: 8500, rot: -1.52, g: 900, r: 950 },
+  { typ: 'klotz', x: -360, y: 8000, g: 300, farbe: '#3fb950', buchstabe: 'D', r: 420 },
+  { typ: 'murmel', x: 2180, y: 7300, g: 55, farbe: '#f68b1f', r: 110 },
+  { typ: 'stift', x: 1980, y: 6700, rot: -1.6, g: 1100, farbe: '#ee5ea9', r: 1200 },
+  { typ: 'klotz', x: -320, y: 5600, g: 260, farbe: '#8d5bd8', buchstabe: 'E', r: 380 },
+  { typ: 'stift', x: -260, y: 4400, rot: -1.52, g: 1000, farbe: '#f4c01c', r: 1100 },
+  { typ: 'klotz', x: 2150, y: 3800, g: 300, farbe: '#ea4b3c', buchstabe: 'F', r: 420 },
+  { typ: 'murmel', x: -230, y: 2800, g: 65, farbe: '#4d8ff0', r: 120 },
+  { typ: 'auto', x: 2190, y: 2200, rot: -0.3, g: 300, farbe: '#ef5a48', r: 330 },
+  { typ: 'socke', x: -1100, y: 1200, rot: 0.2, g: 900, r: 1000 },
+];
+function zeichneRiesenListe(liste, s) {
+  for (const o of liste) {
+    if (o.x + o.r < s.x0 || o.x - o.r > s.x1 || o.y + o.r < s.y0 || o.y - o.r > s.y1) continue;
+    ctx.save(); ctx.translate(o.x, o.y);
+    if (o.typ === 'klotz') zeichneKlotz(ctx, o);
+    else if (o.typ === 'murmel') zeichneMurmel(ctx, o);
+    else if (o.typ === 'socke') zeichneSocke(ctx, o);
+    else if (o.typ === 'stift') zeichneStift(ctx, o);
+    else if (o.typ === 'auto') zeichneAuto(ctx, o);
+    ctx.restore();
+  }
+}
+function zeichneAuto(c, o) {    // Spielzeugauto, das auf dem Teppich geparkt ist
+  const g = o.g, f = o.farbe;
+  c.rotate(o.rot);
+  weicherSchatten(c, 18, g * 0.3, g * 0.62, g * 0.3, 0.45);
+  c.fillStyle = '#2b2733';
+  for (const [x, y] of [[-0.32, -0.28], [0.32, -0.28], [-0.32, 0.28], [0.32, 0.28]]) { rundRechteck(c, x * g - g * 0.09, y * g - g * 0.06, g * 0.18, g * 0.12, g * 0.04); c.fill(); }
+  c.fillStyle = verlauf(c, 'auto' + f, (q) => linVerlauf(q, 0, -g * 0.3, 0, g * 0.3, [[0, hell(f, 0.28)], [1, dunkel(f, 0.22)]]));
+  rundRechteck(c, -g * 0.5, -g * 0.27, g, g * 0.54, g * 0.14); c.fill();
+  c.fillStyle = hell(f, 0.14); rundRechteck(c, -g * 0.22, -g * 0.2, g * 0.4, g * 0.4, g * 0.08); c.fill();
+  c.fillStyle = '#9fdcff'; rundRechteck(c, g * 0.14, -g * 0.17, g * 0.07, g * 0.34, g * 0.03); c.fill();
+  c.fillStyle = '#9fdcff'; rundRechteck(c, -g * 0.2, -g * 0.17, g * 0.05, g * 0.34, g * 0.03); c.fill();
+  c.fillStyle = '#fff6b0'; kreis(c, g * 0.47, -g * 0.17, g * 0.035); c.fill(); kreis(c, g * 0.47, g * 0.17, g * 0.035); c.fill();
+  glanz(c, -g * 0.12, -g * 0.17, g * 0.2, g * 0.03, 0, 0.5);
+}
+function zeichneSeeWanne(s, t) {
+  const W = WELT_SEE.wanne;
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = 'rgba(14,6,34,0.09)';
+    rundRechteck(ctx, W.x - 58 + 16 + i * 5, W.y - 58 + 26 + i * 6, W.w + 116 + i * 8, W.h + 116 + i * 8, W.r + 58 + i * 8); ctx.fill();
+  }
+  ctx.fillStyle = verlauf(ctx, 'see-rand', (c) => linVerlauf(c, -60, 0, W.w + 60, 0, [[0, '#86d4ff'], [0.5, '#46a2f2'], [1, '#2b70c6']]));
+  rundRechteck(ctx, W.x - 56, W.y - 56, W.w + 112, W.h + 112, W.r + 56); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 7;
+  rundRechteck(ctx, W.x - 46, W.y - 48, W.w + 92, W.h + 94, W.r + 48); ctx.stroke();
+  ctx.fillStyle = '#1f5fae'; rundRechteck(ctx, W.x - 10, W.y - 8, W.w + 20, W.h + 22, W.r + 10); ctx.fill();
+  ctx.fillStyle = verlauf(ctx, 'see-wasser', (c) => linVerlauf(c, 0, 0, W.w, 0, [[0, '#2a8edb'], [0.22, '#45bde9'], [0.5, '#6cd5f2'], [0.78, '#45bde9'], [1, '#2a8edb']]));
+  rundRechteck(ctx, W.x, W.y, W.w, W.h, W.r); ctx.fill();
+  ctx.save(); rundRechteck(ctx, W.x, W.y, W.w, W.h, W.r); ctx.clip();
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.4;
+  for (const wl of WELT_SEE.wellen) {
+    if (wl.x < s.x0 - 40 || wl.x > s.x1 + 40 || wl.y < s.y0 - 40 || wl.y > s.y1 + 40) continue;
+    const ph = t * wl.v + wl.ph, a = 0.17 + 0.15 * Math.sin(ph * 1.3);
+    if (a < 0.03) continue;
+    ctx.globalAlpha = a;
+    ctx.beginPath(); ctx.arc(wl.x + Math.sin(ph) * 9, wl.y, wl.l, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = 'rgba(255,255,255,0.07)';                // Glanzstreifen der Plastikoberfläche
+  for (let y = Math.floor(s.y0 / 1600) * 1600; y < s.y1 + 1600; y += 1600) {
+    ctx.beginPath(); ctx.moveTo(-100, y + 520); ctx.lineTo(520, y - 100); ctx.lineTo(720, y - 100); ctx.lineTo(-100, y + 720); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+// Küste (Insel bzw. Startstrand) – flaches Wasser, Schaum, Seitenkante, Sand
+function zeichneKueste(P, mx, my, t, schluessel) {
+  ctx.save();
+  rundRechteck(ctx, 0, 0, WELT_SEE.wanne.w, WELT_SEE.wanne.h, WELT_SEE.wanne.r); ctx.clip();
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(150,240,248,0.42)'; ctx.lineWidth = 96; ctx.stroke(P);
+  ctx.strokeStyle = 'rgba(205,251,252,0.5)'; ctx.lineWidth = 46; ctx.stroke(P);
+  ctx.save(); ctx.lineCap = 'round'; ctx.setLineDash([2, 15]); ctx.lineDashOffset = -t * 9;
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 8; ctx.stroke(P); ctx.restore();
+  ctx.save(); ctx.translate(0, 13); ctx.fillStyle = '#cf9a4f'; ctx.fill(P); ctx.restore();
+  ctx.fillStyle = verlauf(ctx, schluessel, (c) => radVerlauf(c, mx - 80, my - 90, 60, mx, my, 900, [[0, '#ffecb8'], [0.6, '#fcd991'], [1, '#f1c476']]));
+  ctx.fill(P);
+  ctx.clip(P);
+  ctx.strokeStyle = 'rgba(212,158,84,0.5)'; ctx.lineWidth = 30; ctx.stroke(P);
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 5; ctx.stroke(P);
+  ctx.fillStyle = Grafik.sand; ctx.fill(P);
+  ctx.restore();
+}
+function zeichneStegRechteck(st) {
+  ctx.fillStyle = '#8a5528'; rundRechteck(ctx, st.x - 2, st.y + 6, st.w + 4, st.h - 6, 6); ctx.fill();
+  for (let y = st.y; y < st.y + st.h - 8; y += 16) {
+    ctx.fillStyle = ((y - st.y) / 16) % 2 ? '#c98c52' : '#bf8048';
+    rundRechteck(ctx, st.x, y, st.w, 13.5, 3); ctx.fill();
+    ctx.fillStyle = 'rgba(255,235,200,0.35)'; ctx.fillRect(st.x + 3, y + 1.5, st.w - 6, 2);
+  }
+}
+function zeichneStrudel(st, t) {
+  ctx.save(); ctx.translate(st.x, st.y);
+  ctx.fillStyle = verlauf(ctx, 'strudel' + st.r, (g) => radVerlauf(g, 0, 0, 0, 0, 0, st.r, [[0, 'rgba(8,40,110,0.6)'], [0.45, 'rgba(20,90,170,0.28)'], [1, 'rgba(40,140,220,0)']]));
+  kreis(ctx, 0, 0, st.r); ctx.fill();
+  ctx.strokeStyle = '#ffffff'; ctx.lineCap = 'round';
+  for (let k = 0; k < 4; k++) {
+    const basis = t * 1.7 + (k * Math.PI) / 2;
+    ctx.beginPath();
+    for (let j = 0; j <= 26; j++) {
+      const p = j / 26, r = st.r * (0.95 - p * 0.86), w = basis + p * 4.4;
+      const x = Math.cos(w) * r, y = Math.sin(w) * r * 0.9;
+      if (j) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    }
+    ctx.lineWidth = 3.2; ctx.globalAlpha = 0.5; ctx.stroke();
+  }
+  ctx.globalAlpha = 0.8; ctx.fillStyle = '#0b2f6e'; ellipse(ctx, 0, 0, 16 + Math.sin(t * 5) * 2, 13); ctx.fill();
+  ctx.restore();
+}
+// Schwimmleine mit Bojen = Checkpoint-Linie
+function zeichneBojenLeine(b, t, passiert) {
+  for (let x = 300; x <= 1500; x += 48) {
+    const y = b.y + Math.sin(t * 2.2 + x * 0.05) * 2.5;
+    ctx.fillStyle = 'rgba(255,255,255,0.4)'; ellipse(ctx, x, y + 3, 8, 3); ctx.fill();
+    ctx.fillStyle = passiert ? '#7ad98a' : ((x / 48) | 0) % 2 ? '#ef5a48' : '#fffaf0'; kreis(ctx, x, y, 5.5); ctx.fill();
+  }
+}
+function zeichneBoje(c, t, passiert) {
+  c.save(); c.translate(0, Math.sin(t * 2.2) * 2);
+  c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = 2; ellipse(c, 0, 2, 20, 7); c.stroke();
+  c.fillStyle = '#ef5a48'; c.beginPath(); c.moveTo(-14, 0); c.quadraticCurveTo(-14, -30, 0, -36); c.quadraticCurveTo(14, -30, 14, 0); c.quadraticCurveTo(0, 6, -14, 0); c.closePath(); c.fill();
+  c.save(); c.clip(); c.fillStyle = '#fffaf0'; c.fillRect(-16, -22, 32, 8); c.restore();
+  c.fillStyle = '#5a5f6b'; c.fillRect(-1.5, -50, 3, 15);
+  c.fillStyle = passiert ? '#7cff9e' : '#ffd34a'; kreis(c, 0, -52, 4.6); c.fill();
+  glanz(c, -6, -22, 2.2, 6, 0.1, 0.5);
+  c.restore();
+}
+function zeichneFloss(c, f, t) {
+  const sink = f.zustand === 3 ? clamp(f.t / 1.2, 0, 1) : 0;
+  if (sink >= 1) return;
+  c.save(); c.translate(0, Math.sin(t * 2.4 + f.x * 0.01) * 2 + sink * 12);
+  c.globalAlpha = 1 - sink;
+  c.save(); c.rotate(f.w);
+  c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 3; rundRechteck(c, -31, -27, 62, 54, 12); c.stroke();
+  for (let k = 0; k < 4; k++) { c.fillStyle = k % 2 ? '#a8693a' : '#bb7b42'; rundRechteck(c, -27, -22 + k * 11, 54, 10, 5); c.fill(); }
+  c.strokeStyle = '#ead6a6'; c.lineWidth = 2.2;
+  for (const x of [-15, 15]) { c.beginPath(); c.moveTo(x, -23); c.lineTo(x, 23); c.stroke(); }
+  if (f.zustand === 1 || f.zustand === 2) {
+    const p = Math.sin(t * 9) * 0.5;
+    c.strokeStyle = '#7a4a26'; c.lineWidth = 3;
+    for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(-4, sx * 22); c.lineTo(-18 + p * 10, sx * 36); c.stroke(); }
+  }
+  c.restore();
+  const wild = f.zustand === 1;
+  c.save(); c.translate(-12, 2); zeichneKrabbe(c, t + f.x, wild, 0.72, wild); c.restore();
+  c.save(); c.translate(12, -3); zeichneKrabbe(c, t + f.y + 1, wild, 0.72, wild); c.restore();
+  c.strokeStyle = '#7a4a26'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -8); c.lineTo(0, -40); c.stroke();
+  const w = Math.sin(t * 7 + f.x) * 2;
+  c.fillStyle = '#ef5a48'; c.beginPath(); c.moveTo(0, -40); c.quadraticCurveTo(9, -38 + w, 16, -35 + w); c.lineTo(0, -30); c.closePath(); c.fill();
+  c.restore();
+}
+function zeichneSeeFass(c, t) {          // Reparatur-Fass (schwimmt)
+  c.save(); c.translate(0, Math.sin(t * 2.1) * 2);
+  c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 2; ellipse(c, 0, 0, 22, 8); c.stroke();
+  c.scale(0.9, 0.9); zeichneFass(c);
+  c.fillStyle = '#fffaf0'; kreis(c, 0, -21, 8); c.fill();
+  c.fillStyle = '#ff4d6a'; herzPfad(c, 0, -21, 4.6); c.fill();
+  c.restore();
+}
+function zeichneKugeln(v) {
+  for (const k of v.kugeln) {
+    const p = clamp(k.p, 0, 1), x = lerp(k.x0, k.x1, p), y = lerp(k.y0, k.y1, p);
+    const h = 4 * (50 + Math.hypot(k.x1 - k.x0, k.y1 - k.y0) * 0.18) * p * (1 - p) + 14 * (1 - p);
+    weicherSchatten(ctx, x, y, 8, 3.5, 0.3);
+    ctx.save(); ctx.translate(x, y - h);
+    ctx.fillStyle = verlauf(ctx, 'kugel', (g) => radVerlauf(g, -2, -2, 0.5, 0, 0, 7, [[0, '#6b6575'], [1, '#14111a']]));
+    kreis(ctx, 0, 0, 6.5); ctx.fill(); glanz(ctx, -2, -2.5, 1.8, 1.2, -0.5, 0.7);
+    ctx.restore();
+  }
+}
+// Zielkreuz für den eigenen Kanonier (wo die Kugel einschlagen wird)
+const meineRolleInAnsicht = (v) => (!v.rollenFest ? null : v.rollenFest.steuer === App.ich ? 'steuer' : v.rollenFest.kanone === App.ich ? 'kanone' : null);
+function zeichneZielhilfe(v) {
+  if (App.modus !== 'spiel' || v.phase === 'rollen' || Eingabe.gesperrt || meineRolleInAnsicht(v) !== 'kanone') return;
+  const s = v.schiff, k = schiffPunkt(s, SCHIFF.kanoneA), m = Kamera.bildZuWelt(Eingabe.maus.x, Eingabe.maus.y);
+  const dx = m.x - k.x, dy = m.y - k.y, d = Math.hypot(dx, dy) || 1, w = clamp(d, 90, SCHIFF.reichweite);
+  const zx = k.x + (dx / d) * w, zy = k.y + (dy / d) * w, bereit = s.kugeln > 0 && s.laden <= 0 && !s.sinkt;
+  ctx.save();
+  ctx.setLineDash([6, 10]); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.beginPath(); ctx.moveTo(k.x, k.y); ctx.lineTo(zx, zy); ctx.stroke(); ctx.setLineDash([]);
+  const f = bereit ? '#ffffff' : 'rgba(255,255,255,0.4)';
+  ctx.strokeStyle = f; ctx.lineWidth = 3; ellipse(ctx, zx, zy, 20, 11); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(zx - 28, zy); ctx.lineTo(zx - 12, zy); ctx.moveTo(zx + 12, zy); ctx.lineTo(zx + 28, zy); ctx.moveTo(zx, zy - 18); ctx.lineTo(zx, zy - 8); ctx.moveTo(zx, zy + 8); ctx.lineTo(zx, zy + 18); ctx.stroke();
+  if (!bereit) { ctx.font = `900 13px ${SCHRIFT}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.fillText(s.sinkt ? '' : 'lädt …', zx, zy - 26); }
+  ctx.restore();
+}
+function zeichneLicht(x, y, r, staerke, t) {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  ctx.translate(x, y); ctx.scale(r, r * 0.62); ctx.globalAlpha = staerke * (0.85 + 0.15 * Math.sin(t * 7 + x));
+  ctx.fillStyle = verlauf(ctx, 'licht', (c) => radVerlauf(c, 0, 0, 0, 0, 0, 1, [[0, 'rgba(255,170,80,0.5)'], [0.45, 'rgba(255,140,60,0.18)'], [1, 'rgba(255,120,40,0)']]));
+  kreis(ctx, 0, 0, 1); ctx.fill(); ctx.restore();
+}
+Kamera.folgenSchiff = function (v, dt, sofort) {
+  const s = v.schiff, vv = clamp(s.v || 0, -60, 240);
+  const zx = s.x + Math.cos(s.w) * vv * 0.55, zy = s.y + Math.sin(s.w) * vv * 0.55 - 40;
+  const ziel = this.maxZoom() * (0.82 - 0.14 * clamp(Math.abs(s.v || 0) / 240, 0, 1));
+  if (sofort) { this.x = zx; this.y = zy; this.zoom = ziel; return; }
+  this.zoom = glatt(this.zoom, ziel, 2, dt); this.x = glatt(this.x, zx, 3, dt); this.y = glatt(this.y, zy, 3, dt);
+};
+// Kielwasser und Blasen: rein optisch, jeder PC für sich
+function schiffEffekteLokal(v, dt) {
+  const s = v.schiff;
+  if (!s || sinkAnteil(s) >= 1) return;
+  const tempo = Math.abs(s.v || 0);
+  if (tempo > 25 && Math.random() < dt * (6 + tempo / 18)) { const h = schiffPunkt(s, -88, (Math.random() - 0.5) * 34); Partikel.schaum(h.x, h.y, 4 + Math.random() * 5); }
+  if (tempo > 80 && Math.random() < dt * (tempo / 25)) { const b = schiffPunkt(s, 78, (Math.random() < 0.5 ? -1 : 1) * 22); Partikel.schaum(b.x, b.y, 3 + Math.random() * 3); }
+  if (s.sinkt > 0 && Math.random() < dt * 30) Partikel.blase(s.x + (Math.random() - 0.5) * 120, s.y + (Math.random() - 0.5) * 50);
+}
+function zeichneBlende(v) {
+  if (!(v.blende > 0)) return;
+  const a = clamp(1 - Math.abs(v.blende - 0.6) / 0.6, 0, 1);
+  ctx.fillStyle = `rgba(14,6,34,${a.toFixed(3)})`; ctx.fillRect(0, 0, Kamera.breite, Kamera.hoehe);
+}
+function bildZeichnenSee(v, jetzt, dt) {
+  const W = Kamera.breite, H = Kamera.hoehe, z = Kamera.zoom, t = jetzt / 1000, S = WELT_SEE;
+  ctx.setTransform(z * dpr, 0, 0, z * dpr, (W / 2 - Kamera.x * z + Kamera.sx) * dpr, (H / 2 - Kamera.y * z + Kamera.sy) * dpr);
+  const s = { x0: Kamera.x - (W / 2 + 40) / z, y0: Kamera.y - (H / 2 + 40) / z, x1: Kamera.x + (W / 2 + 40) / z, y1: Kamera.y + (H / 2 + 40) / z };
+  if (!Grafik.seePfade) {
+    const pfad = (pk) => { const p = new Path2D(); pk.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); p.closePath(); return p; };
+    Grafik.seePfade = { insel: pfad(S.insel), start: pfad(S.startStrand) };
+  }
+  zeichneTeppich(s);
+  zeichneRiesenListe(RIESEN_SEE, s);
+  zeichneSeeWanne(s, t);
+  if (s.y0 < 1500) { zeichneKueste(Grafik.seePfade.insel, 900, 650, t, 'sand-insel'); zeichneStegRechteck(S.stege[1]); }
+  if (s.y1 > 12200) { zeichneKueste(Grafik.seePfade.start, 900, 12600, t, 'sand-start'); zeichneStegRechteck(S.stege[0]); }
+  for (const st of S.strudel) if (st.y + st.r > s.y0 && st.y - st.r < s.y1) zeichneStrudel(st, t);
+  for (const fe of S.felsen) if (fe.y + fe.r > s.y0 && fe.y - fe.r < s.y1) {      // Schaumringe um die Felsen
+    ctx.strokeStyle = `rgba(255,255,255,${(0.45 + Math.sin(t * 2 + fe.x) * 0.15).toFixed(2)})`; ctx.lineWidth = 6;
+    ellipse(ctx, fe.x, fe.y + fe.r * 0.2, fe.r * 1.1, fe.r * 0.62); ctx.stroke();
+  }
+  S.bojen.forEach((b, k) => { if (b.y > s.y0 - 60 && b.y < s.y1 + 60) zeichneBojenLeine(b, t, v.cpSee > k); });
+  S.muenzen.forEach((m, k) => { if (!v.seeMuenzenWeg[k] && m.y > s.y0 && m.y < s.y1) { ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2; ellipse(ctx, m.x, m.y + 2, 13 + Math.sin(t * 3 + k) * 2, 5); ctx.stroke(); } });
+  zeichneMarkierungenBoden(v, t);
+  Partikel.zeichnenUnten(ctx);
+  zeichneSchiffRumpf(ctx, v.schiff, t);
+  // stehende Dinge nach Tiefe sortiert
+  const liste = Grafik.liste;
+  liste.length = 0;
+  const sicht = (o, r = 150) => o.x > s.x0 - r && o.x < s.x1 + r && o.y > s.y0 - 60 && o.y < s.y1 + r + 100;
+  // Felsen: Fußpunkt vorne am Kollisionskreis, damit das Schiff sichtbar am Stein anstößt
+  for (const fe of S.felsen) if (sicht(fe, fe.r + 40)) liste.push({ typ: 'seefels', x: fe.x, y: fe.y + fe.r * 0.55, fe });
+  v.floesse.forEach((f) => { if (sicht(f)) liste.push({ typ: 'floss', x: f.x, y: f.y, f }); });
+  S.muenzen.forEach((m, k) => { if (!v.seeMuenzenWeg[k] && sicht(m)) liste.push({ typ: 'muenze', x: m.x, y: m.y, k }); });
+  S.faesser.forEach((f, k) => { if (!v.faesserWeg[k] && sicht(f)) liste.push({ typ: 'fass', x: f.x, y: f.y }); });
+  S.bojen.forEach((b, k) => { for (const x of [252, 1548]) if (sicht({ x, y: b.y })) liste.push({ typ: 'boje', x, y: b.y, passiert: v.cpSee > k }); });
+  for (const p of S.palmen) if (sicht(p, 200)) liste.push(p);
+  const sch = v.schiff, mast = schiffPunkt(sch, SCHIFF.mastA), rad = schiffPunkt(sch, SCHIFF.radA);
+  const durch = v.spieler.some((sp) => sp.y < mast.y && sp.y > mast.y - 150 && Math.abs(sp.x - mast.x) < 55);
+  liste.push({ typ: 'mast', x: mast.x, y: mast.y, durch }, { typ: 'rad', x: rad.x, y: rad.y });
+  v.spieler.forEach((sp, i) => liste.push({ typ: 'figur', x: sp.x, y: sp.y + 0.5, i, sp }));
+  liste.sort((a, b) => a.y - b.y);
+  const wip = schiffWippen(t, sch) + sinkAnteil(sch) * 10;
+  for (const o of liste) {
+    ctx.save(); ctx.translate(o.x, o.y);
+    switch (o.typ) {
+      case 'seefels': zeichneFels(ctx, o.fe); break;
+      case 'floss': zeichneFloss(ctx, o.f, t); break;
+      case 'muenze': zeichneMuenze(ctx, t, o.k); break;
+      case 'fass': zeichneSeeFass(ctx, t); break;
+      case 'boje': zeichneBoje(ctx, t, o.passiert); break;
+      case 'palme': zeichnePalme(ctx, o, t, false); break;
+      case 'mast': zeichneMast(ctx, sch, t, o.durch); break;
+      case 'rad': zeichneSteuerrad(ctx, sch, t); break;
+      case 'figur': {
+        ctx.translate(0, wip);
+        ctx.globalAlpha = 1 - sinkAnteil(sch) * 0.85;
+        Figur.zeichnen(ctx, o.sp.profil || standardProfil(o.i), Anim[o.i]);
+        break;
+      }
+    }
+    ctx.restore();
+  }
+  zeichneKugeln(v);
+  Partikel.zeichnen(ctx);
+  zeichneMarkierungsNadeln(v, t);
+  zeichneZielhilfe(v);
+  const laterne = schiffPunkt(sch, -80);
+  zeichneLicht(laterne.x, laterne.y, 120, 0.5 * (1 - sinkAnteil(sch)), t);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  zeichneVignette();
+  zeichneNamenUndBlasen(v, t);
+  zeichneMarkierungsPfeile(v);
+  Partikel.zeichneTexte(ctx);
+  zeichneBlende(v);
+}
+
 /* ── Ein komplettes Bild zeichnen ── */
 function bildZeichnen(v, jetzt, dt) {
+  if (v.ab === 'schiff') { bildZeichnenSee(v, jetzt, dt); return; }
   const W = Kamera.breite, H = Kamera.hoehe, z = Kamera.zoom, t = jetzt / 1000;
   ctx.setTransform(z * dpr, 0, 0, z * dpr, (W / 2 - Kamera.x * z + Kamera.sx) * dpr, (H / 2 - Kamera.y * z + Kamera.sy) * dpr);
   const s = { x0: Kamera.x - (W / 2 + 40) / z, y0: Kamera.y - (H / 2 + 40) / z, x1: Kamera.x + (W / 2 + 40) / z, y1: Kamera.y + (H / 2 + 40) / z };
@@ -2895,10 +4259,14 @@ function bildZeichnen(v, jetzt, dt) {
   zeichneInsel(t);
   zeichneBoden(s, t);
   zeichneSteg();
+  zeichneSchiffRumpf(ctx, STEGSCHIFF, t);
+  zeichnePlanke();
+  zeichnePlatten(v, t);
   zeichneLichter(t);
   zeichneSpuren(jetzt);
   zeichneSchatten(v, t, s);
   zeichneMarkierungenBoden(v, t);
+  Partikel.zeichnenUnten(ctx);
   zeichneObjekte(v, t, s);
   Partikel.zeichnen(ctx);
   zeichneMarkierungsNadeln(v, t);
@@ -2909,6 +4277,7 @@ function bildZeichnen(v, jetzt, dt) {
   zeichneNamenUndBlasen(v, t);
   zeichneMarkierungsPfeile(v);
   Partikel.zeichneTexte(ctx);
+  zeichneBlende(v);
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -3105,9 +4474,11 @@ const PartnerVorschau = { cv: null, anim: neueAnim() };
 
 /* ── Lobby ── */
 function lobbyZeigen() {
-  App.modus = 'lobby'; App.phase = 'lobby';
+  App.modus = 'lobby'; App.phase = 'lobby'; App.menueOffen = App.figurOffen = false;
   UI.bildschirm('bs-lobby');
-  UI.overlay('ov-warten', false);
+  // alle Spiel-Fenster schließen (z. B. wenn der Host neu geladen hat)
+  for (const id of ['ov-warten', 'ov-menue', 'ov-figur', 'ov-intro', 'ov-rollen', 'ov-ziel']) UI.overlay(id, false);
+  Rollenwahl.offen = false; Rollenwahl.fuer = null;
   $('hud').classList.remove('an'); document.body.classList.remove('im-spiel');
   $('lobby-code').textContent = App.code || '-----';
   Baukasten.einhaengen('baukasten-platz-lobby');
@@ -3155,10 +4526,12 @@ function lobbyAktualisieren() {
   if (App.rolle === 'host' && Spielstand.d) {
     if (!info) { info = document.createElement('div'); info.id = 'spielstand-info'; info.className = 'spielstand-info'; $('lobby-status').after(info); }
     const w = Spielstand.d.welt1, n = w.muenzen.length;
-    info.innerHTML = `Spielstand: Pirateninsel · Strand · ${n}/${WELT.muenzen.length} Münzen · Team-Schatz: ${Spielstand.d.muenzenGesamt} 🪙 `;
-    if (n > 0 || w.introGesehen) {
-      const b = document.createElement('button'); b.className = 'textknopf'; b.textContent = '↺ Strand von vorn';
-      zweiKlick(b, 'Wirklich von vorn? (Hüte bleiben)', () => { Spielstand.weltNeu(); lobbyAktualisieren(); UI.toast('Der Strand beginnt von vorn.'); });
+    const wo = w.abschnitt === 'schiff' ? (w.checkpoint === 'see0' ? 'Schiffsfahrt (am Anfang)' : `Schiffsfahrt (ab Boje ${w.checkpoint.replace('see', '')})`)
+      : w.checkpoint === 'nord' ? 'Strand, hinter dem Tor' : 'Strand';
+    info.innerHTML = `Spielstand: Pirateninsel · ${wo} · Team-Schatz: ${Spielstand.d.muenzenGesamt} 🪙 `;
+    if (n > 0 || w.introGesehen || w.abschnitt !== 'strand') {
+      const b = document.createElement('button'); b.className = 'textknopf'; b.textContent = '↺ Welt 1 von vorn';
+      zweiKlick(b, 'Wirklich von vorn? (Hüte bleiben)', () => { Spielstand.weltNeu(); lobbyAktualisieren(); UI.toast('Welt 1 beginnt wieder am Strand.'); });
       info.appendChild(b);
     }
   } else if (info) info.remove();
@@ -3177,9 +4550,11 @@ function partnerVorschauZeichnen(dt) {
 }
 
 /* ── HUD im Spiel ── */
+const GAS_NAMEN = [[-0.05, 'Rückwärts'], [0.08, 'Stopp'], [0.4, 'Langsam'], [0.75, 'Halbe Fahrt'], [9, 'Volle Fahrt']];
 const HUD = {
-  m: -1, h: null,
+  m: -1, h: null, ab: '', team: '', schiff: '', rolle: '',
   aktualisieren(v) {
+    // Münzen und Fortschritt zum nächsten Hut
     if (v.muenzenGesamt !== this.m) {
       this.m = v.muenzenGesamt;
       $('hud-muenzzahl').textContent = v.muenzenGesamt;
@@ -3191,23 +4566,181 @@ const HUD = {
         $('hud-hut').innerHTML = `Nächster Hut: <b>${esc(naechster.name)}</b> (${v.muenzenGesamt}/${naechster.ab})<div class="balken"><i style="width:${pz.toFixed(0)}%"></i></div>`;
       }
     }
-    const h = tutorialHinweis(v);
+    const h = hinweisText(v);
     if (h !== this.h) { this.h = h; $('hud-hinweis').innerHTML = h; }
+    if (v.ab !== this.ab) { this.ab = v.ab; $('hud').dataset.ab = v.ab; this.team = this.schiff = this.rolle = ''; }
+    if (v.ab === 'strand') {
+      // Herzen beider Figuren
+      const team = v.spieler.map((sp, i) => `${anzeigeName(sp.profil, i)}|${sp.herzen}|${sp.ko}|${outfitFarbe(sp.profil)}`).join(';');
+      if (team !== this.team) { this.team = team; $('hud-team').innerHTML = v.spieler.map(teamZeile).join(''); }
+      return;
+    }
+    // Schiff: Lebensleiste, Fortschritt auf der Route und die eigene Rolle
+    const s = v.schiff, hp = Math.max(0, Math.round(s.hp));
+    const fort = clamp((WELT_SEE.start.y - s.y) / (WELT_SEE.start.y - WELT_SEE.zielY), 0, 1);
+    const sk = hp + '|' + Math.round(fort * 300);
+    if (sk !== this.schiff) {
+      this.schiff = sk;
+      $('hud-hp-balken').style.width = hp + '%';
+      $('hud-hp-balken').classList.toggle('knapp', hp <= 30);
+      $('hud-hp-text').textContent = hp + ' %';
+      $('hud-route-schiff').style.left = (fort * 100).toFixed(1) + '%';
+    }
+    const rolle = meineRolleInAnsicht(v), pi = 1 - App.ich, partnerRolle = rolle === 'steuer' ? 'Kanone' : 'Steuer';
+    const partner = `${esc(anzeigeName(v.spieler[pi].profil, pi))}: ${partnerRolle}`;
+    let html = '';
+    if (rolle === 'steuer') {
+      const gasName = GAS_NAMEN.find(([g]) => s.gas < g)[1];
+      const breite = clamp((s.gas + 0.25) / 1.25, 0, 1) * 100;
+      html = `<span class="rollen-name">⎈ Steuer</span><span class="gashebel"><i style="width:${breite.toFixed(0)}%"></i></span><span>${gasName}</span>`
+        + `<span class="tasten-info"><span class="taste">W</span><span class="taste">S</span>Tempo <span class="taste">A</span><span class="taste">D</span>lenken <span class="taste">E</span>Glocke</span><span class="partner-info">${partner}</span>`;
+    } else if (rolle === 'kanone') {
+      const kugeln = Array.from({ length: SCHIFF.kugelnMax }, (_, k) => `<b class="${k < s.kugeln && s.laden <= 0 ? '' : 'leer'}"></b>`).join('');
+      const laden = s.laden > 0 ? `<span class="ladebalken"><i style="width:${((1 - s.laden / SCHIFF.ladeZeit) * 100).toFixed(0)}%"></i></span><span>lädt …</span>` : '';
+      html = `<span class="rollen-name">💥 Kanone</span><span class="kugeln">${kugeln}</span>${laden}`
+        + `<span class="tasten-info"><span class="taste">Klick</span>Feuer <span class="taste">E</span>nachladen</span><span class="partner-info">${partner}</span>`;
+    }
+    if (html !== this.rolle) { this.rolle = html; $('hud-rolle').innerHTML = html; }
   },
 };
-function tutorialHinweis(v) {
-  if (v.intro > 0) return '';
-  const t = v.tutorial, n = v.spieler.map((sp, i) => esc(anzeigeName(sp.profil, i)));
+function teamZeile(sp, i) {
+  const herzen = sp.ko ? '<em>umgefallen!</em>'
+    : Array.from({ length: KONFIG.herzen }, (_, k) => `<span class="${k < sp.herzen ? 'voll' : 'leer'}">♥</span>`).join('');
+  return `<div class="team-zeile"><i style="background:${outfitFarbe(sp.profil)}"></i><b>${esc(anzeigeName(sp.profil, i))}</b><span class="herzen">${herzen}</span></div>`;
+}
+// Hinweis-Banner oben: erklärt immer genau den nächsten Schritt
+function hinweisText(v) {
+  if (v.intro > 0 || v.blende > 0 || v.phase === 'rollen' || v.phase === 'uebergang') return '';
+  const n = v.spieler.map((sp, i) => esc(anzeigeName(sp.profil, i)));
+  if (v.ab === 'schiff') {
+    if (v.phase === 'ziel') return 'Land in Sicht! 🏝️ Ihr habt die Schatzinsel erreicht.';
+    if (v.schiff.sinkt > 0) return 'Das Schiff sinkt … gleich geht es am letzten Checkpoint weiter.';
+    if ((performance.now() - App.abschnittSeit) / 1000 < 16) return 'Steuer: <b>W/S</b> Tempo · <b>A/D</b> lenken — Kanone: <b>Maus</b> zielen · <b>Klick</b> Feuer · <b>E</b> nachladen';
+    if (v.floesse.some((f) => f.zustand === 1)) return 'Krabben-Flöße greifen an! Kanone: <b>Feuer!</b>';
+    if (v.schiff.hp <= 30) return 'Das Schiff ist schwer beschädigt! Fahrt über ein Fass mit Herz, das repariert.';
+    return 'Segelt zur Schatzinsel im Norden! Vorsicht vor Felsen und Strudeln.';
+  }
+  const ko = v.spieler.findIndex((sp) => sp.ko);
+  if (ko >= 0 && !v.spieler[1 - ko].ko) return `<b>${n[ko]}</b> ist umgefallen! ${n[1 - ko]}: hinlaufen und <b>E</b> 2 Sekunden halten.`;
+  if (v.cp === 'nord') {
+    const drin = v.spieler.map((sp) => imEinstieg(sp));
+    if (drin[0] !== drin[1]) return `Am Ende des Stegs wartet ${n[drin[0] ? 0 : 1]} auf ${n[drin[0] ? 1 : 0]} …`;
+    return 'Vorsicht, Krabben! Geht zusammen ans Ende des Stegs – dort wartet das Schiff.';
+  }
+  if (v.spieler.some((sp) => Math.hypot(sp.x - 1505, sp.y - 640) < 260)) {
+    const durch = v.spieler.map((sp) => sp.y < 565);
+    if (durch[0] !== durch[1]) return 'Hinter dem Tor liegt die zweite Druckplatte – damit kommt der andere nach!';
+    return 'Ein Tor mit Druckplatte! Einer stellt sich drauf, der andere geht durch.';
+  }
+  const t = v.tutorial;
   const haken = (liste) => `<span class="haken">${liste.map((ok, i) => `<span class="${ok ? 'ok' : ''}">${ok ? '✔' : '○'} ${n[i]}</span>`).join(' &nbsp;&nbsp; ')}</span>`;
-  const gesammelt = v.muenzenWeg.filter(Boolean).length, gesamt = v.muenzenWeg.length;
   if (!t.laufen) return 'Lauft mit <b>W A S D</b> über den Strand und sammelt Münzen!';
   if (!t.emote[0] || !t.emote[1]) return 'Sagt Hallo! Drückt <b>1</b> bis <b>4</b> für Emotes.' + haken(t.emote);
   if (!t.mark[0] || !t.mark[1]) return 'Zeigt einander etwas: <b>Q</b> setzt eine Markierung an der Mausposition.' + haken(t.mark);
   if (!t.highfive) return 'Stellt euch nebeneinander und drückt beide <b>E</b> – High-Five!';
-  if (gesammelt < gesamt) return `Super Team! Findet alle Münzen am Strand: <b>${gesammelt}/${gesamt}</b>`;
-  return 'Alle Münzen gefunden! 🎉 Das Tor im Norden bleibt noch zu – hier geht es bald weiter.';
+  const gesammelt = v.muenzenWeg.filter(Boolean).length;
+  return `Super Team! Münzen am Strand: <b>${gesammelt}/${v.muenzenWeg.length}</b> – das Tor im Norden führt zum Schiff.`;
 }
 function hudMusik() { $('hud-musik').textContent = Sound.musikAn ? '♪ Musik an' : '♪ Musik aus'; $('k-musik').textContent = Sound.musikAn ? 'Musik: an' : 'Musik: aus'; }
+
+/* ── Rollenwahl vor Abschnitten mit verteilten Aufgaben ── */
+const Rollenwahl = {
+  offen: false, fuer: null, karten: [], schluessel: '',
+  zeigen(v) {
+    const r = v.rollen;
+    if (!r || App.modus !== 'spiel' || App.pausiert) {
+      if (this.offen) { this.offen = false; this.fuer = null; UI.overlay('ov-rollen', false); }
+      return;
+    }
+    if (!this.offen || this.fuer !== r.fuer) this.aufbauen(r.fuer);
+    const sk = JSON.stringify([r.wahl, Math.ceil(r.countdown), v.spieler.map((sp) => sp.profil && sp.profil.name)]);
+    if (sk !== this.schluessel) { this.schluessel = sk; this.aktualisieren(v); }
+  },
+  aufbauen(fuer) {
+    this.offen = true; this.fuer = fuer; this.schluessel = '';
+    const def = ROLLEN[fuer];
+    $('rollen-titel').textContent = def.titel;
+    const liste = $('rollen-liste');
+    liste.textContent = '';
+    this.karten = def.liste.map((r) => {
+      const b = document.createElement('button');
+      b.className = 'rolle';
+      const cv = document.createElement('canvas'); cv.className = 'rollen-bild'; canvasGroesse(cv, 180, 130);
+      rollenBild(cv, r.id);
+      const h = document.createElement('h3'); h.textContent = r.name;
+      const ul = document.createElement('ul');
+      for (const z of r.zeilen) { const li = document.createElement('li'); li.textContent = z; ul.appendChild(li); }
+      const wer = document.createElement('div'); wer.className = 'wer';
+      b.append(cv, h, ul, wer);
+      b.onclick = () => { Sound.spiele('klick'); rolleAnfragen(b.classList.contains('meine') ? null : r.id); };
+      liste.appendChild(b);
+      return { id: r.id, name: r.name, b, wer };
+    });
+    UI.overlay('ov-rollen', true);
+  },
+  aktualisieren(v) {
+    const r = v.rollen;
+    for (const k of this.karten) {
+      k.wer.textContent = '';
+      [0, 1].filter((i) => r.wahl[i] === k.id).forEach((i) => {
+        const chip = document.createElement('span');
+        chip.className = 'chip'; chip.style.background = outfitFarbe(v.spieler[i].profil); chip.textContent = anzeigeName(v.spieler[i].profil, i);
+        k.wer.appendChild(chip);
+      });
+      k.b.classList.toggle('meine', r.wahl[App.ich] === k.id);
+    }
+    // Aus Sicht dieses Bildschirms: meine Wahl (a) und die des anderen (b)
+    const du = 1 - App.ich, a = r.wahl[App.ich], b = r.wahl[du], n = (i) => anzeigeName(v.spieler[i].profil, i);
+    const name = (id) => (this.karten.find((k) => k.id === id) || {}).name;
+    $('rollen-status').textContent = r.countdown > 0 ? `Los geht’s in ${Math.ceil(r.countdown)} …`
+      : a && b && a === b ? `Ihr wollt beide „${name(a)}“ – einer muss tauschen!`
+      : !a && !b ? 'Klickt auf eine Rolle.'
+      : !a ? `${n(du)} nimmt „${name(b)}“ – jetzt du!`
+      : `Warte auf ${n(du)} …`;
+  },
+};
+function rolleAnfragen(rolle) { if (App.rolle === 'host') rolleWaehlen(0, rolle); else Netz.senden({ t: 'rolle', r: rolle }); }
+function rollenZufallAnfragen() { if (App.rolle === 'host') rollenZufall(); else Netz.senden({ t: 'rolle', zufall: 1 }); }
+// Kleine Bilder für die Rollenkarten
+function rollenBild(cv, id) {
+  const c = cv.getContext('2d'), w = cv.width, h = cv.height, s = h / 130;
+  c.setTransform(s, 0, 0, s, w / 2, h / 2);
+  weicherSchatten(c, 0, 48, 50, 10, 0.25);
+  if (id === 'steuer') {
+    c.save(); c.rotate(0.3);
+    c.strokeStyle = '#8a5528'; c.lineWidth = 7; c.lineCap = 'round';
+    for (let k = 0; k < 8; k++) { const a = (k / 8) * TAU; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * 52, Math.sin(a) * 52); c.stroke(); }
+    c.strokeStyle = '#b97b43'; c.lineWidth = 11; kreis(c, 0, 0, 36); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 38, Math.PI * 1.1, Math.PI * 1.6); c.stroke();
+    c.fillStyle = '#ffc928'; kreis(c, 0, 0, 10); c.fill(); glanz(c, -3, -3, 3, 2, -0.5, 0.7);
+    c.restore();
+  } else {
+    c.fillStyle = '#8a5528'; rundRechteck(c, -46, 4, 70, 30, 8); c.fill();
+    c.fillStyle = '#5c3a1e'; for (const x of [-34, 12]) { kreis(c, x, 36, 12); c.fill(); }
+    c.save(); c.translate(-10, 2); c.rotate(-0.45);
+    c.fillStyle = verlauf(c, 'rohr', (g) => linVerlauf(g, 0, -14, 0, 14, [[0, '#5a5466'], [1, '#17141d']]));
+    rundRechteck(c, -18, -14, 82, 28, 13); c.fill();
+    c.fillStyle = '#3d3846'; kreis(c, 64, 0, 16); c.fill(); c.fillStyle = '#0d0c11'; kreis(c, 64, 0, 9); c.fill();
+    glanz(c, 18, -7, 26, 3.5, 0, 0.35);
+    c.restore();
+    c.fillStyle = '#2b2733'; for (const [x, y] of [[34, 40], [46, 34], [40, 26]]) { kreis(c, x, y, 7); c.fill(); }
+  }
+}
+
+// ── "Land in Sicht!" am Ende der Schiffsfahrt ──
+function zielZeigen() {
+  if (App.modus !== 'spiel') return;
+  $('k-ziel-neu').hidden = App.rolle !== 'host';
+  UI.overlay('ov-ziel', true);
+}
+// Host: Welt 1 komplett neu beginnen (Münzen-Schatz und Hüte bleiben)
+function weltNeuStarten() {
+  if (App.rolle !== 'host') return;
+  Spielstand.weltNeu();
+  Host.z = neuerSpielzustand(); Host.queue = []; Host.puffern = true; Host.ausgehend = [];
+  Netz.senden({ t: 'start', profile: App.profile, frisch: true });
+  spielBeginnen(true);
+}
 
 /* ════════════════════════════════════════════════════════════════════
    13. SPIELABLAUF & HAUPTSCHLEIFE
@@ -3226,6 +4759,8 @@ const App = {
   menueOffen: false, figurOffen: false,
   wiederTimer: null, wiederVersuch: 0,
   spielStart: 0,
+  abschnitt: null, abschnittSeit: 0,   // zuletzt gezeigter Abschnitt ('strand' | 'schiff')
+  introLaeuft: false,
 };
 // Einladungslink "…/#CODE" → Beitreten-Bildschirm mit vorausgefülltem Code
 const hashCode = (() => { const c = Netz.codeSaeubern(decodeURIComponent(location.hash.slice(1))); return c && !Netz.codeFehler(c) ? c : null; })();
@@ -3320,6 +4855,9 @@ function hostNachricht(d) {
       if (App.phase !== 'lobby') return;
       App.bereit[1] = !!d.b;
       lobbySenden(); lobbyAktualisieren(); startPruefen();
+      break;
+    case 'rolle':
+      if (d.zufall) rollenZufall(); else rolleWaehlen(1, typeof d.r === 'string' ? d.r : null);
       break;
     case 'in':
       if (App.phase === 'spiel' && !App.pausiert) gastEingabenAnnehmen(d.r);
@@ -3462,15 +5000,16 @@ function wartenZeigen(art) {
 // ── Spiel starten (beide Seiten) ──
 function spielBeginnen(frisch) {
   App.phase = 'spiel'; App.modus = 'spiel'; App.pausiert = false; App.spielStart = performance.now();
+  App.abschnitt = null; App.introLaeuft = !!frisch; App.ansicht = null;
   UI.bildschirm(null);
-  UI.overlay('ov-warten', false);
+  for (const id of ['ov-warten', 'ov-ziel', 'ov-rollen']) UI.overlay(id, false);
+  Rollenwahl.offen = false; Rollenwahl.fuer = null;
   $('hud').classList.add('an'); $('hud-tasten').classList.remove('leise');
   document.body.classList.add('im-spiel');
-  HUD.m = -1; HUD.h = null;
+  HUD.m = -1; HUD.h = null; HUD.ab = '';
   for (const a of Anim) Object.assign(a, neueAnim());
   Eingabe.sperren(false);
-  Sound.musik('strand');
-  if (frisch) introAbspielen(); else titelkarteZeigen();
+  if (frisch) introAbspielen();
 }
 function introAbspielen() {
   const ov = $('ov-intro');
@@ -3479,14 +5018,15 @@ function introAbspielen() {
   setTimeout(() => $('intro-1').classList.add('an'), 200);
   setTimeout(() => $('intro-2').classList.add('an'), 1300);
   setTimeout(() => ov.classList.add('weg'), 2700);
-  setTimeout(() => { ov.classList.remove('aktiv'); titelkarteZeigen(); }, 3800);
+  setTimeout(() => { ov.classList.remove('aktiv'); App.introLaeuft = false; if (App.modus === 'spiel') titelkarteZeigen(App.abschnitt || 'strand'); }, 3800);
 }
-function titelkarteZeigen() {
+function titelkarteZeigen(ab) {
   $('titelkarte-band').textContent = 'Fach 1 · Die Pirateninsel';
-  $('titelkarte-unter').textContent = 'Abschnitt 1: Der Strand';
+  $('titelkarte-unter').textContent = ab === 'schiff' ? 'Abschnitt 2: Die Schiffsfahrt' : 'Abschnitt 1: Der Strand';
   const k = $('titelkarte');
   k.classList.add('an');
-  setTimeout(() => k.classList.remove('an'), 3200);
+  clearTimeout(k._t);
+  k._t = setTimeout(() => k.classList.remove('an'), 3200);
 }
 
 // ── Menü (Esc) & Figur im Spiel ändern ──
@@ -3521,7 +5061,8 @@ function zumTitel() {
   App.modus = 'titel'; App.phase = 'lobby'; App.pausiert = false; App.partnerDa = false; App.menueOffen = App.figurOffen = false;
   Host.z = null;
   $('hud').classList.remove('an'); document.body.classList.remove('im-spiel');
-  for (const id of ['ov-warten', 'ov-menue', 'ov-figur', 'ov-intro']) UI.overlay(id, false);
+  for (const id of ['ov-warten', 'ov-menue', 'ov-figur', 'ov-intro', 'ov-rollen', 'ov-ziel']) UI.overlay(id, false);
+  Rollenwahl.offen = false; Rollenwahl.fuer = null;
   Eingabe.sperren(false);
   UI.bildschirm('bs-titel');
 }
@@ -3556,6 +5097,9 @@ function oberflaecheVerdrahten() {
   zweiKlick($('k-verlassen'), 'Wirklich verlassen?', () => raumVerlassen());
   $('k-warten-menue').onclick = () => { if (App.rolle === 'host') raumVerlassen(); else { clearTimeout(App.wiederTimer); App.rolle = null; Netz.trennen(); zumTitel(); } };
   $('k-warten-nochmal').onclick = () => { $('warten-fehler').textContent = ''; wiederverbinden(); };
+  $('k-rollen-zufall').onclick = () => { Sound.spiele('klick'); rollenZufallAnfragen(); };
+  $('k-ziel-weiter').onclick = () => { Sound.spiele('klick'); UI.overlay('ov-ziel', false); };
+  zweiKlick($('k-ziel-neu'), 'Wirklich? (Münzen & Hüte bleiben)', () => weltNeuStarten());
   // lokale Tasten
   Eingabe.beiTaste('Escape', () => {
     if (App.modus !== 'spiel' || App.pausiert) return;
@@ -3590,10 +5134,12 @@ async function kopieren(text, meldung) {
 
 // ── Hintergrund-Ansicht für die Menüs: zwei schlafende Figuren am Strand ──
 const TITEL_ANSICHT = {
-  intro: 9,
-  spieler: [0, 1].map((i) => ({ x: WELT.spawn[i].x, y: WELT.spawn[i].y, vx: 0, vy: 0, emote: 0, emoteRest: 0, hand: 0, hf: 0, hfRichtung: 0, mark: null, profil: null })),
+  ab: 'strand', phase: 'spiel', blende: 0, intro: 9,
+  spieler: [0, 1].map((i) => ({ x: WELT.spawn[i].x, y: WELT.spawn[i].y, vx: 0, vy: 0, emote: 0, emoteRest: 0, hand: 0, hf: 0, hfRichtung: 0,
+    mark: null, herzen: KONFIG.herzen, ko: false, wb: 0, unv: 0, profil: null })),
   muenzenWeg: WELT.muenzen.map(() => false),
-  tutorial: neuesTutorial(), muenzenGesamt: 0,
+  tutorial: neuesTutorial(), muenzenGesamt: 0, tor: 0, platten: [false, false], cp: 'start',
+  krabben: WELT.krabben.map((k, i) => ({ x: lerp(k.x0, k.x1, i ? 0.75 : 0.25), r: 1, zwick: 0, pause: 1 })),
   ball: { x: WELT.ballStart.x, y: WELT.ballStart.y, z: 0, dreh: 0 },
 };
 function titelAnsicht() {
@@ -3641,29 +5187,31 @@ function bild() {
   }
   if (v) {
     App.ansicht = v;
-    if (App.rolle === 'gast') { const k = Math.exp(-12 * dt); Gast.korrX *= k; Gast.korrY *= k; }
-    Kamera.folgen(v, dt);
-  } else {
-    v = App.modus === 'spiel' && App.ansicht ? App.ansicht : titelAnsicht();
-    if (App.modus === 'spiel') Kamera.folgen(v, dt); else Kamera.titelFahrt(t, dt);
-  }
+    if (App.rolle === 'gast') { const k = Math.exp(-12 * dt); Gast.korrX *= k; Gast.korrY *= k; Gast.sKorrX *= k; Gast.sKorrY *= k; Gast.sKorrW *= k; }
+    if (v.ab !== App.abschnitt) abschnittGewechselt(v);
+  } else v = App.modus === 'spiel' && App.ansicht ? App.ansicht : titelAnsicht();
+  if (App.modus !== 'spiel') Kamera.titelFahrt(t, dt);
+  else if (v.ab === 'schiff') Kamera.folgenSchiff(v, dt);
+  else Kamera.folgen(v, dt);
   Kamera.wackeln(t, dt);
+  const schiff = v.ab === 'schiff' ? v.schiff : null;
   for (let i = 0; i < 2; i++) {
     const sp = v.spieler[i];
-    animieren(Anim[i], sp, v.spieler[1 - i], dt, jetzt, i, v.intro);
-    if (Anim[i].gelandet) {
+    animieren(Anim[i], sp, v.spieler[1 - i], dt, jetzt, i, v.intro, schiff);
+    if (Anim[i].gelandet && !schiff) {
       spurSetzen(sp.x + (Math.random() - 0.5) * 6, sp.y);
       if (Math.random() < 0.7) Partikel.sand(sp.x, sp.y, 2);
       if (App.modus === 'spiel') Sound.spiele('hopser');
     }
     if (v.intro > 0.8 && Math.random() < dt * 1.2) Partikel.zzz(sp.x + 8, sp.y - 18);
   }
-  if (Math.random() < dt * 5) Partikel.glut(1060, 1200);
+  if (schiff) schiffEffekteLokal(v, dt); else if (Math.random() < dt * 5) Partikel.glut(1060, 1200);
   Partikel.aktualisieren(dt);
   bildZeichnen(v, jetzt, dt);
   // Oberfläche
   if (App.modus === 'spiel') {
     HUD.aktualisieren(v);
+    Rollenwahl.zeigen(v);
     if (jetzt - App.spielStart > 30000) $('hud-tasten').classList.add('leise');
   }
   if (App.modus === 'lobby' || App.figurOffen) { Baukasten.zeichneVorschau(dt); partnerVorschauZeichnen(dt); }
@@ -3672,6 +5220,16 @@ function bild() {
     UI.ping($('hud-ping'), Netz.verbunden ? Netz.ping : null);
     UI.ping($('lobby-ping'), Netz.verbunden ? Netz.ping : null);
   }
+}
+// Neuer Abschnitt (z. B. Strand → Schiff): Musik, Titelkarte, Kamera
+function abschnittGewechselt(v) {
+  const erster = App.abschnitt === null;
+  App.abschnitt = v.ab; App.abschnittSeit = performance.now();
+  Sound.musik(v.ab === 'schiff' ? 'schiff' : 'strand');
+  for (const a of Anim) Object.assign(a, neueAnim());
+  if (v.ab === 'schiff') Kamera.folgenSchiff(v, 0, true);
+  else if (!erster) { Kamera.x = (v.spieler[0].x + v.spieler[1].x) / 2; Kamera.y = (v.spieler[0].y + v.spieler[1].y) / 2; }
+  if (!App.introLaeuft) titelkarteZeigen(v.ab);
 }
 
 function groesseAnpassen() {
