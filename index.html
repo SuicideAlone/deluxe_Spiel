@@ -123,9 +123,50 @@ body.im-spiel #leinwand{cursor:crosshair}
 #hud-team .team-zeile b{flex:1;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .herzen span{font-size:17px;margin-left:1px}.herzen .voll{color:#ff4d6a}.herzen .leer{color:#ddd2ea}
 .herzen em{font-style:normal;color:#e2462f;font-size:12px}
-#hud-schiff,#hud-rolle{display:none}
-#hud[data-ab="schiff"] #hud-schiff{display:block}
-#hud[data-ab="schiff"] #hud-team,#hud[data-ab="schiff"] #hud-tasten{display:none}
+#hud-schiff,#hud-rolle,#hud-schatz,#hud-boss{display:none}
+#hud[data-ab="schiff"] #hud-schiff,#hud[data-ab="krake"] #hud-schiff,#hud[data-ab="krake"] #hud-boss,#hud[data-ab="insel"] #hud-schatz{display:block}
+#hud[data-ab="schiff"] #hud-team,#hud[data-ab="schiff"] #hud-tasten,#hud[data-ab="krake"] #hud-team,#hud[data-ab="krake"] #hud-tasten,#hud[data-ab="insel"] #hud-tasten,#hud[data-ab="krake"] .route{display:none}
+#hud[data-ab="insel"] #hud-rolle:not(:empty),#hud[data-ab="krake"] #hud-rolle:not(:empty){display:flex}
+.schatz-zeile,.boss-name{display:flex;justify-content:space-between;gap:12px;font-size:14px;white-space:nowrap}
+.schatz-symbole{display:flex;gap:6px;margin-top:6px}
+.schatz-symbole b{width:24px;height:17px;border-radius:5px;background:#eadff5;box-shadow:inset 0 -2px 0 rgba(0,0,0,.1)}
+.schatz-symbole b.ja{background:linear-gradient(#ffe27a,#e0a514);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),0 0 9px rgba(255,200,40,.75)}
+.boss-balken{display:flex;gap:3px;margin-top:7px}
+.boss-balken b{flex:1;min-width:13px;height:11px;border-radius:4px;background:linear-gradient(#ee7ad8,#a12f86);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.boss-balken b.weg{background:#eadff5;box-shadow:inset 0 1px 2px rgba(0,0,0,.15)}
+.boss-balken b.trenner{margin-left:7px}
+/* Siegerbildschirm */
+.sieg-karte{width:min(580px,94vw)}
+.sieg-schluessel{width:240px;height:130px;display:block;margin:-8px auto 0}
+.sieg-werte{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.sieg-werte div{background:#f6f0fd;border-radius:14px;padding:8px 4px;box-shadow:0 3px 0 #d8cbea}
+.sieg-werte b{display:block;font-size:22px;font-weight:900}
+.sieg-werte span{display:block;font-size:11px;font-weight:800;color:var(--tinte2);line-height:1.25}
+/* Spielkiste */
+#bs-kiste{flex-direction:column}
+.kiste-rahmen{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(1000px,97vw)}
+.kiste-titel{margin:0;color:#fff;font-size:clamp(30px,4vw,46px);font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.5)}
+.kiste-unter{margin:0 0 6px;color:rgba(255,255,255,.92);font-weight:800;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.kiste{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;padding:20px;border-radius:30px;width:100%;background:linear-gradient(#c88a4e,#9b6233);box-shadow:0 10px 0 #6a3d1c,0 26px 60px rgba(12,4,36,.6),inset 0 3px 0 rgba(255,235,200,.45),inset 0 -6px 0 rgba(0,0,0,.18)}
+.fach{grid-column:span 2;position:relative;border:0;border-radius:20px;padding:10px 10px 12px;cursor:pointer;color:#fff;font-family:inherit;background:linear-gradient(#7a4a22,#8f5a2c);box-shadow:inset 0 6px 14px rgba(0,0,0,.45),inset 0 -2px 0 rgba(255,220,170,.25);transition:transform .12s}
+.fach:nth-child(4){grid-column:2/span 2}
+.fach:hover{transform:translateY(-3px)}
+.fach-bild{width:100%;height:auto;aspect-ratio:220/140;display:block;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.fach h3{margin:8px 0 2px;font-size:19px;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.fach-info{font-size:13px;font-weight:800;color:#ffe9c9;min-height:1.3em}
+.fach.zu{cursor:not-allowed}
+.fach .bald{display:inline-block;background:#ef5a48;color:#fff;border-radius:10px;padding:2px 10px;transform:rotate(-4deg);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.abzeichen{display:inline-block;background:#ffd23f;color:#5b3a00;border-radius:10px;padding:2px 8px;margin-right:4px}
+.abzeichen.offen{background:#7ce391;color:#1f5a2e}
+.fach.wackeln{animation:wackeln .45s}
+@keyframes wackeln{20%{transform:rotate(-3deg)}40%{transform:rotate(3deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(1deg)}}
+.fach.aufgeschlossen{animation:aufpoppen .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes aufpoppen{40%{transform:scale(1.08)}}
+.kiste-fuss{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center}
+.kiste-status{color:#fff;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.kiste-neu{color:#ffe27a}
+.flug-schluessel{position:fixed;width:120px;height:70px;z-index:9;pointer-events:none;transition:transform 1.2s cubic-bezier(.3,1.3,.5,1);filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+@media (max-width:760px){.kiste{grid-template-columns:repeat(2,minmax(0,1fr))}.fach,.fach:nth-child(4){grid-column:auto}}
 .schiff-zeile{display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
 .hp{flex:1;height:11px;border-radius:6px;background:#eadff5;overflow:hidden;min-width:90px}
 .hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#43be63,#8fe36b);border-radius:6px;transition:width .3s}
@@ -262,6 +303,20 @@ body.im-spiel #leinwand{cursor:crosshair}
     </div>
   </section>
 
+  <!-- ═══ Die Spielkiste: Weltauswahl ═══ -->
+  <section class="bildschirm dunkel" id="bs-kiste">
+    <div class="kiste-rahmen">
+      <h2 class="kiste-titel">Die Spielkiste</h2>
+      <p class="kiste-unter">Jedes Fach ist eine eigene Welt. Ein goldener Schlüssel öffnet das nächste Fach.</p>
+      <div class="kiste" id="kiste-faecher"></div>
+      <div class="kiste-fuss">
+        <button class="knopf grau" id="k-kiste-lobby">Zurück zur Lobby</button>
+        <span class="kiste-status" id="kiste-status"></span>
+        <button class="textknopf kiste-neu" id="k-kiste-neu" hidden>↺ Pirateninsel von vorn</button>
+      </div>
+    </div>
+  </section>
+
   <!-- ═══ HUD (im Spiel) ═══ -->
   <div id="hud">
     <div id="hud-links">
@@ -273,6 +328,14 @@ body.im-spiel #leinwand{cursor:crosshair}
       <div class="hud-box" id="hud-schiff">
         <div class="schiff-zeile"><span>⛵ Schiff</span><span class="hp"><i id="hud-hp-balken"></i></span><span id="hud-hp-text">100 %</span></div>
         <div class="route"><span>Strand</span><span class="routen-linie"><i id="hud-route-schiff">⛵</i></span><span>Schatzinsel</span></div>
+      </div>
+      <div class="hud-box" id="hud-schatz">
+        <div class="schatz-zeile"><span>💰 Schätze</span><span id="hud-schatz-zahl">0 von 3</span></div>
+        <div class="schatz-symbole" id="hud-schatz-symbole"></div>
+      </div>
+      <div class="hud-box" id="hud-boss">
+        <div class="boss-name"><span>🐙 Riesenkrake</span><span id="hud-boss-phase">Phase 1 von 3</span></div>
+        <div class="boss-balken" id="hud-boss-balken"></div>
       </div>
     </div>
     <div class="hud-box" id="hud-hinweis"></div>
@@ -311,16 +374,18 @@ body.im-spiel #leinwand{cursor:crosshair}
     </div>
   </section>
 
-  <!-- ═══ Ziel der Schiffsfahrt ═══ -->
-  <section class="bildschirm overlay" id="ov-ziel">
-    <div class="karte schmal mitte">
-      <div class="gross-symbol">🏝️</div>
-      <h2>Land in Sicht!</h2>
-      <p>Ihr habt die Schatzinsel erreicht! Hier endet Meilenstein 2 – als Nächstes kommt die Schatzsuche.</p>
+  <!-- ═══ Siegerbildschirm (goldener Schlüssel) ═══ -->
+  <section class="bildschirm overlay" id="ov-sieg">
+    <div class="karte sieg-karte mitte">
+      <canvas class="sieg-schluessel" id="sieg-schluessel" aria-label="Der goldene Schlüssel"></canvas>
+      <h2>Geschafft! 🎉</h2>
+      <p>Ihr habt die Riesenkrake besiegt und den <b>goldenen Schlüssel</b> der Pirateninsel gefunden. Damit lässt sich das nächste Fach der Spielkiste öffnen!</p>
+      <div class="sieg-werte" id="sieg-werte"></div>
       <div class="knopfreihe">
-        <button class="knopf grau" id="k-ziel-weiter">Weiter herumsegeln</button>
-        <button class="knopf gelb" id="k-ziel-neu">Welt 1 von vorn</button>
+        <button class="knopf grau" id="k-sieg-nochmal">Pirateninsel nochmal</button>
+        <button class="knopf gelb gross" id="k-sieg-kiste">Zur Spielkiste</button>
       </div>
+      <p class="klein-info" id="sieg-info"></p>
     </div>
   </section>
 
@@ -393,7 +458,7 @@ body.im-spiel #leinwand{cursor:crosshair}
    1. KONFIGURATION & SPIELDATEN
    ════════════════════════════════════════════════════════════════════ */
 const KONFIG = Object.freeze({
-  version: 'm2.0',                      // muss bei Host und Gast gleich sein
+  version: 'm3.0',                      // muss bei Host und Gast gleich sein
   peerPraefix: 'spielkiste-dsk-7q2w-',  // eindeutiges Präfix: PeerJS-ID = Präfix + Raumcode
   codeZeichen: '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', // ohne verwechselbare Zeichen (0/O, 1/I)
   codeLaenge: 5,
@@ -584,15 +649,23 @@ const Speicher = {
 
 const SPIELSTAND_SCHLUESSEL = 'spielkiste.spielstand.v1';
 const neuesTutorial = () => ({ laufen: false, emote: [false, false], mark: [false, false], highfive: false, alle: false });
+// Fortschritt in Welt 1 (Pirateninsel):
+//   abschnitt: 'strand' | 'schiff' | 'insel' | 'krake'
+//   checkpoint: 'start' | 'nord' | 'see0'…'see3' | 'insel' | 'krake1'…'krake3'
+//   gesammelte Münzen (Strand: ids, Meer & Schatzinsel: Index), gefundene Schätze, entdeckter Treibsand, Spielzeit (s)
+function neueWelt1() {
+  return { abschnitt: 'strand', checkpoint: 'start', muenzen: [], seeMuenzen: [], inselMuenzen: [], schaetze: [], sand: [],
+    tutorial: neuesTutorial(), introGesehen: false, zeit: 0 };
+}
 function neuerSpielstand() {
   return {
     v: 1,
     muenzenGesamt: 0,          // alle jemals gesammelten Münzen des Teams (schaltet Hüte frei)
     huete: START_HUETE.slice(), // freigeschaltete Kopfbedeckungen
     highFives: 0,
-    // Fortschritt in Welt 1: Abschnitt ('strand' | 'schiff'), Checkpoint ('start' | 'nord' | 'see0'…'see3'),
-    // gesammelte Münzen am Strand (ids) und auf dem Meer (Index)
-    welt1: { abschnitt: 'strand', checkpoint: 'start', muenzen: [], seeMuenzen: [], tutorial: neuesTutorial(), introGesehen: false },
+    schluessel: 0,             // goldene Schlüssel (einer pro geschaffter Welt) – öffnen Fächer der Spielkiste
+    geschafft: [],             // geschaffte Welten, z. B. ['pirat']
+    welt1: neueWelt1(),
   };
 }
 // Spielstand des Hosts (Checkpoints, Münzen, Hüte) – wird in localStorage gesichert
@@ -605,12 +678,21 @@ const Spielstand = {
       n.muenzenGesamt = Number.isFinite(roh.muenzenGesamt) ? Math.max(0, roh.muenzenGesamt | 0) : 0;
       if (Array.isArray(roh.huete)) n.huete = [...new Set([...START_HUETE, ...roh.huete.filter((h) => HUT_NACH_ID[h])])];
       n.highFives = roh.highFives | 0;
+      n.schluessel = Math.max(0, roh.schluessel | 0);
+      n.geschafft = Array.isArray(roh.geschafft) ? roh.geschafft.filter((x) => x === 'pirat') : [];
       const w = roh.welt1 || {};
-      n.welt1.abschnitt = w.abschnitt === 'schiff' ? 'schiff' : 'strand';
-      const cpGueltig = n.welt1.abschnitt === 'schiff' ? /^see[0-3]$/ : /^(start|nord)$/;
-      n.welt1.checkpoint = cpGueltig.test(w.checkpoint) ? w.checkpoint : n.welt1.abschnitt === 'schiff' ? 'see0' : 'start';
-      n.welt1.muenzen = Array.isArray(w.muenzen) ? w.muenzen.filter(Number.isInteger) : [];
-      n.welt1.seeMuenzen = Array.isArray(w.seeMuenzen) ? w.seeMuenzen.filter(Number.isInteger) : [];
+      const MUSTER = { strand: /^(start|nord)$/, schiff: /^see[0-3]$/, insel: /^insel$/, krake: /^krake[1-3]$/ };
+      const STANDARD = { strand: 'start', schiff: 'see0', insel: 'insel', krake: 'krake1' };
+      const ab = ['strand', 'schiff', 'insel', 'krake'].includes(w.abschnitt) ? w.abschnitt : 'strand';
+      n.welt1.abschnitt = ab;
+      n.welt1.checkpoint = MUSTER[ab].test(w.checkpoint) ? w.checkpoint : STANDARD[ab];
+      const zahlen = (a, max) => (Array.isArray(a) ? [...new Set(a.filter((k) => Number.isInteger(k) && k >= 0 && k < max))] : []);
+      n.welt1.muenzen = zahlen(w.muenzen, 999);
+      n.welt1.seeMuenzen = zahlen(w.seeMuenzen, 999);
+      n.welt1.inselMuenzen = zahlen(w.inselMuenzen, 999);
+      n.welt1.schaetze = zahlen(w.schaetze, 3);
+      n.welt1.sand = zahlen(w.sand, 99);
+      n.welt1.zeit = Number.isFinite(w.zeit) ? Math.max(0, w.zeit) : 0;
       n.welt1.introGesehen = !!w.introGesehen;
       const t = w.tutorial || {};
       n.welt1.tutorial = {
@@ -624,7 +706,7 @@ const Spielstand = {
   },
   speichern() { Speicher.schreib(SPIELSTAND_SCHLUESSEL, this.d); },
   bald() { clearTimeout(this._t); this._t = setTimeout(() => this.speichern(), 300); },
-  weltNeu() { this.d.welt1 = neuerSpielstand().welt1; this.speichern(); },
+  weltNeu() { this.d.welt1 = neueWelt1(); this.speichern(); },
   // neue Hüte freischalten, sobald genug Münzen gesammelt sind → Liste der neuen
   huetePruefen() {
     const neu = [];
@@ -774,13 +856,52 @@ const Sound = (() => {
       for (let i = 0; i < 6; i++) ton({ f: 300 + Math.random() * 300, fEnde: 700, gleiten: 0.06, start: 0.3 + i * 0.22, dauer: 0.06, laut: 0.05 });
       this.platsch();
     },
+    // ── Meilenstein 3 ──
+    schaufel() { rauschen({ filterTyp: 'bandpass', f: 900 + Math.random() * 500, q: 1.2, dauer: 0.12, laut: 0.12 }); ton({ typ: 'triangle', f: 180 + Math.random() * 40, fEnde: 120, dauer: 0.08, laut: 0.05 }); },
+    loch() { rauschen({ filterTyp: 'lowpass', f: 700, fEnde: 150, dauer: 0.3, laut: 0.25 }); ton({ f: 160, fEnde: 90, dauer: 0.2, laut: 0.12 }); },
+    schatz() {
+      [72, 76, 79, 84, 88, 91].forEach((m, i) => ton({ typ: 'square', f: N(m), start: i * 0.07, dauer: 0.18, laut: 0.05, filter: 3000 }));
+      for (let i = 0; i < 9; i++) ton({ typ: 'square', f: N(91 + (i % 3) * 2), start: 0.45 + i * 0.05, dauer: 0.08, laut: 0.03, filter: 3600 });
+      ton({ f: N(96), start: 0.5, dauer: 1.1, laut: 0.08 });
+    },
+    krabbenWach() {
+      for (let i = 0; i < 4; i++) ton({ typ: 'square', f: 700 + i * 120, start: i * 0.07, dauer: 0.05, laut: 0.05, filter: 2600 });
+      rauschen({ filterTyp: 'bandpass', f: 3000, q: 4, start: 0.32, dauer: 0.04, laut: 0.2 }); rauschen({ filterTyp: 'bandpass', f: 3300, q: 4, start: 0.42, dauer: 0.04, laut: 0.2 });
+    },
+    treibsand() { ton({ f: 260, fEnde: 70, gleiten: 1.2, dauer: 1.3, laut: 0.14 }); for (let i = 0; i < 5; i++) ton({ f: 140 + Math.random() * 120, fEnde: 320, gleiten: 0.06, start: 0.15 + i * 0.2, dauer: 0.06, laut: 0.05 }); },
+    rausgezogen() { ton({ f: 220, fEnde: 900, gleiten: 0.12, dauer: 0.16, laut: 0.16 }); [76, 81].forEach((m, i) => ton({ typ: 'triangle', f: N(m), start: 0.12 + i * 0.08, dauer: 0.2, laut: 0.08 })); },
+    karte() { rauschen({ filterTyp: 'highpass', f: 2500, dauer: 0.18, laut: 0.08 }); rauschen({ filterTyp: 'bandpass', f: 1200, q: 1, start: 0.06, dauer: 0.12, laut: 0.06 }); },
+    tentakelWarn() { ton({ f: 70, fEnde: 125, gleiten: 0.8, angriff: 0.2, dauer: 0.9, laut: 0.2 }); rauschen({ filterTyp: 'lowpass', f: 400, fEnde: 900, angriff: 0.3, dauer: 0.8, laut: 0.07 }); },
+    tentakelSchlag() { rauschen({ f: 2600, fEnde: 180, dauer: 0.7, laut: 0.45 }); ton({ f: 110, fEnde: 40, gleiten: 0.4, dauer: 0.5, laut: 0.5 }); },
+    krakeTreffer() { rauschen({ filterTyp: 'bandpass', f: 420, q: 2, dauer: 0.25, laut: 0.35 }); ton({ f: N(88), start: 0.05, dauer: 0.4, laut: 0.1 }); ton({ f: N(95), start: 0.12, dauer: 0.5, laut: 0.07 }); },
+    krakeBruellen() {
+      ton({ typ: 'sawtooth', f: 92, fEnde: 58, gleiten: 1.1, angriff: 0.08, dauer: 1.2, laut: 0.12, filter: 500 });
+      ton({ typ: 'sawtooth', f: 96, fEnde: 61, gleiten: 1.1, angriff: 0.08, dauer: 1.2, laut: 0.1, filter: 420 });
+      rauschen({ filterTyp: 'lowpass', f: 500, fEnde: 200, angriff: 0.1, dauer: 1.1, laut: 0.18 });
+    },
+    krakeBesiegt() {
+      this.krakeBruellen();
+      [67, 64, 60, 55, 48].forEach((m, i) => ton({ typ: 'triangle', f: N(m), start: 0.6 + i * 0.16, dauer: 0.3, laut: 0.1 }));
+      for (let i = 0; i < 8; i++) ton({ f: 200 + Math.random() * 300, fEnde: 700, gleiten: 0.06, start: 1.2 + i * 0.12, dauer: 0.06, laut: 0.05 });
+    },
+    schluesselAuf() { [84, 88, 91, 96, 100].forEach((m, i) => ton({ f: N(m), start: i * 0.08, dauer: 0.6, laut: 0.07 })); rauschen({ filterTyp: 'highpass', f: 6000, dauer: 0.6, laut: 0.06 }); },
+    schlossZu() { rauschen({ filterTyp: 'bandpass', f: 1800, q: 3, dauer: 0.05, laut: 0.25 }); ton({ typ: 'square', f: 180, fEnde: 140, dauer: 0.08, laut: 0.05, filter: 900 }); },
+    schlossAuf() { rauschen({ filterTyp: 'bandpass', f: 2200, q: 3, dauer: 0.05, laut: 0.3 }); [72, 79, 84, 88].forEach((m, i) => ton({ typ: 'triangle', f: N(m), start: 0.1 + i * 0.07, dauer: 0.3, laut: 0.09 })); },
+    // Siegesmelodie: kleine Fanfare mit Akkorden (eigene Komposition)
+    sieg() {
+      const melodie = [[72, 0, 0.15], [72, 0.16, 0.15], [72, 0.32, 0.15], [76, 0.48, 0.45], [74, 0.96, 0.15], [76, 1.12, 0.15], [79, 1.28, 0.7], [84, 2.0, 1.3]];
+      for (const [m, s, d] of melodie) { ton({ typ: 'square', f: N(m), start: s, dauer: d, laut: 0.05, filter: 2800 }); ton({ typ: 'triangle', f: N(m + 12), start: s, dauer: d, laut: 0.035 }); }
+      for (const [akk, s] of [[[48, 55, 64], 0], [[53, 57, 65], 0.96], [[55, 59, 67], 1.28], [[48, 55, 64, 72], 2.0]]) for (const m of akk) ton({ typ: 'triangle', f: N(m), start: s, dauer: 0.9, laut: 0.06 });
+      for (let i = 0; i < 6; i++) rauschen({ filterTyp: 'highpass', f: 5000, start: 2.0 + i * 0.08, dauer: 0.1, laut: 0.05 });
+    },
   };
   function spiele(name, ...args) { if (!aktiv() || !effekte[name]) return; try { effekte[name](...args); } catch (e) { /* Audio ist nur Schmuck */ } }
 
   // ── Musik: kleiner Schrittsequenzer (6/8-Takt) mit Spieluhr, Bass und Shaker ──
   // Eigene Komposition: ein sanftes Piraten-Wiegenlied in G-Dur.
   const AKKORD = { G: ['G2', 'D3', 'G3', 'B3'], C: ['C3', 'G3', 'C4', 'E4'], D: ['D3', 'A3', 'D4', 'F#4'], Em: ['E2', 'B2', 'E3', 'G3'], Am: ['A2', 'E3', 'A3', 'C4'],
-    Dm: ['D2', 'A2', 'D3', 'F3'], A: ['A2', 'E3', 'A3', 'C#4'], Bb: ['Bb2', 'F3', 'Bb3', 'D4'] };
+    Dm: ['D2', 'A2', 'D3', 'F3'], A: ['A2', 'E3', 'A3', 'C#4'], Bb: ['Bb2', 'F3', 'Bb3', 'D4'],
+    F: ['F2', 'C3', 'F3', 'A3'], E: ['E2', 'B2', 'E3', 'G#3'] };
   const STUECKE = {
     strand: {
       achtel: 0.27,
@@ -809,6 +930,36 @@ const Sound = (() => {
         [['F5', 1], ['E5', 1], ['D5', 1], ['A5', 2], ['F5', 1]], [['E5', 3], ['C#5', 3]],
         [['F5', 2], ['D5', 1], ['Bb4', 2], ['D5', 1]], [['G5', 2], ['E5', 1], ['C5', 2], ['G4', 1]],
         [['A4', 1], ['C#5', 1], ['E5', 1], ['A5', 2], ['G5', 1]], [['F5', 1], ['E5', 1], ['D5', 3], [null, 1]],
+      ],
+    },
+    // Eigene Komposition: ein fröhliches Insel-Lied in F-Dur mit Marimba
+    insel: {
+      achtel: 0.21, instrument: 'marimba',
+      akkorde: ['F', 'C', 'F', 'Bb', 'F', 'C', 'G', 'C', 'Dm', 'Bb', 'F', 'C', 'Bb', 'C', 'F', 'F'],
+      melodie: [
+        [['A4', 1], ['C5', 1], ['F5', 1], ['E5', 2], ['C5', 1]], [['G4', 1], ['C5', 1], ['E5', 1], ['D5', 2], ['C5', 1]],
+        [['A4', 2], ['F4', 1], ['A4', 1], ['C5', 2]], [['D5', 2], ['F5', 1], ['D5', 2], ['Bb4', 1]],
+        [['A4', 1], ['C5', 1], ['F5', 1], ['A5', 2], ['G5', 1]], [['E5', 1], ['G5', 1], ['E5', 1], ['C5', 3]],
+        [['D5', 1], ['B4', 1], ['G4', 1], ['B4', 2], ['D5', 1]], [['C5', 5], [null, 1]],
+        [['D5', 2], ['F5', 1], ['A5', 2], ['F5', 1]], [['D5', 2], ['Bb4', 1], ['D5', 2], ['F5', 1]],
+        [['C5', 1], ['A4', 1], ['F4', 1], ['A4', 2], ['C5', 1]], [['E5', 2], ['G5', 1], ['E5', 2], ['C5', 1]],
+        [['D5', 1], ['E5', 1], ['F5', 1], ['G5', 2], ['F5', 1]], [['E5', 1], ['D5', 1], ['C5', 1], ['E5', 2], ['G5', 1]],
+        [['F5', 2], ['C5', 1], ['A4', 2], ['C5', 1]], [['F5', 5], [null, 1]],
+      ],
+    },
+    // Eigene Komposition: Bosskampf in a-Moll – schneller, mit Pauken
+    krake: {
+      achtel: 0.155, instrument: 'akkordeon', pauke: true,
+      akkorde: ['Am', 'Am', 'F', 'E', 'Am', 'Am', 'Dm', 'E', 'F', 'G', 'Am', 'E', 'F', 'Dm', 'E', 'E'],
+      melodie: [
+        [['A4', 1], ['A4', 1], ['C5', 1], ['E5', 2], ['A4', 1]], [['B4', 1], ['C5', 1], ['B4', 1], ['A4', 2], ['E4', 1]],
+        [['F4', 1], ['A4', 1], ['C5', 1], ['F5', 2], ['E5', 1]], [['E5', 2], ['D5', 1], ['G#4', 3]],
+        [['A4', 1], ['C5', 1], ['E5', 1], ['A5', 2], ['G5', 1]], [['F5', 1], ['E5', 1], ['D5', 1], ['C5', 2], ['B4', 1]],
+        [['A4', 1], ['D5', 1], ['F5', 1], ['A5', 2], ['F5', 1]], [['E5', 3], ['G#4', 3]],
+        [['A4', 2], ['C5', 1], ['F5', 2], ['A5', 1]], [['G5', 2], ['D5', 1], ['B4', 2], ['G5', 1]],
+        [['E5', 1], ['A5', 1], ['E5', 1], ['C5', 2], ['A4', 1]], [['B4', 2], ['G#4', 1], ['E4', 2], ['G#4', 1]],
+        [['A4', 1], ['C5', 1], ['F5', 1], ['E5', 2], ['C5', 1]], [['D5', 1], ['F5', 1], ['A5', 1], ['F5', 2], ['D5', 1]],
+        [['E5', 2], ['B4', 1], ['G#4', 2], ['B4', 1]], [['E5', 3], ['E4', 3]],
       ],
     },
   };
@@ -844,8 +995,10 @@ const Sound = (() => {
   function schrittSpielen(s, i, t) {
     const pos = i % 6, akk = s.akkordMidi[Math.floor(i / 6)];
     const noten = s.noten.get(i);
-    if (noten) for (const [m, l] of noten) (s.instrument === 'akkordeon' ? akkordeon : spieluhr)(m, t, l * s.achtel);
+    const instrument = s.instrument === 'akkordeon' ? akkordeon : s.instrument === 'marimba' ? marimba : spieluhr;
+    if (noten) for (const [m, l] of noten) instrument(m, t, l * s.achtel);
     if (s.instrument === 'akkordeon' && pos === 3) ton({ t, f: 130, fEnde: 55, gleiten: 0.08, angriff: 0.002, dauer: 0.11, laut: 0.08, bus: musikBus });
+    if (s.pauke && (pos === 0 || pos === 3)) ton({ t, f: pos === 0 ? 78 : 64, fEnde: 40, gleiten: 0.2, angriff: 0.003, dauer: 0.32, laut: 0.17, bus: musikBus });
     if (pos === 0) bass(akk[0], t, s.achtel * 2.7);
     if (pos === 3) bass(akk[1], t, s.achtel * 2.7);
     if (pos === 1 || pos === 4) begleitung(akk[2], t);
@@ -864,6 +1017,12 @@ const Sound = (() => {
     ton({ t, typ: 'sawtooth', f, angriff: 0.02, halten: h, dauer: 0.08, laut: 0.032, filter: 1700, bus: musikBus });
     ton({ t, typ: 'sawtooth', f: f * 1.004, angriff: 0.02, halten: h, dauer: 0.08, laut: 0.026, filter: 1500, bus: musikBus });
     ton({ t, typ: 'square', f: f * 0.5, angriff: 0.02, halten: h, dauer: 0.08, laut: 0.01, filter: 900, bus: musikBus });
+  }
+  function marimba(m, t, dauer) {          // Marimba: weicher Anschlag, kurzes Holzklingen
+    const f = N(m);
+    ton({ t, f, angriff: 0.002, dauer: 0.35 + dauer * 0.25, laut: 0.1, bus: musikBus });
+    ton({ t, f: f * 4, angriff: 0.001, dauer: 0.06, laut: 0.025, bus: musikBus });
+    ton({ t, typ: 'triangle', f: f * 2, angriff: 0.002, dauer: 0.12, laut: 0.02, bus: musikBus });
   }
   function bass(m, t, dauer) { ton({ t, typ: 'triangle', f: N(m), angriff: 0.01, dauer, laut: 0.12, filter: 650, bus: musikBus }); }
   function begleitung(m, t) { ton({ t, typ: 'triangle', f: N(m), angriff: 0.006, dauer: 0.28, laut: 0.03, bus: musikBus }); }
@@ -1406,6 +1565,142 @@ const WELT_SEE = (() => {
   return S;
 })();
 
+// ── Abschnitt 3: die Schatzinsel ──
+// Küstenlinie im Uhrzeigersinn. Im Süden liegt der Steg mit dem Schiff.
+const SCHATZINSEL_PUNKTE = [
+  [260, 900], [300, 620], [430, 400], [640, 250], [900, 190], [1180, 170], [1450, 200], [1700, 240],
+  [1960, 330], [2180, 480], [2330, 700], [2380, 980], [2320, 1260], [2160, 1480], [1900, 1640],
+  [1600, 1720], [1380, 1745], [1180, 1745], [950, 1720], [700, 1640], [480, 1500], [330, 1300],
+];
+const WELT_INSEL = (() => {
+  const W = {
+    name: 'Schatzinsel',
+    wanne: { x: 0, y: 0, w: 2600, h: 2100, r: 160 },
+    insel: catmullRom(SCHATZINSEL_PUNKTE, 8),
+    begehbar: [{ x: 1250, y: 1690, w: 70, h: 250 }],
+    steg: { x: 1250, y: 1690, w: 70, h: 250 },
+    spawn: [{ x: 1236, y: 1668 }, { x: 1334, y: 1676 }],
+    einstieg: { x: 1250, y: 1830, w: 70, h: 110 },          // Ende des Stegs: zurück an Bord
+    schiffDeko: { x: 1400, y: 1852, w: -Math.PI / 2 },
+    mitte: { x: 1300, y: 1000 },
+    // Die drei Schätze – auf der Insel unsichtbar, nur auf der Karte als X eingezeichnet
+    schaetze: [
+      { x: 1300, y: 440, wo: 'mitten im Steinkreis' },
+      { x: 650, y: 1360, wo: 'zwischen Schiffswrack und alter Kanone' },
+      { x: 1905, y: 905, wo: 'östlich der Fahne, nördlich vom Teich' },
+    ],
+    // Treibsand (Ellipsen) – unsichtbar, bis jemand hineintritt; auf der Karte eingezeichnet
+    treibsand: [
+      { x: 1270, y: 1420, rx: 95, ry: 58 }, { x: 930, y: 1250, rx: 80, ry: 52 }, { x: 1600, y: 1150, rx: 86, ry: 54 },
+      { x: 910, y: 560, rx: 80, ry: 50 }, { x: 1640, y: 480, rx: 76, ry: 48 },
+    ],
+    teich: { x: 2030, y: 1135, rx: 140, ry: 82 },
+    // Landmarken für die Schatzkarte (Symbol + Beschriftung)
+    landmarken: [
+      { typ: 'steinkreis', x: 1300, y: 430, name: 'Steinkreis' }, { typ: 'totenkopf', x: 620, y: 520, name: 'Totenkopf-Fels' },
+      { typ: 'huette', x: 1950, y: 640, name: 'Alte Hütte' }, { typ: 'wrack', x: 470, y: 1190, name: 'Wrack' },
+      { typ: 'kanone', x: 820, y: 1530, name: 'Alte Kanone' }, { typ: 'fahne', x: 1700, y: 880, name: 'Fahne' },
+      { typ: 'teich', x: 2030, y: 1135, name: 'Teich' }, { typ: 'palmen', x: 1250, y: 1030, name: 'Drei Palmen' },
+    ],
+    // gestrichelte Wege auf der Karte (vom Steg zu den drei X, am Treibsand vorbei)
+    kartenwege: [
+      [[1285, 1690], [1120, 1520], [1150, 1200], [1060, 900], [1150, 640], [1300, 440]],
+      [[1285, 1690], [1120, 1520], [860, 1480], [650, 1360]],
+      [[1285, 1690], [1450, 1560], [1750, 1380], [1820, 1100], [1905, 905]],
+    ],
+    kreise: [], boxen: [], deko: [], boden: [], lichter: [], schilder: [], muenzen: [], wellen: [],
+  };
+  const { deko, kreise, boxen } = W;
+  const palme = (x, y, h, neig) => { deko.push({ typ: 'palme', x, y, h, neig, seed: (x * 7 + y * 13) % 997 }); kreise.push({ x, y: y - 2, r: 13 }); };
+  const fels = (x, y, s) => { deko.push({ typ: 'fels', x, y, s, seed: (x * 3 + y * 5) % 991 }); kreise.push({ x, y: y - 10 * s, r: 25 * s }); };
+  const busch = (x, y, s) => { deko.push({ typ: 'busch', x, y, s, seed: (x * 5 + y * 3) % 983 }); kreise.push({ x, y: y - 6, r: 16 * s }); };
+  const fackel = (x, y) => { deko.push({ typ: 'fackel', x, y }); kreise.push({ x, y, r: 7 }); W.lichter.push({ x, y: y - 60, r: 170, staerke: 0.55 }); };
+  const schild = (x, y, tasten, text) => { const s = { typ: 'schild', x, y, tasten, text, id: 20 + W.schilder.length }; deko.push(s); W.schilder.push(s); kreise.push({ x, y, r: 9 }); };
+
+  // Steinkreis: sieben Steine rund um den ersten Schatz (als Ellipse, wegen der Schräge)
+  for (let k = 0; k < 7; k++) {
+    const w = (k / 7) * TAU + 0.25, x = Math.round(1300 + Math.cos(w) * 100), y = Math.round(430 + Math.sin(w) * 62);
+    deko.push({ typ: 'stein', x, y, s: 0.9 + ((k * 37) % 5) / 12, seed: k * 31 }); kreise.push({ x, y: y - 6, r: 13 });
+  }
+  deko.push({ typ: 'totenkopf', x: 620, y: 520 }); kreise.push({ x: 620, y: 505, r: 70 });
+  deko.push({ typ: 'huette', x: 1950, y: 640 }); boxen.push({ x: 1878, y: 588, w: 144, h: 60 });
+  W.lichter.push({ x: 1894, y: 572, r: 190, staerke: 0.5 }, { x: 1993, y: 590, r: 150, staerke: 0.35 });
+  deko.push({ typ: 'wrack', x: 470, y: 1190 }); kreise.push({ x: 395, y: 1150, r: 46 }, { x: 470, y: 1190, r: 52 }, { x: 548, y: 1232, r: 42 });
+  deko.push({ typ: 'altkanone', x: 820, y: 1530 }); kreise.push({ x: 820, y: 1524, r: 30 });
+  deko.push({ typ: 'fahne', x: 1700, y: 880 }); kreise.push({ x: 1700, y: 878, r: 10 });
+  kreise.push({ x: 1935, y: 1135, r: 62 }, { x: 2030, y: 1135, r: 78 }, { x: 2125, y: 1135, r: 62 });   // Teich
+  // Palmen: drei in der Mitte, weitere an der Küste
+  palme(1175, 1068, 140, -0.1); palme(1325, 1068, 146, 0.1); palme(1250, 952, 152, 0.04);
+  palme(420, 760, 128, 0.12); palme(2240, 880, 134, -0.12); palme(1660, 1610, 122, -0.08); palme(880, 300, 130, 0.08);
+  palme(1820, 380, 126, -0.1); palme(600, 1470, 118, 0.1); palme(2150, 1350, 120, -0.06); palme(380, 980, 116, 0.1);
+  fels(1480, 300, 0.9); fels(2230, 640, 1.0); fels(1100, 1580, 0.8); fels(980, 860, 0.85); fels(1560, 1430, 0.9);
+  busch(1450, 760, 1); busch(780, 900, 0.9); busch(2000, 1450, 1); busch(560, 340, 0.85); busch(1720, 640, 0.9);
+  fackel(1232, 1712); fackel(1338, 1712);
+  W.lichter.push({ x: 1330, y: 1770, r: 150, staerke: 0.45 });    // Laterne am Schiff
+  schild(1150, 1630, ['K'], 'Schatzinsel! Nur der Kartenleser hat die Karte (K) – mit drei X und gefährlichem Treibsand.');
+  schild(1480, 1600, ['E'], 'Der Gräber hält E zum Graben. Aber Vorsicht: Wer an der falschen Stelle gräbt, weckt Krabben!');
+
+  // ── Münzen (Bonus entlang der Wege) ──
+  const m = [
+    [1130, 1450], [1415, 1440], [1250, 1250], [1250, 1150], [1080, 980], [1420, 980],
+    [780, 680], [520, 700], [1300, 600], [1150, 360], [1450, 360], [1820, 740], [2080, 760],
+    [2230, 1240], [1800, 1300], [440, 1340], [560, 1060], [960, 1580],
+  ];
+  m.forEach(([x, y], i) => W.muenzen.push({ id: i, x, y }));
+
+  // ── flache Deko auf dem Sand (nicht auf Treibsand, damit nichts verraten wird) ──
+  const rnd = zufallsGen(9090);
+  const imSand = (x, y, extra) => W.treibsand.some((t) => ((x - t.x) / (t.rx + extra)) ** 2 + ((y - t.y) / (t.ry + extra)) ** 2 < 1);
+  const frei = (x, y, abstand) => kreise.every((k) => Math.hypot(k.x - x, k.y - y) > k.r + abstand)
+    && boxen.every((b) => boxAbstand(b, x, y).d < -abstand) && W.muenzen.every((mm) => Math.hypot(mm.x - x, mm.y - y) > 26)
+    && !imSand(x, y, 30) && ((x - W.teich.x) / (W.teich.rx + 30)) ** 2 + ((y - W.teich.y) / (W.teich.ry + 30)) ** 2 > 1;
+  const streuen = (anzahl, minRand, maxRand, abstand, erzeugen) => {
+    let n = 0, versuche = 0;
+    while (n < anzahl && versuche++ < 5000) {
+      const x = 240 + rnd() * 2160, y = 160 + rnd() * 1620;
+      const a = polygonAbstand(W.insel, x, y);
+      if (a.d < minRand || a.d > maxRand || !frei(x, y, abstand) || boxAbstand(W.steg, x, y).d > -30) continue;
+      W.boden.push(erzeugen(x, y)); n++;
+    }
+  };
+  streuen(10, 26, 75, 18, (x, y) => ({ typ: 'seestern', x, y, rot: rnd() * TAU, s: 0.8 + rnd() * 0.5, farbe: rnd() < 0.5 ? '#ff8a5b' : '#ff6fa0' }));
+  streuen(12, 18, 85, 14, (x, y) => ({ typ: 'muschel', x, y, rot: rnd() * TAU, s: 0.7 + rnd() * 0.5, farbe: ['#ffe3ec', '#fff1d6', '#ffd9c2'][(rnd() * 3) | 0] }));
+  streuen(34, 90, 700, 26, (x, y) => ({ typ: 'gras', x, y, s: 0.8 + rnd() * 0.6, seed: (rnd() * 1000) | 0 }));
+  // ── Wellen-Glanzlichter ──
+  let versuche = 0;
+  while (W.wellen.length < 130 && versuche++ < 6000) {
+    const x = 80 + rnd() * 2440, y = 80 + rnd() * 1940;
+    if (polygonAbstand(W.insel, x, y).d > -70) continue;
+    if (x > 1230 && x < 1460 && y > 1680) continue;   // nicht unter Steg und Schiff
+    W.wellen.push({ x, y, l: 10 + rnd() * 14, ph: rnd() * TAU, v: 0.4 + rnd() * 0.6 });
+  }
+  return W;
+})();
+
+// ── Abschnitt 4: die Bucht der Riesenkrake ──
+const WELT_KRAKE = (() => {
+  const S = {
+    name: 'Krakenbucht',
+    wanne: { x: 0, y: 0, w: 2200, h: 1900, r: 180 },
+    mitte: { x: 1100, y: 950 },
+    krake: { x: 1100, y: 540, r: 150 },     // Mitte des Krakenkopfes (Wasserlinie)
+    start: { x: 1100, y: 1560 },
+    felsen: [], strudel: [], wellen: [],
+  };
+  // Der Krakenkopf ist für das Schiff wie ein großer Fels
+  S.felsen.push({ typ: 'krake', x: S.krake.x, y: S.krake.y + 20, r: S.krake.r, s: 1, seed: 1, krake: true });
+  const fels = (x, y, r) => S.felsen.push({ typ: 'fels', x, y, r, s: r / 30, seed: (x * 7 + y) % 997 });
+  fels(300, 330, 85); fels(1900, 360, 95); fels(270, 1560, 80); fels(1930, 1540, 90); fels(560, 960, 52); fels(1660, 980, 58);
+  const rnd = zufallsGen(4711);
+  let versuche = 0;
+  while (S.wellen.length < 230 && versuche++ < 4000) {
+    const x = 70 + rnd() * 2060, y = 70 + rnd() * 1760;
+    if (S.felsen.some((f) => Math.hypot(f.x - x, f.y - y) < f.r + 30)) continue;
+    S.wellen.push({ x, y, l: 10 + rnd() * 14, ph: rnd() * TAU, v: 0.4 + rnd() * 0.6 });
+  }
+  return S;
+})();
+
 /* ════════════════════════════════════════════════════════════════════
    9. LOGIK – die Spielsimulation. Läuft NUR beim Host (feste Tickrate).
    Ausnahmen: bewegeSpieler() und bewegeSchiff() benutzt auch der Gast, um
@@ -1429,12 +1724,27 @@ const ROLLEN = {
       { id: 'kanone', name: 'Kanone', zeilen: ['Maus: zielen', 'Klick: Feuer!', 'E: nachladen'] },
     ],
   },
+  insel: {
+    titel: 'Abschnitt 3: Die Schatzinsel',
+    liste: [
+      { id: 'karte', name: 'Kartenleser', zeilen: ['K: Schatzkarte öffnen', 'Nur du siehst die drei X', 'und den Treibsand!'] },
+      { id: 'graeber', name: 'Gräber', zeilen: ['E halten: graben', 'Nur du hast die Schaufel', 'Falsch gegraben? Krabben!'] },
+    ],
+  },
+  krake: {
+    titel: 'Abschnitt 4: Die Riesenkrake',
+    liste: [
+      { id: 'steuer', name: 'Steuer', zeilen: ['W / S: Tempo', 'A / D: lenken', 'Den Schatten ausweichen!'] },
+      { id: 'kanone', name: 'Kanone', zeilen: ['Maus: zielen · Klick: Feuer', 'E: nachladen', 'Auf leuchtende Stellen!'] },
+    ],
+  },
 };
 
 // ── Eine Figur um genau einen Tick bewegen (Eingabe f: {x, y} in −1…1) ──
 function bewegeSpieler(sp, f, welt, partner) {
   let ix = 0, iy = 0;
-  if (sp.kannLaufen && f) {
+  // Wer die Schaufel hat, bleibt beim Graben (E gehalten) stehen
+  if (sp.kannLaufen && f && !(sp.schaufel && (f.h & 1))) {
     ix = clamp(+f.x || 0, -1, 1); iy = clamp(+f.y || 0, -1, 1);
     const l = Math.hypot(ix, iy);
     if (l > 1) { ix /= l; iy /= l; }
@@ -1540,7 +1850,9 @@ const Host = {
 function neuerSpieler(i, pos) {
   return { x: pos.x, y: pos.y, px: pos.x, py: pos.y, vx: 0, vy: 0, kannLaufen: false, emote: 0, emoteRest: 0, mark: null,
     hand: 0, hf: 0, hfRichtung: 0, tp: 0, ack: 0, kombo: 0, komboZeit: 0,
-    herzen: KONFIG.herzen, ko: false, wb: 0, unv: 0, halten: 0 };
+    herzen: KONFIG.herzen, ko: false, wb: 0, unv: 0, halten: 0,
+    // Schatzinsel: Grabfortschritt, Treibsand (Zeit darin, Feld, Rettung, letzter sicherer Ort), Karte offen, hat die Schaufel
+    grab: 0, grabNein: 0, sand: 0, sandK: -1, sandHilfe: 0, sandSicher: null, karte: false, schaufel: false };
 }
 const neueRollenwahl = (fuer) => ({ fuer, wahl: [null, null], countdown: -1 });
 function neuerSpielzustand() {
@@ -1557,16 +1869,24 @@ function neuerSpielzustand() {
     tor: 0, platten: [false, false],
     krabben: WELT.krabben.map((k, i) => ({ x: lerp(k.x0, k.x1, i ? 0.75 : 0.25), r: i ? -1 : 1, pause: 0, zwick: 0 })),
     cpStrand: cp, einstiegZeit: 0,
-    rollen: null, rollenFest: null,
+    rollen: null, rollenFest: null, rollenNaechste: null,
     schiff: null, schiffTp: 0, kugeln: [], floesse: [], seeMuenzenWeg: [], faesserWeg: [], flossWeg: [], cpSee: 0,
     seeKombo: 0, seeKomboZeit: 0,
+    insel: null,                                       // Schatzinsel
+    krake: null, krakeFaesser: [], fassZeit: 0, fassZaehler: 0, siegZeit: 0, siegWerte: null, neuerSchluessel: false,
   };
+  // Fortsetzen in einem späteren Abschnitt: erst die Rollen wählen, dann geht es am letzten Checkpoint weiter
+  if (sd.abschnitt !== 'strand') { z.intro = 0; z.wachGemeldet = true; z.phase = 'rollen'; }
   if (sd.abschnitt === 'schiff') {
-    // Fortsetzen auf dem Meer: erst die Rollen wählen, dann geht es am letzten Checkpoint weiter
     const cpi = clamp(parseInt(String(sd.checkpoint).replace('see', ''), 10) || 0, 0, WELT_SEE.bojen.length);
     schiffAufbauen(z, cpi);
-    z.intro = 0; z.wachGemeldet = true;
-    z.phase = 'rollen'; z.rollen = neueRollenwahl('schiff');
+    z.rollen = neueRollenwahl('schiff');
+  } else if (sd.abschnitt === 'insel') {
+    inselAufbauen(z);
+    z.rollen = neueRollenwahl('insel');
+  } else if (sd.abschnitt === 'krake') {
+    krakeAufbauen(z, clamp(parseInt(String(sd.checkpoint).replace('krake', ''), 10) || 1, 1, 3));
+    z.rollen = neueRollenwahl('krake');
   }
   return z;
 }
@@ -1608,13 +1928,23 @@ function hostTick() {
   z.tick++; z.zeit += DT;
   for (const sp of z.spieler) { sp.px = sp.x; sp.py = sp.y; }
   if (z.ab === 'strand') { const b = z.ball; b.px = b.x; b.py = b.y; b.pz = b.z; }
-  else if (z.schiff) { const s = z.schiff; s.px = s.x; s.py = s.y; s.pw = s.w; }
+  else if (z.schiff && (z.ab === 'schiff' || z.ab === 'krake')) { const s = z.schiff; s.px = s.x; s.py = s.y; s.pw = s.w; }
   const eigene = eingabeErfassen(++Host.seq);   // Spieler 0 = Host
   const gast = gastEingabenHolen();             // Spieler 1 = Gast
-  if (z.ab === 'strand') strandTick(z, eigene, gast); else schiffTick(z, eigene, gast);
+  if (z.ab === 'strand') strandTick(z, eigene, gast);
+  else if (z.ab === 'schiff') schiffTick(z, eigene, gast);
+  else if (z.ab === 'insel') inselTick(z, eigene, gast);
+  else krakeTick(z, eigene, gast);
   if (z.phase === 'rollen') rollenTick(z);
   blendeTick(z);
+  spielzeitZaehlen(z);
   if (z.tick % KONFIG.snapshotJedeNTicks === 0) snapshotSenden(z);
+}
+// Spielzeit der aktuellen Welt (für den Siegerbildschirm)
+function spielzeitZaehlen(z) {
+  if (z.phase !== 'spiel' && z.phase !== 'rollen') return;
+  Spielstand.d.welt1.zeit += DT;
+  if (z.tick % 600 === 0) Spielstand.bald();
 }
 
 // ── Gemeinsame Aktionen ──
@@ -1648,9 +1978,14 @@ function blendeTick(z) {
   z.blende = Math.max(0, z.blende - DT);
   if (!z.blendeErledigt && z.blende <= 0.6) {
     z.blendeErledigt = true;
-    if (z.blendeAktion === 'cpStrand') strandCheckpointLaden(z);
-    else if (z.blendeAktion === 'cpSchiff') schiffCheckpointLaden(z);
-    else if (z.blendeAktion === 'zumSchiff') schiffStarten(z, 0);
+    const a = z.blendeAktion;
+    if (a === 'cpStrand') strandCheckpointLaden(z);
+    else if (a === 'cpSchiff') schiffCheckpointLaden(z);
+    else if (a === 'zumSchiff') schiffStarten(z, 0);
+    else if (a === 'cpInsel') inselCheckpointLaden(z);
+    else if (a === 'zurInsel') inselStarten(z);
+    else if (a === 'cpKrake') krakeCheckpointLaden(z);
+    else if (a === 'zurKrake') krakeStarten(z, 1);
   }
 }
 
@@ -1684,8 +2019,10 @@ function spielerSchritt(z, i, f, spielt) {
 // E gedrückt: Hand hoch – hat der Partner seine Hand schon oben und steht daneben → High-Five!
 function highFiveVersuch(z, i) {
   const sp = z.spieler[i], o = z.spieler[1 - i];
-  if (sp.hf > 0 || z.intro > 0 || sp.ko || o.ko) return;   // liegt jemand: E halten belebt (siehe wiederbeleben)
+  // liegt jemand oder steckt im Treibsand: E halten hilft ihm (siehe wiederbeleben / treibsandSchritt)
+  if (sp.hf > 0 || z.intro > 0 || sp.ko || o.ko || sp.sand > 0 || o.sand > 0) return;
   const d = Math.hypot(o.x - sp.x, o.y - sp.y);
+  if (sp.schaufel && !(o.hand > 0 && o.hf <= 0 && d < KONFIG.highFiveAbstand)) return;   // der Gräber gräbt mit E, statt die Hand zu heben
   if (o.hand > 0 && o.hf <= 0 && d < KONFIG.highFiveAbstand) {
     sp.hand = 0; o.hand = 0;
     sp.hf = o.hf = KONFIG.highFiveZeit;
@@ -1718,14 +2055,14 @@ function weltSchrittStrand(z, dt, spielt) {
   tutorialPruefen(z);
 }
 // Figuren schieben sich sanft auseinander, statt sich zu überlappen
-function spielerTrennen(z) {
+function spielerTrennen(z, W = WELT) {
   const a = z.spieler[0], b = z.spieler[1];
-  if (a.ko || b.ko) return;
+  if (a.ko || b.ko || a.sand > 0 || b.sand > 0) return;
   const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), min = KONFIG.radius * 2;
   if (d >= min) return;
   const nx = d > 0.01 ? dx / d : 1, ny = d > 0.01 ? dy / d : 0, schub = (min - d) / 2;
-  [a.x, a.y] = kollidieren(WELT, a.x - nx * schub, a.y - ny * schub, KONFIG.radius);
-  [b.x, b.y] = kollidieren(WELT, b.x + nx * schub, b.y + ny * schub, KONFIG.radius);
+  [a.x, a.y] = kollidieren(W, a.x - nx * schub, a.y - ny * schub, KONFIG.radius);
+  [b.x, b.y] = kollidieren(W, b.x + nx * schub, b.y + ny * schub, KONFIG.radius);
 }
 // Der Wasserball: einfach zum Spaß – man kann ihn sich gegenseitig zuschubsen
 function ballSchritt(z, dt) {
@@ -1805,7 +2142,7 @@ function wiederbeleben(z, dt) {
       if (sp.wb >= 1) { sp.ko = false; sp.herzen = KONFIG.herzen; sp.wb = 0; sp.unv = 1.5; ereignis(['wb', i]); }
     } else sp.wb = Math.max(0, sp.wb - dt * 0.7);
   }
-  if (z.spieler[0].ko && z.spieler[1].ko) blendeStarten(z, 'cpStrand');
+  if (z.spieler[0].ko && z.spieler[1].ko) blendeStarten(z, z.ab === 'insel' ? 'cpInsel' : 'cpStrand');
 }
 function muenzenPruefen(z) {
   const r2 = KONFIG.muenzRadius * KONFIG.muenzRadius;
@@ -1888,15 +2225,27 @@ function rollenZufall() {
   const ids = ROLLEN[z.rollen.fuer].liste.map((x) => x.id), k = Math.random() < 0.5 ? 0 : 1;
   z.rollen.wahl = [ids[k], ids[1 - k]];
 }
+// Rollen stehen fest: rollenFest = { rollenId: Spielerindex }, z. B. { steuer: 0, kanone: 1 } oder { karte: 1, graeber: 0 }
 function rollenFertig(z) {
-  const w = z.rollen.wahl, fuer = z.rollen.fuer;
-  z.rollenFest = { steuer: w.indexOf('steuer'), kanone: w.indexOf('kanone') };
+  const w = z.rollen.wahl, fuer = z.rollen.fuer, neu = {};
+  w.forEach((r, i) => { neu[r] = i; });
   z.rollen = null;
-  if (fuer === 'schiff') {
-    if (z.ab === 'schiff') { z.phase = 'spiel'; ereignis(['los']); }     // Fortsetzen: Schiff liegt schon bereit
-    else { z.phase = 'uebergang'; blendeStarten(z, 'zumSchiff'); }
+  if (z.ab === fuer) {
+    // Fortsetzen: der Abschnitt liegt schon bereit
+    z.rollenFest = neu; z.phase = 'spiel';
+    schaufelVerteilen(z);
+    if (z.ab === 'schiff' || z.ab === 'krake') figurenAufsSchiff(z);
+    ereignis(['los']);
+    if (z.ab === 'krake') ereignis(['krakeAuf', z.krake.phase]);
+  } else {
+    // Erst abblenden – die neuen Rollen gelten ab dem neuen Abschnitt
+    z.rollenNaechste = neu; z.phase = 'uebergang';
+    blendeStarten(z, fuer === 'schiff' ? 'zumSchiff' : fuer === 'insel' ? 'zurInsel' : 'zurKrake');
   }
 }
+function rollenUebernehmen(z) { if (z.rollenNaechste) { z.rollenFest = z.rollenNaechste; z.rollenNaechste = null; } }
+// Auf der Schatzinsel hat nur der Gräber die Schaufel (wichtig auch für die Vorhersage beim Gast)
+function schaufelVerteilen(z) { z.spieler.forEach((sp, i) => { sp.schaufel = z.ab === 'insel' && !!z.rollenFest && z.rollenFest.graeber === i; }); }
 
 // ═══ Abschnitt 2: Schiffsfahrt ═══
 function neuesFloss(f, k, weg) { return { k, x: f.x, y: f.y, w: Math.PI / 2, v: 0, zustand: weg ? 3 : 0, t: weg ? 99 : 0 }; }
@@ -1917,6 +2266,7 @@ function schiffAufbauen(z, cpi) {
   for (const sp of z.spieler) { sp.px = sp.x; sp.py = sp.y; }
 }
 function schiffStarten(z, cpi) {
+  rollenUebernehmen(z);
   schiffAufbauen(z, cpi);
   z.phase = 'spiel';
   Spielstand.d.welt1.abschnitt = 'schiff'; Spielstand.d.welt1.checkpoint = 'see' + cpi; Spielstand.bald();
@@ -1936,7 +2286,7 @@ function figurenAufsSchiff(z) {
 }
 function schiffTick(z, eigene, gast) {
   const s = z.schiff, rf = z.rollenFest || { steuer: 0, kanone: 1 };
-  const spielt = (z.phase === 'spiel' || z.phase === 'ziel') && z.blende <= 0;
+  const spielt = z.phase === 'spiel' && z.blende <= 0;
   schiffAktionen(z, 0, eigene, spielt, rf);
   for (const f of gast) { schiffAktionen(z, 1, f, spielt, rf); z.spieler[1].ack = f.s; }
   const eingabe = (i) => (i === 0 ? eigene : gast.length ? gast[gast.length - 1] : Host.letzteGastEingabe);
@@ -1951,13 +2301,18 @@ function schiffTick(z, eigene, gast) {
   // Im Kern eines Strudels knirscht der Rumpf
   if (spielt) for (const st of WELT_SEE.strudel) if (Math.hypot(st.x - s.x, st.y - s.y) < st.r * 0.42) schiffSchaden(z, 5, s.x, s.y, true);
   kugelnSchritt(z);
-  // Nach der Ankunft ('ziel') geben die Krabben auf – dann darf man in Ruhe herumsegeln
+  // Nach dem (Wieder-)Start lassen die Krabben euch kurz in Ruhe; nach der Ankunft geben sie ganz auf
   if (spielt && z.flossRuhe > 0) z.flossRuhe -= DT;
-  const gefahr = spielt && z.phase === 'spiel' && !(z.flossRuhe > 0);
+  const gefahr = spielt && !(z.flossRuhe > 0);
   for (const fl of z.floesse) flossSchritt(z, fl, DT, gefahr);
   floesseAuseinander(z.floesse);
   if (spielt) { schiffSammeln(z); bojenPruefen(z); }
-  if (z.phase === 'spiel' && z.blende <= 0 && !s.sinkt && s.y < WELT_SEE.zielY) { z.phase = 'ziel'; s.gas = 0; ereignis(['ziel']); }
+  // Schatzinsel erreicht: Schiff stoppt, dann werden die Rollen für die Insel verteilt
+  if (spielt && !s.sinkt && s.y < WELT_SEE.zielY) {
+    z.phase = 'rollen'; z.rollen = neueRollenwahl('insel');
+    s.gas = 0; s.v *= 0.5;
+    ereignis(['ankunft']);
+  }
   if (s.sinkt > 0) { s.sinkt += DT; if (s.sinkt > 2.4) blendeStarten(z, 'cpSchiff'); }
   figurenAufsSchiff(z);
   spielerTimer(z, DT);
@@ -2002,6 +2357,7 @@ function kugelnSchritt(z) {
     k.t += DT;
     if (k.t < k.dauer) continue;
     z.kugeln.splice(i, 1);
+    if (z.ab === 'krake') { kugelTrifftKrake(z, k.x1, k.y1); continue; }
     let treffer = false;
     for (const fl of z.floesse) {
       if (fl.zustand === 3 || Math.hypot(fl.x - k.x1, fl.y - k.y1) > SCHIFF.trefferRadius) continue;
@@ -2111,6 +2467,449 @@ function tutorialPruefenSchiff(z) {
   Spielstand.bald();
 }
 
+// ═══ Abschnitt 3: Schatzinsel ═══
+// Der Kartenleser sieht auf seiner Karte (K) die drei X und den Treibsand – auf der Insel selbst
+// sieht man beides nicht. Nur der Gräber hat die Schaufel (E halten). Falsch graben weckt Krabben.
+const GRAB_ZEIT = 1.25;          // s E halten pro Loch
+const SAND_ZEIT = 2.6;           // so lange kann man im Treibsand stecken, bevor es ein Herz kostet
+const SCHATZ_RADIUS = 58;        // so nah am X muss gegraben werden
+const KRABBE_RAUS = 0.7, KRABBE_WEG = 0.7;   // Ausbuddeln bzw. Eingraben der geweckten Krabben
+// Index des Treibsand-Felds an (x, y) oder −1
+const treibsandBei = (x, y) => WELT_INSEL.treibsand.findIndex((t) => ((x - t.x) / t.rx) ** 2 + ((y - t.y) / t.ry) ** 2 < 1);
+// Punkt knapp außerhalb eines Treibsand-Felds, in Richtung (zx, zy) gesehen von der Mitte
+function ausDemSand(t, zx, zy) {
+  let dx = zx - t.x, dy = zy - t.y;
+  if (Math.hypot(dx, dy) < 1) dy = 1;
+  const l = Math.hypot(dx / t.rx, dy / t.ry);
+  dx /= l; dy /= l;                                          // genau auf dem Rand der Ellipse
+  const n = Math.hypot(dx, dy);
+  return kollidieren(WELT_INSEL, t.x + dx + (dx / n) * 32, t.y + dy + (dy / n) * 32, KONFIG.radius);
+}
+// Graben geht nur auf Sand (nicht auf dem Steg, nicht direkt am Wasser)
+const aufSand = (x, y) => polygonAbstand(WELT_INSEL.insel, x, y).d > 24 && boxAbstand(WELT_INSEL.steg, x, y).d < -8;
+const imEinstiegInsel = (sp) => { const e = WELT_INSEL.einstieg; return sp.x > e.x && sp.x < e.x + e.w && sp.y > e.y && sp.y < e.y + e.h; };
+
+function inselAufbauen(z) {
+  const sd = Spielstand.d.welt1, W = WELT_INSEL;
+  z.ab = 'insel';
+  z.schiff = null; z.kugeln = []; z.krake = null;
+  z.insel = {
+    schaetze: W.schaetze.map((s, k) => (sd.schaetze.includes(k) ? 1 : 0)),
+    sandEntdeckt: W.treibsand.map((t, k) => sd.sand.includes(k)),
+    loecher: [], loecherNeu: true,
+    krabben: [], krabbenZaehler: 0,
+    muenzenWeg: W.muenzen.map((m) => sd.inselMuenzen.includes(m.id)),
+    fertig: false, einstiegZeit: 0,
+  };
+  const I = z.insel;
+  I.fertig = I.schaetze.every(Boolean);
+  I.schaetze.forEach((g, k) => { if (g) I.loecher.push({ x: W.schaetze[k].x, y: W.schaetze[k].y + 4, k }); });   // offene Truhen
+  inselFigurenAufStart(z);
+  schaufelVerteilen(z);
+}
+function inselFigurenAufStart(z) {
+  z.spieler.forEach((sp, i) => {
+    const p = WELT_INSEL.spawn[i];
+    Object.assign(sp, { x: p.x, y: p.y, px: p.x, py: p.y, vx: 0, vy: 0, herzen: KONFIG.herzen, ko: false, wb: 0, unv: 1.0, hand: 0, hf: 0,
+      grab: 0, sand: 0, sandK: -1, sandHilfe: 0, sandSicher: null, karte: false, tp: sp.tp + 1 });
+  });
+}
+function inselStarten(z) {
+  rollenUebernehmen(z);
+  inselAufbauen(z);
+  z.phase = 'spiel';
+  Spielstand.d.welt1.abschnitt = 'insel'; Spielstand.d.welt1.checkpoint = 'insel'; Spielstand.bald();
+  ereignis(['abschnitt', 'insel']);
+}
+// Beide umgefallen: zurück zum Steg – gefundene Schätze bleiben gefunden
+function inselCheckpointLaden(z) {
+  z.insel.krabben = []; z.insel.einstiegZeit = 0;
+  inselFigurenAufStart(z);
+  ereignis(['neustart']);
+}
+function inselTick(z, eigene, gast) {
+  const spielt = z.phase === 'spiel' && z.blende <= 0;
+  inselSpielerSchritt(z, 0, eigene, spielt);
+  for (const f of gast) { inselSpielerSchritt(z, 1, f, spielt); z.spieler[1].ack = f.s; }
+  spielerTimer(z, DT);
+  spielerTrennen(z, WELT_INSEL);
+  treibsandSchritt(z, DT, spielt);
+  grabenSchritt(z, DT, spielt);
+  wildeKrabbenSchritt(z, DT, spielt);
+  wiederbeleben(z, DT);
+  inselMuenzenPruefen(z);
+  if (spielt && z.insel.fertig) inselEinstiegPruefen(z, DT);
+  tutorialPruefenSchiff(z);    // speichert geänderte Tutorial-Häkchen (Emotes, Markierungen …)
+}
+function inselSpielerSchritt(z, i, f, spielt) {
+  const sp = z.spieler[i];
+  sp.halten = f.h | 0;
+  sp.karte = !!(sp.halten & 4) && !!z.rollenFest && z.rollenFest.karte === i;   // Kartenleser hält die Karte in der Hand
+  sp.kannLaufen = spielt && !sp.ko && !(sp.sand > 0) && sp.hf <= KONFIG.highFiveZeit - 0.35;
+  bewegeSpieler(sp, f, WELT_INSEL, z.spieler[1 - i]);
+  if (!f.ev) return;
+  for (const e of f.ev) {
+    if (e === '1' || e === '2' || e === '3' || e === '4') emoteZeigen(z, i, +e);
+    else if (e === 'q') markierungSetzen(z, i, f);
+    else if (e === 'a' && spielt) highFiveVersuch(z, i);
+  }
+}
+// Treibsand: man bleibt stecken und sinkt ein. Der Partner kann einen rausziehen (daneben E halten);
+// sonst kostet es nach SAND_ZEIT ein Herz und man krabbelt am Rand wieder heraus.
+function treibsandSchritt(z, dt, spielt) {
+  const I = z.insel, W = WELT_INSEL;
+  z.spieler.forEach((sp, i) => {
+    const o = z.spieler[1 - i];
+    if (sp.sand > 0) {
+      sp.sand += dt; sp.vx = sp.vy = 0;
+      const t = W.treibsand[sp.sandK];
+      const hilft = !o.ko && !(o.sand > 0) && (o.halten & 1) && Math.hypot(o.x - sp.x, o.y - sp.y) < 84 && z.blende <= 0;
+      if (hilft) {
+        sp.sandHilfe += dt / 0.9;
+        if (sp.sandHilfe >= 1) { const [x, y] = ausDemSand(t, o.x, o.y); sandVerlassen(z, i, x, y, true); }
+      } else sp.sandHilfe = Math.max(0, sp.sandHilfe - dt * 0.8);
+      if (sp.sand >= SAND_ZEIT) {
+        const q = sp.sandSicher || o, [x, y] = ausDemSand(t, q.x, q.y);
+        sandVerlassen(z, i, x, y, false);
+      }
+      return;
+    }
+    if (!spielt || sp.ko || sp.unv > 0) return;
+    const k = treibsandBei(sp.x, sp.y);
+    if (k < 0) { sp.sandSicher = { x: sp.x, y: sp.y }; return; }
+    Object.assign(sp, { sand: 0.001, sandK: k, sandHilfe: 0, grab: 0, hand: 0, vx: 0, vy: 0 });
+    if (!I.sandEntdeckt[k]) {
+      I.sandEntdeckt[k] = true;
+      if (!Spielstand.d.welt1.sand.includes(k)) Spielstand.d.welt1.sand.push(k);
+      Spielstand.bald();
+    }
+    ereignis(['sand', i, k]);
+  });
+}
+function sandVerlassen(z, i, x, y, gerettet) {
+  const sp = z.spieler[i];
+  Object.assign(sp, { x, y, px: x, py: y, vx: 0, vy: 0, sand: 0, sandK: -1, sandHilfe: 0, tp: sp.tp + 1 });
+  ereignis(['sandRaus', i, gerettet ? 1 : 0]);
+  if (gerettet) { sp.unv = 0.8; return; }
+  sp.herzen = Math.max(0, sp.herzen - 1); sp.unv = KONFIG.unverwundbar;
+  ereignis(['au', i]);
+  if (sp.herzen <= 0) { sp.ko = true; sp.wb = 0; sp.hand = 0; sp.emote = 0; sp.emoteRest = 0; ereignis(['ko', i]); }
+}
+// Graben: der Gräber hält E. Liegt der Partner oder steckt er fest, hilft E stattdessen ihm.
+function grabenSchritt(z, dt, spielt) {
+  if (!z.rollenFest || z.rollenFest.graeber === undefined) return;
+  const gi = z.rollenFest.graeber, sp = z.spieler[gi], o = z.spieler[1 - gi], I = z.insel;
+  if (sp.grabNein > 0) sp.grabNein -= dt;
+  const haelt = !!(sp.halten & 1) && spielt && !sp.ko && !(sp.sand > 0) && sp.hf <= 0;
+  const hilft = (o.ko && liegeAbstand(o, 1 - gi, sp) < KONFIG.wiederbelebenAbstand) || (o.sand > 0 && Math.hypot(o.x - sp.x, o.y - sp.y) < 84);
+  if (!haelt || hilft) { sp.grab = Math.max(0, sp.grab - dt * 3); return; }
+  const x = sp.x, y = sp.y + 6;
+  const grund = !aufSand(x, y) ? 'steg' : I.loecher.some((l) => Math.hypot(l.x - x, l.y - y) < 34) ? 'loch' : '';
+  if (grund) {
+    sp.grab = 0;
+    if (sp.grabNein <= 0) { sp.grabNein = 1.6; ereignis(['grabNein', gi, grund]); }
+    return;
+  }
+  sp.grab += dt / GRAB_ZEIT;
+  if (sp.grab >= 1) { sp.grab = 0; graben(z, gi, x, y); }
+}
+function graben(z, i, x, y) {
+  const I = z.insel, W = WELT_INSEL;
+  let k = -1, naechste = Infinity;
+  W.schaetze.forEach((s, j) => { if (I.schaetze[j]) return; const d = Math.hypot(s.x - x, s.y - y); if (d < naechste) { naechste = d; k = j; } });
+  if (k >= 0 && naechste < SCHATZ_RADIUS) {
+    // Schatz gefunden! Die Truhe steht genau am X.
+    const s = W.schaetze[k], sd = Spielstand.d;
+    I.schaetze[k] = 1;
+    I.loecher.push({ x: s.x, y: s.y + 4, k }); I.loecherNeu = true;
+    sd.muenzenGesamt += 5;
+    if (!sd.welt1.schaetze.includes(k)) sd.welt1.schaetze.push(k);
+    const anzahl = I.schaetze.filter(Boolean).length;
+    ereignis(['schatz', k, anzahl]);
+    for (const h of Spielstand.huetePruefen()) ereignis(['hut', h]);
+    if (anzahl === W.schaetze.length) { I.fertig = true; ereignis(['alleSchaetze']); }
+    Spielstand.bald();
+    return;
+  }
+  // Daneben: ein leeres Loch – und Krabben wachen auf (knapp daneben nur eine)
+  I.loecher.push({ x, y, k: -1 }); I.loecherNeu = true;
+  if (I.loecher.length > 48) { const alt = I.loecher.findIndex((l) => l.k < 0); if (alt >= 0) I.loecher.splice(alt, 1); }
+  const nah = naechste < 170;
+  ereignis(['loch', Math.round(x), Math.round(y), nah ? 1 : 0]);
+  krabbenWecken(z, x, y, nah ? 1 : 2);
+}
+function krabbenWecken(z, x, y, n) {
+  const I = z.insel;
+  let geweckt = 0;
+  for (let k = 0; k < n && I.krabben.length < 4; k++) {
+    const w = Math.random() * TAU;
+    const [kx, ky] = kollidieren(WELT_INSEL, x + Math.cos(w) * 24, y + Math.sin(w) * 14, 14);
+    I.krabben.push({ id: ++I.krabbenZaehler, x: kx, y: ky, vx: 0, vy: 0, t: -k * 0.3, leben: 8 + Math.random() * 2, zwick: 0, pause: 0 });
+    geweckt++;
+  }
+  if (geweckt) ereignis(['krabbenWach', Math.round(x), Math.round(y), geweckt]);
+}
+// Geweckte Krabben jagen die nächste Figur, zwicken – und buddeln sich nach ein paar Sekunden wieder ein
+function wildeKrabbenSchritt(z, dt, spielt) {
+  const I = z.insel;
+  for (let n = I.krabben.length - 1; n >= 0; n--) {
+    const k = I.krabben[n];
+    k.t += dt;
+    if (k.zwick > 0) k.zwick = Math.max(0, k.zwick - dt);
+    if (k.t >= k.leben + KRABBE_WEG) { I.krabben.splice(n, 1); continue; }
+    if (k.t < KRABBE_RAUS || k.t > k.leben) { k.vx *= 0.8; k.vy *= 0.8; continue; }
+    if (k.pause > 0) { k.pause -= dt; k.vx *= 0.85; k.vy *= 0.85; }
+    else {
+      let ziel = null, best = Infinity;
+      for (const sp of z.spieler) { if (sp.ko || sp.sand > 0) continue; const d = Math.hypot(sp.x - k.x, sp.y - k.y); if (d < best) { best = d; ziel = sp; } }
+      let zx = 0, zy = 0;
+      if (ziel && best < 900 && best > 1) { zx = ((ziel.x - k.x) / best) * 150; zy = ((ziel.y - k.y) / best) * 150; }
+      const a = 1 - Math.exp(-5 * dt);
+      k.vx += (zx - k.vx) * a; k.vy += (zy - k.vy) * a;
+    }
+    [k.x, k.y] = kollidieren(WELT_INSEL, k.x + k.vx * dt, k.y + k.vy * dt, 14);
+    if (!spielt) continue;
+    for (let i = 0; i < 2; i++) {
+      const sp = z.spieler[i];
+      if (sp.sand > 0) continue;
+      if (Math.hypot(sp.x - k.x, sp.y - k.y) < KONFIG.radius + KONFIG.krabbenRadius && schaden(z, i, 1, k.x, k.y)) { k.pause = 0.8; k.zwick = 0.5; }
+    }
+  }
+}
+function inselMuenzenPruefen(z) {
+  const I = z.insel, r2 = KONFIG.muenzRadius * KONFIG.muenzRadius;
+  WELT_INSEL.muenzen.forEach((m, k) => {
+    if (I.muenzenWeg[k]) return;
+    for (let i = 0; i < 2; i++) {
+      const sp = z.spieler[i], dx = sp.x - m.x, dy = sp.y - m.y;
+      if (sp.ko || sp.sand > 0 || dx * dx + dy * dy >= r2) continue;
+      I.muenzenWeg[k] = true;
+      sp.kombo = sp.komboZeit > 0 ? sp.kombo + 1 : 0; sp.komboZeit = 1.5;
+      const sd = Spielstand.d;
+      sd.muenzenGesamt++;
+      if (!sd.welt1.inselMuenzen.includes(m.id)) sd.welt1.inselMuenzen.push(m.id);
+      ereignis(['m3', k, i, sp.kombo]);
+      for (const h of Spielstand.huetePruefen()) ereignis(['hut', h]);
+      Spielstand.bald();
+      break;
+    }
+  });
+}
+// Alle Schätze gefunden: beide ans Ende des Stegs → Rollen für den Kampf gegen die Krake
+function inselEinstiegPruefen(z, dt) {
+  const I = z.insel;
+  if (z.spieler.every((sp) => !sp.ko && !(sp.sand > 0) && imEinstiegInsel(sp))) {
+    I.einstiegZeit += dt;
+    if (I.einstiegZeit > 0.5) { z.phase = 'rollen'; z.rollen = neueRollenwahl('krake'); I.krabben = []; ereignis(['rollen']); }
+  } else I.einstiegZeit = 0;
+}
+
+// ═══ Abschnitt 4: Bosskampf gegen die Riesenkrake ═══
+// Tentakel schlagen mit Warnschatten zu (Steuer weicht aus). Danach liegen sie kurz auf dem Wasser,
+// eine leuchtende Schwachstelle an der Spitze: dort muss die Kanone treffen. 3 Phasen, jede schneller.
+const KRAKE = {
+  treffer: 3,                        // Treffer pro Phase
+  warn: [1.75, 1.4, 1.1],            // so lange ist der Warnschatten zu sehen (je Phase)
+  liegen: [3.0, 2.5, 2.1],           // so lange liegt der Tentakel mit leuchtender Schwachstelle da
+  pause: [1.9, 1.5, 1.15],           // Pause zwischen zwei Angriffen
+  gleichzeitig: [1, 2, 3],           // so viele Tentakel holen kurz nacheinander aus
+  fall: 0.22, zurueck: 0.6,          // Dauer des Herabsausens bzw. Zurückziehens
+  auftauchen: 2.4, wut: 2.6, besiegt: 3.2,
+  schaden: 14, laenge: 270, breite: 84, schwachR: 62, schwachA: 0.3,
+};
+const KRAKE_ZUSTAND = ['auftauchen', 'kampf', 'wut', 'besiegt'];
+const ANGRIFF_ZUSTAND = ['warn', 'schlag', 'liegt', 'zurueck'];
+// Leuchtende Schwachstelle eines Tentakels (nahe der Spitze)
+const schwachstelle = (a) => ({ x: a.x + Math.cos(a.w) * KRAKE.laenge * KRAKE.schwachA, y: a.y + Math.sin(a.w) * KRAKE.laenge * KRAKE.schwachA });
+// Abstand eines Punkts zur Mittellinie eines Tentakels
+function tentakelAbstand(a, px, py) {
+  const hx = (Math.cos(a.w) * KRAKE.laenge) / 2, hy = (Math.sin(a.w) * KRAKE.laenge) / 2;
+  const ax = a.x - hx, ay = a.y - hy, ex = 2 * hx, ey = 2 * hy;
+  const t = clamp(((px - ax) * ex + (py - ay) * ey) / (ex * ex + ey * ey), 0, 1);
+  return Math.hypot(px - (ax + ex * t), py - (ay + ey * t));
+}
+function krakeAufbauen(z, phase) {
+  const W = WELT_KRAKE;
+  z.ab = 'krake';
+  z.insel = null;
+  z.schiff = neuesSchiff(W.start.x, W.start.y, -Math.PI / 2);
+  z.schiffTp = (z.schiffTp || 0) + 1;
+  z.kugeln = [];
+  z.krake = { phase, treffer: 0, zustand: 'auftauchen', t: 0, naechster: 1.2, angriffe: [], zaehler: 0, blitz: 0, schluessel: null };
+  z.krakeFaesser = []; z.fassZeit = 9; z.siegZeit = 0;
+  z.spieler.forEach((sp) => Object.assign(sp, { ko: false, herzen: KONFIG.herzen, wb: 0, hand: 0, hf: 0, unv: 0, vx: 0, vy: 0,
+    sand: 0, sandK: -1, sandHilfe: 0, grab: 0, karte: false, schaufel: false, tp: sp.tp + 1 }));
+  figurenAufsSchiff(z);
+  for (const sp of z.spieler) { sp.px = sp.x; sp.py = sp.y; }
+}
+function krakeStarten(z, phase) {
+  rollenUebernehmen(z);
+  krakeAufbauen(z, phase);
+  z.phase = 'spiel';
+  Spielstand.d.welt1.abschnitt = 'krake'; Spielstand.d.welt1.checkpoint = 'krake' + phase; Spielstand.bald();
+  ereignis(['abschnitt', 'krake']);
+  ereignis(['krakeAuf', phase]);
+}
+// Schiff gesunken: Neustart am Anfang der aktuellen Phase (großzügig!)
+function krakeCheckpointLaden(z) {
+  krakeAufbauen(z, z.krake.phase);
+  z.phase = 'spiel';
+  ereignis(['neustart']);
+}
+function krakeTick(z, eigene, gast) {
+  const s = z.schiff, rf = z.rollenFest || { steuer: 0, kanone: 1 };
+  const spielt = z.phase === 'spiel' && z.blende <= 0;
+  schiffAktionen(z, 0, eigene, spielt, rf);
+  for (const f of gast) { schiffAktionen(z, 1, f, spielt, rf); z.spieler[1].ack = f.s; }
+  const eingabe = (i) => (i === 0 ? eigene : gast.length ? gast[gast.length - 1] : Host.letzteGastEingabe);
+  const kf = eingabe(rf.kanone);
+  if (kf && !s.sinkt) { const k = schiffPunkt(s, SCHIFF.kanoneA); s.kanoneW = Math.atan2(kf.my - k.y, kf.mx - k.x); }
+  const aufprall = bewegeSchiff(s, spielt ? eingabe(rf.steuer) : null, WELT_KRAKE);
+  if (aufprall && aufprall.staerke > 70) schiffSchaden(z, clamp(Math.round(aufprall.staerke / 15), 5, 16), aufprall.x, aufprall.y);
+  if (s.unv > 0) s.unv = Math.max(0, s.unv - DT);
+  if (s.laden > 0) { s.laden = Math.max(0, s.laden - DT); if (!s.laden) { s.kugeln = SCHIFF.kugelnMax; ereignis(['geladen']); } }
+  kugelnSchritt(z);
+  krakeSchritt(z, DT, spielt);
+  krakeFaesserSchritt(z, DT, spielt);
+  schluesselSchritt(z, DT);
+  if (s.sinkt > 0) { s.sinkt += DT; if (s.sinkt > 2.4) blendeStarten(z, 'cpKrake'); }
+  figurenAufsSchiff(z);
+  spielerTimer(z, DT);
+  tutorialPruefenSchiff(z);
+}
+function krakeSchritt(z, dt, spielt) {
+  const K = z.krake, p = K.phase - 1, s = z.schiff;
+  if (K.zustand === 'auftauchen' && !spielt) return;     // taucht erst auf, wenn es wirklich losgeht
+  K.t += dt;
+  if (K.blitz > 0) K.blitz = Math.max(0, K.blitz - dt);
+  if (K.zustand === 'auftauchen' && K.t >= KRAKE.auftauchen) { K.zustand = 'kampf'; K.t = 0; K.naechster = 0.8; }
+  else if (K.zustand === 'wut' && K.t >= KRAKE.wut) {
+    K.phase++; K.treffer = 0; K.zustand = 'auftauchen'; K.t = 0;
+    Spielstand.d.welt1.checkpoint = 'krake' + K.phase; Spielstand.bald();
+    ereignis(['krakeAuf', K.phase]);
+  } else if (K.zustand === 'besiegt' && K.t >= KRAKE.besiegt && !K.schluessel) {
+    // Der goldene Schlüssel taucht vor der Stelle auf, wo die Krake war (außerhalb ihres Kollisionskreises)
+    const W = WELT_KRAKE.krake;
+    K.schluessel = { x: W.x, y: W.y + W.r + 70, genommen: false };
+    ereignis(['schluesselAuf', W.x, W.y + W.r + 70]);
+  }
+  // neue Angriffe
+  if (K.zustand === 'kampf' && spielt && !s.sinkt) {
+    K.naechster -= dt;
+    const laufend = K.angriffe.filter((a) => a.zustand === 'warn' || a.zustand === 'schlag').length;
+    if (K.naechster <= 0 && laufend < KRAKE.gleichzeitig[p]) {
+      angriffStarten(z, laufend);
+      K.naechster = laufend + 1 < KRAKE.gleichzeitig[p] ? 0.45 : KRAKE.pause[p] + Math.random() * 0.6;
+    }
+  }
+  // laufende Angriffe: Warnschatten → Herabsausen → Aufschlag → liegen (Schwachstelle) → zurückziehen
+  for (let n = K.angriffe.length - 1; n >= 0; n--) {
+    const a = K.angriffe[n];
+    a.t += dt;
+    if (a.zustand === 'warn' && a.t >= a.warn) { a.zustand = 'schlag'; a.t = 0; }
+    else if (a.zustand === 'schlag' && a.t >= KRAKE.fall) {
+      a.zustand = 'liegt'; a.t = 0;
+      const treffer = !s.sinkt && SCHIFF.kreise.some(([q, r]) => { const pk = schiffPunkt(s, q); return tentakelAbstand(a, pk.x, pk.y) < KRAKE.breite / 2 + r * 0.8; });
+      if (treffer) {
+        const nx = s.x - a.x, ny = s.y - a.y, l = Math.hypot(nx, ny) || 1;
+        s.sx += (nx / l) * 240; s.sy += (ny / l) * 240;
+        schiffSchaden(z, KRAKE.schaden, s.x, s.y);
+      }
+      ereignis(['schlag', Math.round(a.x), Math.round(a.y), treffer ? 1 : 0]);
+    } else if (a.zustand === 'liegt' && a.t >= a.liegen) { a.zustand = 'zurueck'; a.t = 0; }
+    else if (a.zustand === 'zurueck' && a.t >= KRAKE.zurueck) K.angriffe.splice(n, 1);
+  }
+}
+// Ein Tentakel holt aus: Ziel ist dort, wo das Schiff gleich sein wird. Weitere Tentakel landen
+// seitlich daneben – dazwischen bleibt immer eine Lücke zum Ausweichen.
+function angriffStarten(z, nr) {
+  const K = z.krake, p = K.phase - 1, s = z.schiff, W = WELT_KRAKE, kk = W.krake;
+  const vor = 0.45 + Math.random() * 0.3;
+  let x = s.x + Math.cos(s.w) * s.v * vor + (Math.random() - 0.5) * 120;
+  let y = s.y + Math.sin(s.w) * s.v * vor + (Math.random() - 0.5) * 120;
+  if (nr > 0) {
+    const quer = Math.atan2(y - kk.y, x - kk.x) + Math.PI / 2, seite = nr % 2 ? 1 : -1;
+    x += Math.cos(quer) * 230 * seite; y += Math.sin(quer) * 230 * seite;
+  }
+  x = clamp(x, 160, W.wanne.w - 160); y = clamp(y, 160, W.wanne.h - 160);
+  const dx = x - kk.x, dy = y - kk.y, d = Math.hypot(dx, dy) || 1, min = kk.r + KRAKE.laenge * 0.55;
+  if (d < min) { x = kk.x + (dx / d) * min; y = kk.y + (dy / d) * min; }
+  K.angriffe.push({ id: ++K.zaehler, x, y, w: Math.atan2(y - kk.y, x - kk.x), zustand: 'warn', t: 0, warn: KRAKE.warn[p], liegen: KRAKE.liegen[p], getroffen: false });
+  ereignis(['tw', Math.round(x), Math.round(y)]);
+}
+// Kanonenkugel schlägt in der Krakenbucht ein
+function kugelTrifftKrake(z, x, y) {
+  const K = z.krake, kk = WELT_KRAKE.krake;
+  for (const a of K.angriffe) {
+    if (a.zustand !== 'liegt' || a.getroffen) continue;
+    const p = schwachstelle(a);
+    if (Math.hypot(p.x - x, p.y - y) > KRAKE.schwachR) continue;
+    a.getroffen = true; a.zustand = 'zurueck'; a.t = 0;
+    krakeGetroffen(z, p.x, p.y);
+    return;
+  }
+  if (K.zustand !== 'besiegt' && ((x - kk.x) / 135) ** 2 + ((y - (kk.y - 90)) / 170) ** 2 < 1) { ereignis(['bonk', Math.round(x), Math.round(y)]); return; }
+  const fels = WELT_KRAKE.felsen.some((fe) => !fe.krake && Math.hypot(fe.x - x, fe.y - y) < fe.r);
+  ereignis(['platsch', Math.round(x), Math.round(y), fels ? 1 : 0]);
+}
+function krakeGetroffen(z, x, y) {
+  const K = z.krake;
+  K.treffer++; K.blitz = 0.5;
+  ereignis(['krakeTreffer', Math.round(x), Math.round(y), K.treffer]);
+  if (K.treffer < KRAKE.treffer) return;
+  // Phase geschafft: alle Tentakel weg, die Krake wird wütend (oder gibt auf)
+  K.angriffe = K.angriffe.filter((a) => a.zustand === 'liegt' || a.zustand === 'zurueck');
+  for (const a of K.angriffe) if (a.zustand === 'liegt') { a.zustand = 'zurueck'; a.t = 0; }
+  K.t = 0;
+  if (K.phase < 3) { K.zustand = 'wut'; ereignis(['krakeWut', K.phase + 1]); }
+  else { K.zustand = 'besiegt'; ereignis(['krakeBesiegt']); }
+}
+// Reparatur-Fässer treiben ab und zu in die Bucht
+function krakeFaesserSchritt(z, dt, spielt) {
+  const s = z.schiff, W = WELT_KRAKE;
+  if (spielt && z.krake.zustand !== 'besiegt') {
+    z.fassZeit -= dt;
+    if (z.fassZeit <= 0) {
+      z.fassZeit = 13 + Math.random() * 6;
+      for (let v = 0; v < 25 && z.krakeFaesser.length < 2; v++) {
+        const x = 240 + Math.random() * (W.wanne.w - 480), y = 760 + Math.random() * (W.wanne.h - 980);
+        if (W.felsen.some((f) => Math.hypot(f.x - x, f.y - y) < f.r + 70) || Math.hypot(s.x - x, s.y - y) < 260) continue;
+        z.krakeFaesser.push({ id: ++z.fassZaehler, x, y });
+        ereignis(['fassNeu', Math.round(x), Math.round(y)]);
+        break;
+      }
+    }
+  }
+  if (s.sinkt) return;
+  for (let n = z.krakeFaesser.length - 1; n >= 0; n--) {
+    const f = z.krakeFaesser[n];
+    if (!SCHIFF.kreise.some(([a, r]) => { const p = schiffPunkt(s, a); return Math.hypot(p.x - f.x, p.y - f.y) < r + 26; })) continue;
+    z.krakeFaesser.splice(n, 1);
+    s.hp = Math.min(SCHIFF.hpMax, s.hp + 30);
+    ereignis(['fass2', Math.round(f.x), Math.round(f.y)]);
+  }
+}
+// Den goldenen Schlüssel einsammeln (mit dem Schiff hinfahren) → Sieg!
+function schluesselSchritt(z, dt) {
+  const K = z.krake, s = z.schiff, sch = K.schluessel;
+  if (sch && !sch.genommen && !s.sinkt && z.phase === 'spiel'
+    && SCHIFF.kreise.some(([a, r]) => { const p = schiffPunkt(s, a); return Math.hypot(p.x - sch.x, p.y - sch.y) < r + 36; })) {
+    sch.genommen = true;
+    z.siegZeit = 3.2;
+    const sd = Spielstand.d;
+    z.siegWerte = { muenzen: sd.muenzenGesamt, zeit: Math.round(sd.welt1.zeit), highFives: sd.highFives };
+    z.neuerSchluessel = !(sd.schluessel > 0);
+    sd.schluessel = Math.max(1, sd.schluessel | 0);
+    if (!sd.geschafft.includes('pirat')) sd.geschafft.push('pirat');
+    // Beim nächsten Mal beginnt die Pirateninsel wieder am Strand (Tutorial & Intro sind schon bekannt)
+    const alt = sd.welt1;
+    sd.welt1 = neueWelt1(); sd.welt1.tutorial = alt.tutorial; sd.welt1.introGesehen = true;
+    Spielstand.speichern();
+    ereignis(['schluessel', Math.round(sch.x), Math.round(sch.y)]);
+  }
+  if (z.siegZeit > 0) { z.siegZeit -= dt; if (z.siegZeit <= 0) { z.phase = 'sieg'; ereignis(['sieg']); } }
+}
+
 const tutorialKompakt = (t) => [t.laufen, t.emote[0], t.emote[1], t.mark[0], t.mark[1], t.highfive, t.alle].map((b) => (b ? 1 : 0)).join('');
 const tutorialAusKompakt = (s) => {
   s = String(s || '');
@@ -2118,18 +2917,21 @@ const tutorialAusKompakt = (s) => {
   return { laufen: b(0), emote: [b(1), b(2)], mark: [b(3), b(4)], highfive: b(5), alle: b(6) };
 };
 const r3 = (v) => Math.round(v * 1000) / 1000;
+// Rollen als Liste "Rolle von Spieler 0, Rolle von Spieler 1" (z. B. ['kanone', 'steuer'])
+const rollenListe = (rf) => [0, 1].map((i) => Object.keys(rf).find((k) => rf[k] === i) || '');
 // Zustand für den Gast verpacken (kompakte Arrays, gerundete Zahlen)
 function snapshotSenden(z) {
   const s = {
     t: 'z', hz: rund1(performance.now()), ack: z.spieler[1].ack, ab: z.ab, ph: z.phase, bl: rund2(z.blende),
     sp: z.spieler.map((p) => [rund1(p.x), rund1(p.y), rund1(p.vx), rund1(p.vy), p.kannLaufen ? 1 : 0,
-      rund2(p.hand), rund2(p.hf), p.hfRichtung, p.emote, rund2(p.emoteRest), p.tp, p.herzen, p.ko ? 1 : 0, rund2(p.wb), rund2(p.unv)]),
+      rund2(p.hand), rund2(p.hf), p.hfRichtung, p.emote, rund2(p.emoteRest), p.tp, p.herzen, p.ko ? 1 : 0, rund2(p.wb), rund2(p.unv),
+      rund2(p.sand > 0 ? Math.min(1, p.sand / SAND_ZEIT) : 0), rund2(p.grab), p.karte ? 1 : 0, rund2(p.sandHilfe)]),
     mk: z.spieler.map((p) => (p.mark ? [Math.round(p.mark.x), Math.round(p.mark.y), rund2(p.mark.rest), p.mark.id] : 0)),
     tu: tutorialKompakt(z.tutorial),
     in: rund2(z.intro),
     mg: Spielstand.d.muenzenGesamt,
     ro: z.rollen ? [z.rollen.fuer, z.rollen.wahl[0] || '', z.rollen.wahl[1] || '', rund2(z.rollen.countdown)] : 0,
-    rf: z.rollenFest ? [z.rollenFest.steuer, z.rollenFest.kanone] : 0,
+    rf: z.rollenFest ? rollenListe(z.rollenFest) : 0,
   };
   if (z.ab === 'strand') {
     s.mw = z.muenzenWeg.map((w) => (w ? 1 : 0)).join('');
@@ -2138,15 +2940,32 @@ function snapshotSenden(z) {
     s.pl = z.platten.map((b) => (b ? 1 : 0)).join('');
     s.kr = z.krabben.map((k) => [rund1(k.x), k.r, rund2(k.zwick), rund2(k.pause)]);
     s.cp = z.cpStrand;
+  } else if (z.ab === 'insel') {
+    const I = z.insel;
+    s.im = I.muenzenWeg.map((w) => (w ? 1 : 0)).join('');
+    s.sz = I.schaetze.join('');
+    s.ts = I.sandEntdeckt.map((b) => (b ? 1 : 0)).join('');
+    s.ws = I.krabben.map((k) => [k.id, rund1(k.x), rund1(k.y), rund1(k.vx), rund1(k.vy), rund2(k.t), rund2(k.leben), rund2(k.zwick)]);
+    s.fe = I.fertig ? 1 : 0;
+    // Löcher nur, wenn sich etwas geändert hat (und ab und zu zur Sicherheit)
+    if (I.loecherNeu || z.tick % 60 === 0) { s.lo = I.loecher.map((l) => [Math.round(l.x), Math.round(l.y), l.k]); I.loecherNeu = false; }
   } else {
     const h = z.schiff;
     s.sh = [rund1(h.x), rund1(h.y), r3(h.w), rund1(h.v), r3(h.gas), r3(h.dw), Math.round(h.hp), h.kugeln, rund2(h.laden),
       rund2(h.kanoneW), rund2(h.sinkt), rund1(h.sx), rund1(h.sy), h.ruder, rund2(h.unv), z.schiffTp];
     s.ku = z.kugeln.map((k) => [Math.round(k.x0), Math.round(k.y0), Math.round(k.x1), Math.round(k.y1), rund2(k.t / k.dauer), k.id]);
-    s.fl = z.floesse.map((f) => [rund1(f.x), rund1(f.y), rund2(f.w), f.zustand, rund2(Math.min(f.t, 9))]);
-    s.sm = z.seeMuenzenWeg.map((w) => (w ? 1 : 0)).join('');
-    s.fa = z.faesserWeg.map((w) => (w ? 1 : 0)).join('');
-    s.cs = z.cpSee;
+    if (z.ab === 'schiff') {
+      s.fl = z.floesse.map((f) => [rund1(f.x), rund1(f.y), rund2(f.w), f.zustand, rund2(Math.min(f.t, 9))]);
+      s.sm = z.seeMuenzenWeg.map((w) => (w ? 1 : 0)).join('');
+      s.fa = z.faesserWeg.map((w) => (w ? 1 : 0)).join('');
+      s.cs = z.cpSee;
+    } else {
+      const K = z.krake, sch = K.schluessel;
+      s.kk = [K.phase, K.treffer, KRAKE_ZUSTAND.indexOf(K.zustand), rund2(K.t), rund2(K.blitz), sch ? [Math.round(sch.x), Math.round(sch.y), sch.genommen ? 1 : 0] : 0];
+      s.ta = K.angriffe.map((a) => [a.id, Math.round(a.x), Math.round(a.y), r3(a.w), ANGRIFF_ZUSTAND.indexOf(a.zustand), rund2(a.t), rund2(a.warn), rund2(a.liegen), a.getroffen ? 1 : 0]);
+      s.kf = z.krakeFaesser.map((f) => [f.id, Math.round(f.x), Math.round(f.y)]);
+      if (z.siegWerte) s.sw = [z.siegWerte.muenzen, z.siegWerte.zeit, z.siegWerte.highFives, z.neuerSchluessel ? 1 : 0];
+    }
   }
   if (Host.ausgehend.length) { s.ev = Host.ausgehend; Host.ausgehend = []; }
   Netz.senden(s);
@@ -2158,8 +2977,9 @@ const AKTION_VON_TASTE = { KeyE: 'a', KeyQ: 'q', Digit1: '1', Digit2: '2', Digit
 function eingabeErfassen(seq) {
   const r = Eingabe.richtung();
   const w = Kamera.bildZuWelt(Eingabe.maus.x, Eingabe.maus.y);
+  // h: Bit 1 = E gehalten, Bit 2 = Maustaste, Bit 4 = Schatzkarte offen
   const f = { s: seq, x: r.x, y: r.y, mx: Math.round(w.x), my: Math.round(w.y),
-    h: (Eingabe.gehalten('KeyE') ? 1 : 0) | (Eingabe.maus.unten && !Eingabe.gesperrt ? 2 : 0) };
+    h: (Eingabe.gehalten('KeyE') ? 1 : 0) | (Eingabe.maus.unten && !Eingabe.gesperrt ? 2 : 0) | (App.karteOffen ? 4 : 0) };
   const ev = [];
   for (const k of Eingabe.nimmKanten()) { const a = AKTION_VON_TASTE[k]; if (a) ev.push(a); }
   if (ev.length) f.ev = ev;
@@ -2181,22 +3001,28 @@ const Gast = {
   lokalEmote: null, lokalMark: null, offeneSchuesse: [], schussEcho: 0, kombo: 0, komboBis: 0,
   muenzVorhersage: new Map(),
   huete: START_HUETE.slice(), muenzenGesamt: 0,
+  loecher: [],              // gegrabene Löcher auf der Schatzinsel (kommen nur ab und zu im Snapshot)
   zuruecksetzen() {
     this.snaps = []; this.offset = null; this.evQueue = []; this.unbestaetigt = []; this.sendePuffer = [];
     this.v = null; this.korrX = this.korrY = 0; this.tp = -1;
     this.schiff = null; this.schiffTp = -1; this.sKorrX = this.sKorrY = this.sKorrW = 0;
     this.lokalEmote = this.lokalMark = null; this.offeneSchuesse = []; this.schussEcho = 0;
-    this.muenzVorhersage.clear();
+    this.muenzVorhersage.clear(); this.loecher = [];
   },
 };
 const letzterSnap = () => Gast.snaps[Gast.snaps.length - 1];
 const partnerAusSnap = (s) => (s ? { x: s.sp[0][0], y: s.sp[0][1] } : null);
-// Welche Rolle hat dieser PC gerade? (aus einem Snapshot bzw. einer Ansicht)
-const rolleVon = (rf, i) => (!rf ? null : rf[0] === i ? 'steuer' : rf[1] === i ? 'kanone' : null);
+// Welche Rolle hat dieser PC gerade? (rf im Snapshot = Rollen von Spieler 0 und 1)
+const rolleVon = (rf, i) => (Array.isArray(rf) && typeof rf[i] === 'string' && rf[i]) || null;
 const meineRolle = (s) => rolleVon(s && s.rf, App.ich);
 const schiffAusSnap = (h) => ({ x: h[0], y: h[1], w: h[2], v: h[3], gas: h[4], dw: h[5], hp: h[6], kugeln: h[7], laden: h[8],
   kanoneW: h[9], sinkt: h[10], sx: h[11], sy: h[12], ruder: h[13], unv: h[14] });
-const snapSpielt = (s) => (s.ph === 'spiel' || s.ph === 'ziel') && !(s.bl > 0);
+const snapSpielt = (s) => s.ph === 'spiel' && !(s.bl > 0);
+// Abschnitte zu Fuß (Strand, Schatzinsel) bzw. mit dem Schiff (Seefahrt, Krakenbucht)
+const zuFuss = (ab) => ab === 'strand' || ab === 'insel';
+const mitSchiff = (ab) => ab === 'schiff' || ab === 'krake';
+const laufWelt = (ab) => (ab === 'insel' ? WELT_INSEL : WELT);
+const seeWelt = (ab) => (ab === 'krake' ? WELT_KRAKE : WELT_SEE);
 
 function gastTick() {
   const f = eingabeErfassen(++Gast.seq);
@@ -2206,12 +3032,12 @@ function gastTick() {
   if (Gast.sendePuffer.length >= KONFIG.eingabeBuendel || f.ev) { Netz.senden({ t: 'in', r: Gast.sendePuffer }); Gast.sendePuffer = []; }
   const s = letzterSnap();
   if (!s) return;
-  if (s.ab === 'strand' && Gast.v) {
-    Weltschalter.tor = (s.to || 0) > 0.75;
-    bewegeSpieler(Gast.v, f, WELT, partnerAusSnap(s));
+  if (zuFuss(s.ab) && Gast.v) {
+    if (s.ab === 'strand') Weltschalter.tor = (s.to || 0) > 0.75;
+    bewegeSpieler(Gast.v, f, laufWelt(s.ab), partnerAusSnap(s));
     muenzenVorhersagen(Gast.v, s);
-  } else if (s.ab === 'schiff' && Gast.schiff) {
-    bewegeSchiff(Gast.schiff, snapSpielt(s) ? f : null, WELT_SEE);
+  } else if (mitSchiff(s.ab) && Gast.schiff) {
+    bewegeSchiff(Gast.schiff, snapSpielt(s) ? f : null, seeWelt(s.ab));
   }
   if (f.ev) for (const e of f.ev) gastAktionVorhersagen(e, f, s);
 }
@@ -2220,7 +3046,7 @@ function gastAktionVorhersagen(e, f, s) {
   const jetzt = performance.now();
   if (e >= '1' && e <= '4') { Gast.lokalEmote = { n: +e, bis: jetzt + KONFIG.emoteZeit * 1000 }; Sound.spiele('emote', +e); }
   else if (e === 'q') { Gast.lokalMark = { x: f.mx, y: f.my, bis: jetzt + KONFIG.markierungZeit * 1000, start: jetzt }; Sound.spiele('markierung'); }
-  else if (e === 'k' && s.ab === 'schiff' && meineRolle(s) === 'kanone' && snapSpielt(s) && s.sh) {
+  else if (e === 'k' && mitSchiff(s.ab) && meineRolle(s) === 'kanone' && snapSpielt(s) && s.sh) {
     const kugeln = s.sh[7] - Gast.offeneSchuesse.length;
     if (s.sh[8] <= 0 && kugeln > 0 && !(s.sh[10] > 0)) {
       Gast.offeneSchuesse.push(f.s); Gast.schussEcho++;
@@ -2229,14 +3055,16 @@ function gastAktionVorhersagen(e, f, s) {
   }
 }
 // Münzen, die die eigene Figur berührt, verschwinden sofort mit Pling (Host bestätigt später)
+// (Münzen der Schatzinsel bekommen in der Vorhersage die Nummer 1000 + Index)
 function muenzenVorhersagen(v, s) {
   const jetzt = performance.now(), r2 = KONFIG.muenzRadius * KONFIG.muenzRadius;
-  if (!s.mw || !v.kannLaufen) return;
-  for (let k = 0; k < WELT.muenzen.length; k++) {
-    if (s.mw[k] === '1' || Gast.muenzVorhersage.has(k)) continue;
-    const m = WELT.muenzen[k], dx = v.x - m.x, dy = v.y - m.y;
+  const insel = s.ab === 'insel', liste = insel ? WELT_INSEL.muenzen : WELT.muenzen, weg = insel ? s.im : s.mw, basis = insel ? 1000 : 0;
+  if (typeof weg !== 'string' || !v.kannLaufen) return;
+  for (let k = 0; k < liste.length; k++) {
+    if (weg[k] === '1' || Gast.muenzVorhersage.has(basis + k)) continue;
+    const m = liste[k], dx = v.x - m.x, dy = v.y - m.y;
     if (dx * dx + dy * dy < r2) {
-      Gast.muenzVorhersage.set(k, jetzt);
+      Gast.muenzVorhersage.set(basis + k, jetzt);
       Gast.kombo = jetzt < Gast.komboBis ? Gast.kombo + 1 : 0;
       Gast.komboBis = jetzt + 1500;
       Effekte.muenze(m.x, m.y, Gast.kombo);
@@ -2244,9 +3072,22 @@ function muenzenVorhersagen(v, s) {
   }
   for (const [k, t] of Gast.muenzVorhersage) if (jetzt - t > 3000) Gast.muenzVorhersage.delete(k);
 }
+// Grobe Prüfung, ob ein Snapshot vollständig ist (je nach Abschnitt)
+function snapGueltig(s) {
+  if (!Array.isArray(s.sp) || s.sp.length !== 2 || !Array.isArray(s.mk)) return false;
+  switch (s.ab) {
+    case 'strand': return typeof s.mw === 'string' && Array.isArray(s.kr) && Array.isArray(s.ba);
+    case 'schiff': return Array.isArray(s.sh) && Array.isArray(s.fl) && Array.isArray(s.ku);
+    case 'insel': return typeof s.im === 'string' && typeof s.sz === 'string' && typeof s.ts === 'string' && Array.isArray(s.ws);
+    case 'krake': return Array.isArray(s.sh) && Array.isArray(s.kk) && Array.isArray(s.ta) && Array.isArray(s.ku) && Array.isArray(s.kf);
+  }
+  return false;
+}
 function gastSnapshot(s) {
-  if (!Array.isArray(s.sp) || s.sp.length !== 2 || !Array.isArray(s.mk)) return;
-  if (s.ab === 'strand' ? typeof s.mw !== 'string' || !Array.isArray(s.kr) : !Array.isArray(s.sh) || !Array.isArray(s.fl)) return;
+  if (!snapGueltig(s)) return;
+  const vorher = letzterSnap();
+  if (vorher && vorher.ab !== s.ab) Gast.loecher = [];
+  if (Array.isArray(s.lo)) Gast.loecher = s.lo.filter((l) => Array.isArray(l) && l.length === 3);
   const jetzt = performance.now(), probe = s.hz - jetzt;
   // Uhrenabgleich: größter Wert = Paket mit der geringsten Laufzeit; driftet langsam nach
   if (Gast.offset === null || probe > Gast.offset) Gast.offset = probe; else Gast.offset += (probe - Gast.offset) * 0.02;
@@ -2260,36 +3101,37 @@ function gastSnapshot(s) {
 function abgleichen(s) {
   Gast.unbestaetigt = Gast.unbestaetigt.filter((f) => f.s > s.ack);
   Gast.offeneSchuesse = Gast.offeneSchuesse.filter((q) => q > s.ack);
-  if (s.ab === 'strand') {
+  if (zuFuss(s.ab)) {
     Gast.schiff = null;
-    Weltschalter.tor = (s.to || 0) > 0.75;
+    const W = laufWelt(s.ab);
+    if (s.ab === 'strand') Weltschalter.tor = (s.to || 0) > 0.75;
     const a = s.sp[1], partner = partnerAusSnap(s);
-    const auth = { x: a[0], y: a[1], vx: a[2], vy: a[3], kannLaufen: !!a[4] };
+    const auth = { x: a[0], y: a[1], vx: a[2], vy: a[3], kannLaufen: !!a[4], schaufel: s.ab === 'insel' && meineRolle(s) === 'graeber' };
     const v = Gast.v;
     if (!v || a[10] !== Gast.tp) {
       // erster Snapshot oder Teleport (Checkpoint …): hart übernehmen
       Gast.v = { ...auth }; Gast.tp = a[10]; Gast.korrX = Gast.korrY = 0;
-      for (const f of Gast.unbestaetigt) bewegeSpieler(Gast.v, f, WELT, partner);
+      for (const f of Gast.unbestaetigt) bewegeSpieler(Gast.v, f, W, partner);
       return;
     }
     const altX = v.x, altY = v.y;
     Object.assign(v, auth);
-    for (const f of Gast.unbestaetigt) bewegeSpieler(v, f, WELT, partner);
+    for (const f of Gast.unbestaetigt) bewegeSpieler(v, f, W, partner);
     Gast.korrX += altX - v.x; Gast.korrY += altY - v.y;
     if (Math.hypot(Gast.korrX, Gast.korrY) > 120) Gast.korrX = Gast.korrY = 0;   // zu weit weg: lieber springen
     return;
   }
   Gast.v = null;
   if (meineRolle(s) !== 'steuer') { Gast.schiff = null; return; }
-  const h = s.sh, auth = schiffAusSnap(h), spielt = snapSpielt(s);
+  const h = s.sh, auth = schiffAusSnap(h), spielt = snapSpielt(s), W = seeWelt(s.ab);
   if (!Gast.schiff || h[15] !== Gast.schiffTp) {
     Gast.schiff = auth; Gast.schiffTp = h[15]; Gast.sKorrX = Gast.sKorrY = Gast.sKorrW = 0;
-    for (const f of Gast.unbestaetigt) bewegeSchiff(Gast.schiff, spielt ? f : null, WELT_SEE);
+    for (const f of Gast.unbestaetigt) bewegeSchiff(Gast.schiff, spielt ? f : null, W);
     return;
   }
   const alt = Gast.schiff;
   Gast.schiff = auth;
-  for (const f of Gast.unbestaetigt) bewegeSchiff(Gast.schiff, spielt ? f : null, WELT_SEE);
+  for (const f of Gast.unbestaetigt) bewegeSchiff(Gast.schiff, spielt ? f : null, W);
   Gast.sKorrX += alt.x - Gast.schiff.x; Gast.sKorrY += alt.y - Gast.schiff.y; Gast.sKorrW += normWinkel(alt.w - Gast.schiff.w);
   if (Math.hypot(Gast.sKorrX, Gast.sKorrY) > 150) Gast.sKorrX = Gast.sKorrY = Gast.sKorrW = 0;
 }
@@ -2316,6 +3158,7 @@ function hostAnsicht(alpha) {
       emote: sp.emote, emoteRest: sp.emoteRest, hand: sp.hand, hf: sp.hf, hfRichtung: sp.hfRichtung,
       mark: sp.mark ? { x: sp.mark.x, y: sp.mark.y, rest: sp.mark.rest, id: sp.mark.id } : null,
       herzen: sp.herzen, ko: sp.ko, wb: sp.wb, unv: sp.unv,
+      sand: sp.sand > 0 ? Math.min(1, sp.sand / SAND_ZEIT) : 0, grab: sp.grab, karte: sp.karte, sandHilfe: sp.sandHilfe,
       profil: App.profile[i],
     })),
     tutorial: z.tutorial,
@@ -2330,12 +3173,20 @@ function hostAnsicht(alpha) {
       ball: { x: lerp(b.px, b.x, alpha), y: lerp(b.py, b.y, alpha), z: lerp(b.pz, b.z, alpha), dreh: b.dreh },
       krabben: z.krabben.map((k) => ({ x: k.x, r: k.r, zwick: k.zwick, pause: k.pause })),
     });
+  } else if (z.ab === 'insel') {
+    const I = z.insel;
+    v.insel = { muenzenWeg: I.muenzenWeg, schaetze: I.schaetze, sandEntdeckt: I.sandEntdeckt, loecher: I.loecher, fertig: I.fertig, krabben: I.krabben };
   } else {
     const s = z.schiff;
     v.schiff = { ...s, x: lerp(s.px, s.x, alpha), y: lerp(s.py, s.y, alpha), w: winkelLerp(s.pw, s.w, alpha) };
     v.kugeln = z.kugeln.map((k) => ({ x0: k.x0, y0: k.y0, x1: k.x1, y1: k.y1, p: Math.min(1, (k.t + alpha * DT) / k.dauer), id: k.id }));
-    v.floesse = z.floesse.map((f) => ({ x: f.x, y: f.y, w: f.w, zustand: f.zustand, t: f.t }));
-    v.seeMuenzenWeg = z.seeMuenzenWeg; v.faesserWeg = z.faesserWeg; v.cpSee = z.cpSee;
+    if (z.ab === 'schiff') {
+      v.floesse = z.floesse.map((f) => ({ x: f.x, y: f.y, w: f.w, zustand: f.zustand, t: f.t }));
+      v.seeMuenzenWeg = z.seeMuenzenWeg; v.faesserWeg = z.faesserWeg; v.cpSee = z.cpSee;
+    } else {
+      v.krake = z.krake; v.angriffe = z.krake.angriffe; v.krakeFaesser = z.krakeFaesser;
+      v.siegWerte = z.siegWerte; v.neuerSchluessel = z.neuerSchluessel;
+    }
     schiffFigurenSetzen(v);
   }
   return v;
@@ -2351,7 +3202,7 @@ function gastAnsicht() {
   else for (let i = sn.length - 2; i >= 0; i--) if (sn[i].hz <= rz) { a = sn[i]; b = sn[i + 1]; break; }
   if (a.ab !== b.ab) a = b;      // Abschnittswechsel: nicht zwischen zwei Welten interpolieren
   const t = b.hz > a.hz ? clamp((rz - a.hz) / (b.hz - a.hz), 0, 1) : 0;
-  const extra = a === b && b.ab === 'strand' ? clamp((rz - a.hz) / 1000, 0, 0.1) : 0;   // höchstens 100 ms vorausrechnen
+  const extra = a === b && zuFuss(b.ab) ? clamp((rz - a.hz) / 1000, 0, 0.1) : 0;   // höchstens 100 ms vorausrechnen
   const spieler = [0, 1].map((i) => {
     const pa = a.sp[i], pb = b.sp[i], ma = a.mk[i], mb = b.mk[i];
     return {
@@ -2360,21 +3211,24 @@ function gastAnsicht() {
       hand: timerLerp(pa[5], pb[5], t), hf: timerLerp(pa[6], pb[6], t), hfRichtung: pb[7],
       emote: pb[8], emoteRest: timerLerp(pa[9], pb[9], t),
       herzen: pb[11], ko: !!pb[12], wb: lerp(pa[13], pb[13], t), unv: timerLerp(pa[14], pb[14], t),
+      sand: pb[15] > 0 ? lerp(pa[15] || 0, pb[15], t) : 0, grab: pb[16] || 0, karte: !!pb[17], sandHilfe: pb[18] || 0,
       mark: mb ? { x: mb[0], y: mb[1], rest: ma && ma[3] === mb[3] ? lerp(ma[2], mb[2], t) : mb[2], id: mb[3] } : null,
       profil: App.profile[i],
     };
   });
+  // vorhergesagte Münzen (Strand: Index, Schatzinsel: 1000 + Index), die der Host noch nicht bestätigt hat
+  const offen = [...Gast.muenzVorhersage.keys()].filter((k) => (k >= 1000 ? !neu.im || neu.im[k - 1000] !== '1' : !neu.mw || neu.mw[k] !== '1')).length;
   const v = {
     ab: b.ab, phase: b.ph, blende: timerLerp(a.bl, b.bl, t), intro: lerp(a.in, b.in, t),
     spieler,
     tutorial: tutorialAusKompakt(neu.tu),
-    muenzenGesamt: Gast.muenzenGesamt + [...Gast.muenzVorhersage.keys()].filter((k) => !neu.mw || neu.mw[k] !== '1').length,
+    muenzenGesamt: Gast.muenzenGesamt + offen,
     rollen: neu.ro ? { fuer: neu.ro[0], wahl: [neu.ro[1] || null, neu.ro[2] || null], countdown: neu.ro[3] } : null,
-    rollenFest: b.rf ? { steuer: b.rf[0], kanone: b.rf[1] } : null,
+    rollenFest: Array.isArray(b.rf) ? Object.fromEntries(b.rf.map((r, i) => [r, i]).filter(([r]) => r)) : null,
   };
   const ich = spieler[1];
+  if (zuFuss(v.ab) && Gast.v) { ich.x = Gast.v.x + Gast.korrX; ich.y = Gast.v.y + Gast.korrY; ich.vx = Gast.v.vx; ich.vy = Gast.v.vy; }
   if (v.ab === 'strand') {
-    if (Gast.v) { ich.x = Gast.v.x + Gast.korrX; ich.y = Gast.v.y + Gast.korrY; ich.vx = Gast.v.vx; ich.vy = Gast.v.vy; }
     const ba = a.ba, bb = b.ba;
     Object.assign(v, {
       muenzenWeg: WELT.muenzen.map((m, k) => b.mw[k] === '1' || Gast.muenzVorhersage.has(k)),
@@ -2382,6 +3236,18 @@ function gastAnsicht() {
       tor: lerp(a.to, b.to, t), platten: [b.pl[0] === '1', b.pl[1] === '1'], cp: b.cp,
       krabben: b.kr.map((k, i) => ({ x: lerp((a.kr[i] || k)[0], k[0], t), r: k[1], zwick: k[2], pause: k[3] })),
     });
+  } else if (v.ab === 'insel') {
+    const vorher = new Map(a.ws.map((k) => [k[0], k]));
+    v.insel = {
+      muenzenWeg: WELT_INSEL.muenzen.map((m, k) => b.im[k] === '1' || Gast.muenzVorhersage.has(1000 + k)),
+      schaetze: WELT_INSEL.schaetze.map((s, k) => (b.sz[k] === '1' ? 1 : 0)),
+      sandEntdeckt: WELT_INSEL.treibsand.map((s, k) => b.ts[k] === '1'),
+      loecher: Gast.loecher.map(([x, y, k]) => ({ x, y, k })), fertig: !!b.fe,
+      krabben: b.ws.map((k) => {
+        const q = vorher.get(k[0]) || k;
+        return { id: k[0], x: lerp(q[1], k[1], t), y: lerp(q[2], k[2], t), vx: k[3], vy: k[4], t: lerp(q[5], k[5], t), leben: k[6], zwick: k[7] };
+      }),
+    };
   } else {
     const ha = a.sh, hb = b.sh;
     v.schiff = { ...schiffAusSnap(hb), x: lerp(ha[0], hb[0], t), y: lerp(ha[1], hb[1], t), w: winkelLerp(ha[2], hb[2], t), v: lerp(ha[3], hb[3], t),
@@ -2396,10 +3262,25 @@ function gastAnsicht() {
       v.schiff.kugeln = Math.max(0, hb[7] - Gast.offeneSchuesse.length);
     }
     v.kugeln = b.ku.map((k) => { const alt = a.ku.find((q) => q[5] === k[5]); return { x0: k[0], y0: k[1], x1: k[2], y1: k[3], p: alt ? lerp(alt[4], k[4], t) : k[4], id: k[5] }; });
-    v.floesse = b.fl.map((f, i) => { const fa = a.fl[i] || f; return { x: lerp(fa[0], f[0], t), y: lerp(fa[1], f[1], t), w: winkelLerp(fa[2], f[2], t), zustand: f[3], t: f[4] }; });
-    v.seeMuenzenWeg = WELT_SEE.muenzen.map((m, k) => b.sm[k] === '1');
-    v.faesserWeg = WELT_SEE.faesser.map((f, k) => b.fa[k] === '1');
-    v.cpSee = b.cs;
+    if (v.ab === 'schiff') {
+      v.floesse = b.fl.map((f, i) => { const fa = a.fl[i] || f; return { x: lerp(fa[0], f[0], t), y: lerp(fa[1], f[1], t), w: winkelLerp(fa[2], f[2], t), zustand: f[3], t: f[4] }; });
+      v.seeMuenzenWeg = WELT_SEE.muenzen.map((m, k) => b.sm[k] === '1');
+      v.faesserWeg = WELT_SEE.faesser.map((f, k) => b.fa[k] === '1');
+      v.cpSee = b.cs;
+    } else {
+      const ka = a.kk, kb = b.kk, sch = kb[5];
+      v.krake = { phase: kb[0], treffer: kb[1], zustand: KRAKE_ZUSTAND[kb[2]] || 'kampf', t: ka[2] === kb[2] ? timerLerp(ka[3], kb[3], t) : kb[3],
+        blitz: kb[4], schluessel: Array.isArray(sch) ? { x: sch[0], y: sch[1], genommen: !!sch[2] } : null };
+      const vorher = new Map(a.ta.map((q) => [q[0], q]));
+      v.angriffe = b.ta.map((q) => {
+        const qa = vorher.get(q[0]);
+        return { id: q[0], x: q[1], y: q[2], w: q[3], zustand: ANGRIFF_ZUSTAND[q[4]] || 'warn', t: qa && qa[4] === q[4] ? lerp(qa[5], q[5], t) : q[5],
+          warn: q[6], liegen: q[7], getroffen: !!q[8] };
+      });
+      v.krakeFaesser = b.kf.map((f) => ({ id: f[0], x: f[1], y: f[2] }));
+      v.siegWerte = Array.isArray(neu.sw) ? { muenzen: neu.sw[0], zeit: neu.sw[1], highFives: neu.sw[2] } : null;
+      v.neuerSchluessel = Array.isArray(neu.sw) && !!neu.sw[3];
+    }
     schiffFigurenSetzen(v);
   }
   if (Gast.lokalEmote && jetzt < Gast.lokalEmote.bis) { ich.emote = Gast.lokalEmote.n; ich.emoteRest = (Gast.lokalEmote.bis - jetzt) / 1000; }
@@ -2433,6 +3314,13 @@ const Effekte = {
         break;
       }
       case 'm2': { const m = WELT_SEE.muenzen[e[1]]; if (m) this.muenze(m.x, m.y, e[2] | 0); break; }
+      case 'm3': {
+        const [, k, i, kombo] = e, m = WELT_INSEL.muenzen[k];
+        if (!m) return;
+        if (gast && i === ich && Gast.muenzVorhersage.has(1000 + k)) { Gast.muenzVorhersage.delete(1000 + k); return; } // schon gezeigt
+        this.muenze(m.x, m.y, kombo | 0);
+        break;
+      }
       case 'emo': if (!(gast && e[1] === ich)) Sound.spiele('emote', e[2] | 0); break;
       case 'mk': if (!(gast && e[1] === ich)) Sound.spiele('markierung'); break;
       case 'hand': Sound.spiele('hand'); break;
@@ -2494,15 +3382,92 @@ const Effekte = {
       case 'nachladen': Sound.spiele('nachladen'); break;
       case 'geladen': Sound.spiele('geladen'); break;
       case 'sinkt': Sound.spiele('sinkt'); Partikel.spritzer(e[1], e[2], 34); Kamera.schuetteln(0.5); UI.toast('Oh nein – das Schiff sinkt!', 'warn'); break;
-      case 'ziel': Sound.spiele('fanfare'); if (v && v.schiff) Partikel.konfetti(v.schiff.x, v.schiff.y - 60, 90); zielZeigen(); break;
+      // ── Schatzinsel ──
+      case 'ankunft':
+        Sound.spiele('fanfare');
+        if (v && v.schiff) Partikel.konfetti(v.schiff.x, v.schiff.y - 60, 90);
+        UI.toast('Land in Sicht! Die Schatzinsel! 🏝️', 'gold');
+        break;
+      case 'sand': {
+        const f = figur(e[1]);
+        Sound.spiele('treibsand');
+        if (f) { Partikel.sand(f.x, f.y, 16); Partikel.text(f.x, f.y - 62, 'Treibsand!', '#ffd27a', 1.15); }
+        if (e[1] === ich) UI.toast('Treibsand! Dein Team-Partner kann dich rausziehen: hinlaufen und E halten.', 'warn');
+        Kamera.schuetteln(e[1] === ich ? 0.25 : 0.1);
+        break;
+      }
+      case 'sandRaus': {
+        const f = figur(e[1]);
+        Sound.spiele(e[2] ? 'rausgezogen' : 'plopp', 1);
+        if (f) { Partikel.sand(f.x, f.y, 18); if (e[2]) Partikel.text(f.x, f.y - 66, 'Rausgezogen!', '#8dffa8', 1.15); }
+        break;
+      }
+      case 'grabNein': {
+        const f = figur(e[1]);
+        if (f) Partikel.text(f.x, f.y - 72, e[2] === 'steg' ? 'Hier kann man nicht graben.' : 'Hier wurde schon gegraben.', '#ffffff', 0.85);
+        break;
+      }
+      case 'loch': {
+        const [, x, y, nah] = e;
+        Sound.spiele('loch'); Partikel.sand(x, y, 24);
+        Partikel.text(x, y - 52, nah ? 'Ganz nah dran!' : 'Hier ist nichts …', nah ? '#ffd84a' : '#ffffff', nah ? 1.15 : 1);
+        break;
+      }
+      case 'krabbenWach': {
+        const [, x, y, n] = e;
+        Sound.spiele('krabbenWach'); Kamera.schuetteln(0.15);
+        Partikel.text(x, y - 84, n > 1 ? 'Krabben!' : 'Eine Krabbe!', '#ff8a7a', 1.25);
+        break;
+      }
+      case 'schatz': {
+        const [, k, n] = e, s = WELT_INSEL.schaetze[k];
+        if (s) { Partikel.konfetti(s.x, s.y - 30, 80); Partikel.funken(s.x, s.y - 30, 26); Partikel.text(s.x, s.y - 74, '+5', '#ffd84a', 1.5); }
+        Sound.spiele('schatz'); UI.muenzPlopp(); Kamera.schuetteln(0.3);
+        UI.toast(n >= 3 ? 'Der dritte Schatz! 💎' : `Schatz gefunden! (${n} von 3)`, 'gold');
+        break;
+      }
+      case 'alleSchaetze':
+        Sound.spiele('krakeBruellen'); Kamera.schuetteln(0.8);
+        UI.toast('Alle Schätze! Da brüllt etwas im Meer … schnell zurück zum Schiff!', 'gold');
+        break;
+      // ── Riesenkrake ──
+      case 'tw': Sound.spiele('tentakelWarn'); break;
+      case 'schlag': {
+        const [, x, y, treffer] = e;
+        Partikel.spritzer(x, y, 32); Partikel.spritzer(x + 60, y + 10, 12); Partikel.spritzer(x - 60, y - 10, 12);
+        Sound.spiele('tentakelSchlag'); Kamera.schuetteln(treffer ? 0.65 : 0.28);
+        break;
+      }
+      case 'krakeTreffer': {
+        const [, x, y] = e;
+        Partikel.funken(x, y - 10, 24, '#d9ff6b'); Partikel.text(x, y - 54, 'Treffer!', '#d9ff6b', 1.4);
+        Sound.spiele('krakeTreffer'); Kamera.schuetteln(0.3);
+        break;
+      }
+      case 'bonk': { const [, x, y] = e; Partikel.rauch(x, y, 6); Partikel.text(x, y - 40, 'Bonk! Zielt auf die leuchtenden Stellen!', '#ffffff', 0.85); Sound.spiele('holz', 0.4); break; }
+      case 'krakeAuf':
+        Sound.spiele('krakeBruellen'); Kamera.schuetteln(0.45);
+        UI.toast(e[1] > 1 ? `Phase ${e[1]} von 3 – die Krake wird schneller!` : 'Die Riesenkrake taucht auf!', 'warn');
+        break;
+      case 'krakeWut': Sound.spiele('krakeBruellen'); Kamera.schuetteln(0.8); break;
+      case 'krakeBesiegt': Sound.spiele('krakeBesiegt'); Kamera.schuetteln(0.9); UI.toast('Geschafft! Die Riesenkrake gibt auf!', 'gold'); break;
+      case 'schluesselAuf': { const [, x, y] = e; Partikel.funken(x, y - 30, 30, '#ffe680'); Sound.spiele('schluesselAuf'); UI.toast('Der goldene Schlüssel! Fahrt hin und holt ihn euch!', 'gold'); break; }
+      case 'schluessel': { const [, x, y] = e; Partikel.konfetti(x, y - 40, 170); Partikel.funken(x, y - 40, 30, '#ffe680'); Sound.spiele('sieg'); Kamera.schuetteln(0.4); break; }
+      case 'fassNeu': Partikel.spritzer(e[1], e[2], 12); break;
+      case 'fass2': {
+        const [, x, y] = e;
+        Partikel.funken(x, y - 20, 16); Partikel.text(x, y - 44, 'Schiff repariert!', '#8dffa8', 1.05);
+        Sound.spiele('repariert');
+        break;
+      }
     }
   },
   // Ereignis kam zu spät (Tab war im Hintergrund): nur den Zustand übernehmen, ohne Effekte
   stillUebernehmen(e) {
     if (e[0] === 'hut') hutFreigeschaltet(e[1], true);
     if (e[0] === 'm' && App.rolle === 'gast' && e[2] === App.ich) Gast.muenzVorhersage.delete(e[1]);
+    if (e[0] === 'm3' && App.rolle === 'gast' && e[2] === App.ich) Gast.muenzVorhersage.delete(1000 + e[1]);
     if (e[0] === 'schuss' && App.rolle === 'gast' && e[4] === App.ich && Gast.schussEcho > 0) Gast.schussEcho--;
-    if (e[0] === 'ziel') zielZeigen();
   },
   muenze(x, y, kombo) {
     Sound.spiele('muenze', kombo);
@@ -2583,10 +3548,9 @@ const Grafik = {
   vorbereiten() {
     this.teppich = this.teppichMuster();
     this.sand = this.sandMuster();
-    const p = new Path2D();
-    WELT.insel.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
-    p.closePath();
-    this.inselPfad = p;
+    const pfad = (punkte) => { const p = new Path2D(); punkte.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); p.closePath(); return p; };
+    this.inselPfad = pfad(WELT.insel);
+    this.schatzinselPfad = pfad(WELT_INSEL.insel);
   },
   teppichMuster() {
     const c = document.createElement('canvas'); c.width = c.height = 512;
@@ -2749,26 +3713,26 @@ function zeichneStift(c, o) {    // Buntstift, flach auf dem Teppich
 }
 
 /* ── Die Meeres-Wanne des Spielsets ── */
-function zeichneWanne(s, t) {
-  const W = WELT.wanne;
+function zeichneWanne(s, t, welt = WELT) {
+  const W = welt.wanne, M = welt.mitte;
   for (let i = 0; i < 5; i++) {   // weicher Schatten auf dem Teppich
     ctx.fillStyle = 'rgba(14,6,34,0.09)';
     rundRechteck(ctx, W.x - 58 + 16 + i * 5, W.y - 58 + 26 + i * 6, W.w + 116 + i * 8, W.h + 116 + i * 8, W.r + 58 + i * 8); ctx.fill();
   }
   // Plastikrand
-  ctx.fillStyle = verlauf(ctx, 'wanne-rand', (c) => linVerlauf(c, 0, -60, 0, W.h + 60, [[0, '#86d4ff'], [0.5, '#46a2f2'], [1, '#2b70c6']]));
+  ctx.fillStyle = verlauf(ctx, 'wanne-rand-' + welt.name, (c) => linVerlauf(c, 0, -60, 0, W.h + 60, [[0, '#86d4ff'], [0.5, '#46a2f2'], [1, '#2b70c6']]));
   rundRechteck(ctx, W.x - 56, W.y - 56, W.w + 112, W.h + 112, W.r + 56); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 7;
   rundRechteck(ctx, W.x - 46, W.y - 48, W.w + 92, W.h + 94, W.r + 48); ctx.stroke();
   ctx.fillStyle = '#1f5fae';
   rundRechteck(ctx, W.x - 10, W.y - 8, W.w + 20, W.h + 22, W.r + 10); ctx.fill();
   // Wasser
-  ctx.fillStyle = verlauf(ctx, 'wasser', (c) => radVerlauf(c, WELT.mitte.x, WELT.mitte.y - 160, 200, WELT.mitte.x, WELT.mitte.y, 1650, [[0, '#82e6f6'], [0.42, '#47c0ea'], [1, '#2a8edb']]));
+  ctx.fillStyle = verlauf(ctx, 'wasser-' + welt.name, (c) => radVerlauf(c, M.x, M.y - 160, 200, M.x, M.y, 1650, [[0, '#82e6f6'], [0.42, '#47c0ea'], [1, '#2a8edb']]));
   rundRechteck(ctx, W.x, W.y, W.w, W.h, W.r); ctx.fill();
   // Wellen-Glanzlichter (sanft animiert)
   ctx.save(); rundRechteck(ctx, W.x, W.y, W.w, W.h, W.r); ctx.clip();
   ctx.lineCap = 'round'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.4;
-  for (const wl of WELT.wellen) {
+  for (const wl of welt.wellen) {
     if (wl.x < s.x0 - 40 || wl.x > s.x1 + 40 || wl.y < s.y0 - 40 || wl.y > s.y1 + 40) continue;
     const ph = t * wl.v + wl.ph, a = 0.17 + 0.15 * Math.sin(ph * 1.3);
     if (a < 0.03) continue;
@@ -2783,8 +3747,7 @@ function zeichneWanne(s, t) {
 }
 
 /* ── Die Insel: flaches Wasser, Schaum, Plastik-Seitenkante, Sand ── */
-function zeichneInsel(t) {
-  const P = Grafik.inselPfad, M = WELT.mitte;
+function zeichneInsel(t, P = Grafik.inselPfad, M = WELT.mitte, sandSchluessel = 'sand') {
   ctx.lineJoin = 'round';
   ctx.strokeStyle = 'rgba(150,240,248,0.42)'; ctx.lineWidth = 96; ctx.stroke(P);
   ctx.strokeStyle = 'rgba(205,251,252,0.5)'; ctx.lineWidth = 46; ctx.stroke(P);
@@ -2798,7 +3761,7 @@ function zeichneInsel(t) {
   ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 5; ctx.stroke(P);
   ctx.restore();
   ctx.save(); ctx.translate(0, 13); ctx.fillStyle = '#cf9a4f'; ctx.fill(P); ctx.restore();   // Seitenkante
-  ctx.fillStyle = verlauf(ctx, 'sand', (c) => radVerlauf(c, M.x - 120, M.y - 140, 100, M.x, M.y, 1050, [[0, '#ffecb8'], [0.6, '#fcd991'], [1, '#f1c476']]));
+  ctx.fillStyle = verlauf(ctx, sandSchluessel, (c) => radVerlauf(c, M.x - 120, M.y - 140, 100, M.x, M.y, 1050, [[0, '#ffecb8'], [0.6, '#fcd991'], [1, '#f1c476']]));
   ctx.fill(P);
   ctx.save(); ctx.clip(P);
   ctx.strokeStyle = 'rgba(212,158,84,0.5)'; ctx.lineWidth = 30; ctx.stroke(P);    // nasser Sand
@@ -2808,8 +3771,8 @@ function zeichneInsel(t) {
 }
 
 /* ── flache Dinge auf dem Sand ── */
-function zeichneBoden(s, t) {
-  for (const d of WELT.boden) {
+function zeichneBoden(s, t, liste = WELT.boden) {
+  for (const d of liste) {
     if (d.x < s.x0 - 80 || d.x > s.x1 + 80 || d.y < s.y0 - 80 || d.y > s.y1 + 80) continue;
     ctx.save(); ctx.translate(d.x, d.y);
     switch (d.typ) {
@@ -2865,8 +3828,7 @@ function zeichneBoden(s, t) {
 }
 
 /* ── Holzsteg (Norden) ── */
-function zeichneSteg() {
-  const s = WELT.steg;
+function zeichneSteg(s = WELT.steg) {
   for (const [px, py] of [[s.x + 5, s.y + 10], [s.x + s.w - 5, s.y + 10], [s.x + 5, s.y + 110], [s.x + s.w - 5, s.y + 110]]) {
     ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2; ellipse(ctx, px, py + 16, 11, 4.5); ctx.stroke();
     ctx.fillStyle = '#7a4a22'; rundRechteck(ctx, px - 6, py - 4, 12, 22, 5); ctx.fill();
@@ -2881,9 +3843,9 @@ function zeichneSteg() {
 }
 
 /* ── warmes Licht von Lagerfeuer & Fackeln (additiv) ── */
-function zeichneLichter(t) {
+function zeichneLichter(t, liste = WELT.lichter) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (const l of WELT.lichter) {
+  for (const l of liste) {
     const f = 0.85 + 0.15 * Math.sin(t * 9 + l.x) * Math.sin(t * 5.3 + l.y);
     ctx.save(); ctx.translate(l.x, l.y); ctx.scale(l.r, l.r * 0.62); ctx.globalAlpha = l.staerke * f;
     ctx.fillStyle = verlauf(ctx, 'licht', (c) => radVerlauf(c, 0, 0, 0, 0, 0, 1, [[0, 'rgba(255,170,80,0.5)'], [0.45, 'rgba(255,140,60,0.18)'], [1, 'rgba(255,120,40,0)']]));
@@ -2894,10 +3856,10 @@ function zeichneLichter(t) {
 
 /* ── Fußspuren im Sand (rein optisch, jeder PC für sich) ── */
 const Spuren = [];
-function spurSetzen(x, y) {
+function spurSetzen(x, y, W = WELT) {
   if (Spuren.length > 70) Spuren.shift();
-  if (polygonAbstand(WELT.insel, x, y).d < 8) return;   // auf dem Steg / im Wasser keine Spuren
-  if (x > WELT.steg.x - 4 && x < WELT.steg.x + WELT.steg.w + 4 && y < WELT.steg.y + WELT.steg.h) return;
+  if (polygonAbstand(W.insel, x, y).d < 8) return;   // auf dem Steg / im Wasser keine Spuren
+  if (x > W.steg.x - 4 && x < W.steg.x + W.steg.w + 4 && y > W.steg.y - 4 && y < W.steg.y + W.steg.h) return;
   Spuren.push({ x, y, t: performance.now() });
 }
 function zeichneSpuren(jetzt) {
@@ -2962,6 +3924,10 @@ function animieren(a, sp, partner, dt, jetzt, i, intro, schiff) {
     }
   }
   if (sp.hand > 0) { const w = 1 + Math.sin(t * 12) * 0.06; if (zumPartner > 0) armR = w; else armL = w; }
+  // Schatzinsel: graben (Arme pumpen), Karte lesen (Arme vorne), im Treibsand zappeln
+  if (sp.grab > 0 && !sp.ko) { const p = (t * 3.2) % 1; armL = armR = 0.55 + Math.sin(p * TAU) * 0.22; hoehe += Math.abs(Math.sin(p * Math.PI)) * 3; kipp += Math.sin(p * TAU) * 0.08; }
+  else if (sp.karte && !sp.ko) { armL = armR = 0.5; }
+  if (sp.sand > 0) { kipp += Math.sin(t * 9) * 0.1; armL = 0.95 + Math.sin(t * 12) * 0.15; armR = 0.95 - Math.sin(t * 12) * 0.15; hoehe = 0; }
   if (sp.hf > 0) {
     const p = 1 - sp.hf / KONFIG.highFiveZeit;
     hoehe += Math.sin(Math.min(1, p / 0.55) * Math.PI) * 17;
@@ -3589,10 +4555,10 @@ function zeichneMarkierungsNadeln(v, t) {
 }
 
 /* ── Glühwürmchen über der Insel (Nachtstimmung) ── */
-function zeichneGluehwuermchen(t) {
+function zeichneGluehwuermchen(t, x0 = 400, y0 = 760, bw = 1400, bh = 880, n = 14) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 14; i++) {
-    const bx = 400 + ((i * 397) % 1400), by = 760 + ((i * 251) % 880);
+  for (let i = 0; i < n; i++) {
+    const bx = x0 + ((i * 397) % bw), by = y0 + ((i * 251) % bh);
     const x = bx + Math.sin(t * 0.31 + i) * 60 + Math.sin(t * 0.83 + i * 2) * 20;
     const y = by + Math.cos(t * 0.27 + i * 1.3) * 40 - 40;
     const a = 0.35 + 0.35 * Math.sin(t * 2.1 + i * 1.7);
@@ -3652,7 +4618,9 @@ const Partikel = (() => {
     },
     schaum(x, y, gr) { neu({ typ: 'schaum', unten: true, x, y, z: 0, vx: zuf(-8, 8), vy: zuf(-8, 8), vz: 0, g: 0, leben: zuf(0.9, 1.6), alter: 0, farbe: '#ffffff', gr }); },
     blase(x, y) { neu({ typ: 'blase', x, y, z: 0, vx: zuf(-10, 10), vy: 0, vz: zuf(20, 50), g: -20, leben: zuf(0.6, 1.1), alter: 0, farbe: '#ffffff', gr: zuf(2, 5) }); },
-    text(x, y, s, farbe, gr = 1) { texte.push({ x, y, s, farbe, gr, alter: 0 }); },
+    // Texte altern nach echter Zeit: war der Tab im Hintergrund, tauchen keine alten Texte mehr auf
+    text(x, y, s, farbe, gr = 1) { texte.push({ x, y, s, farbe, gr, alter: 0, start: performance.now() }); },
+    leeren() { liste.length = 0; texte.length = 0; },     // beim Abschnittswechsel
     aktualisieren(dt) {
       for (let i = liste.length - 1; i >= 0; i--) {
         const p = liste[i];
@@ -3664,7 +4632,8 @@ const Partikel = (() => {
         if (p.z < 0) { p.z = 0; p.vz = 0; p.vx *= 0.5; p.vy *= 0.5; }
         if (p.rot !== undefined) p.rot += p.vrot * dt * (p.z > 0 ? 1 : 0);
       }
-      for (let i = texte.length - 1; i >= 0; i--) { texte[i].alter += dt; if (texte[i].alter > 1.1) texte.splice(i, 1); }
+      const jetzt = performance.now();
+      for (let i = texte.length - 1; i >= 0; i--) { texte[i].alter = (jetzt - texte[i].start) / 1000; if (texte[i].alter > 1.1) texte.splice(i, 1); }
     },
     // Partikel auf der Wasseroberfläche (unter dem Schiff) – vor den Objekten zeichnen
     zeichnenUnten(c) { this.zeichnen(c, true); },
@@ -3750,8 +4719,24 @@ function zeichneNamenUndBlasen(v, t) {
     ctx.fillStyle = f; rundRechteck(ctx, p.x - bw / 2, by - 9 * sk, bw, 18 * sk, 9 * sk); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.fillText(name, p.x, by + 0.5);
     ctx.globalAlpha = 1;
-    // Herzen unter dem Namen – nur am Strand und nur, wenn welche fehlen
-    if (v.ab === 'strand' && !sp.ko && (sp.herzen < KONFIG.herzen || sp.unv > 0)) zeichneHerzchen(ctx, p.x, by + 17 * sk, sp.herzen, sk);
+    // Herzen unter dem Namen – nur zu Fuß und nur, wenn welche fehlen
+    if (zuFuss(v.ab) && !sp.ko && (sp.herzen < KONFIG.herzen || sp.unv > 0)) zeichneHerzchen(ctx, p.x, by + 17 * sk, sp.herzen, sk);
+    // Im Treibsand: Ring zeigt das Einsinken (orange) und das Rausziehen (grün)
+    if (sp.sand > 0) {
+      const mitte = Kamera.weltZuBild(sp.x, sp.y - 22), r = 30 * sk;
+      ctx.lineCap = 'round'; ctx.lineWidth = 6 * sk;
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc(mitte.x, mitte.y, r, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = '#ff9a5b'; ctx.beginPath(); ctx.arc(mitte.x, mitte.y, r, -Math.PI / 2, -Math.PI / 2 + TAU * sp.sand); ctx.stroke();
+      if (sp.sandHilfe > 0) { ctx.strokeStyle = '#7cff9e'; ctx.lineWidth = 4 * sk; ctx.beginPath(); ctx.arc(mitte.x, mitte.y, r - 7 * sk, -Math.PI / 2, -Math.PI / 2 + TAU * sp.sandHilfe); ctx.stroke(); }
+      const o = v.spieler[1 - i];
+      if (1 - i === App.ich && !o.ko && Math.hypot(o.x - sp.x, o.y - sp.y) < 84 + 50) {
+        const text = sp.sandHilfe > 0 ? 'Weiter E halten …' : 'E halten: rausziehen!';
+        ctx.font = `900 ${Math.round(13 * sk + 1)}px ${SCHRIFT}`;
+        const w = ctx.measureText(text).width + 16;
+        ctx.fillStyle = 'rgba(40,20,60,0.85)'; rundRechteck(ctx, mitte.x - w / 2, mitte.y - r - 30 * sk, w, 22 * sk, 11 * sk); ctx.fill();
+        ctx.fillStyle = '#7cff9e'; ctx.fillText(text, mitte.x, mitte.y - r - 19 * sk);
+      }
+    }
     // Umgefallen: Sternchen kreisen über dem Kopf, ein Ring zeigt das Wiederbeleben
     if (sp.ko) {
       const kopf = Kamera.weltZuBild(sp.x + (i ? -1 : 1) * 36, sp.y - 8);
@@ -3800,8 +4785,8 @@ function zeichneHerzchen(c, x, y, anzahl, sk) {
 }
 // Info-Blasen der Hinweisschilder (erscheinen, wenn jemand nah dran steht)
 const schildSicht = [];
-function zeichneSchilderInfo(v, dt) {
-  for (const s of WELT.schilder) {
+function zeichneSchilderInfo(v, dt, liste = WELT.schilder) {
+  for (const s of liste) {
     const nah = v.spieler.some((sp) => Math.hypot(sp.x - s.x, sp.y - s.y) < 120);
     schildSicht[s.id] = glatt(schildSicht[s.id] || 0, nah ? 1 : 0, 10, dt);
     const a = schildSicht[s.id];
@@ -3996,22 +4981,22 @@ function zeichneAuto(c, o) {    // Spielzeugauto, das auf dem Teppich geparkt is
   c.fillStyle = '#fff6b0'; kreis(c, g * 0.47, -g * 0.17, g * 0.035); c.fill(); kreis(c, g * 0.47, g * 0.17, g * 0.035); c.fill();
   glanz(c, -g * 0.12, -g * 0.17, g * 0.2, g * 0.03, 0, 0.5);
 }
-function zeichneSeeWanne(s, t) {
-  const W = WELT_SEE.wanne;
+function zeichneSeeWanne(s, t, S = WELT_SEE) {
+  const W = S.wanne;
   for (let i = 0; i < 5; i++) {
     ctx.fillStyle = 'rgba(14,6,34,0.09)';
     rundRechteck(ctx, W.x - 58 + 16 + i * 5, W.y - 58 + 26 + i * 6, W.w + 116 + i * 8, W.h + 116 + i * 8, W.r + 58 + i * 8); ctx.fill();
   }
-  ctx.fillStyle = verlauf(ctx, 'see-rand', (c) => linVerlauf(c, -60, 0, W.w + 60, 0, [[0, '#86d4ff'], [0.5, '#46a2f2'], [1, '#2b70c6']]));
+  ctx.fillStyle = verlauf(ctx, 'see-rand-' + S.name, (c) => linVerlauf(c, -60, 0, W.w + 60, 0, [[0, '#86d4ff'], [0.5, '#46a2f2'], [1, '#2b70c6']]));
   rundRechteck(ctx, W.x - 56, W.y - 56, W.w + 112, W.h + 112, W.r + 56); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 7;
   rundRechteck(ctx, W.x - 46, W.y - 48, W.w + 92, W.h + 94, W.r + 48); ctx.stroke();
   ctx.fillStyle = '#1f5fae'; rundRechteck(ctx, W.x - 10, W.y - 8, W.w + 20, W.h + 22, W.r + 10); ctx.fill();
-  ctx.fillStyle = verlauf(ctx, 'see-wasser', (c) => linVerlauf(c, 0, 0, W.w, 0, [[0, '#2a8edb'], [0.22, '#45bde9'], [0.5, '#6cd5f2'], [0.78, '#45bde9'], [1, '#2a8edb']]));
+  ctx.fillStyle = verlauf(ctx, 'see-wasser-' + S.name, (c) => linVerlauf(c, 0, 0, W.w, 0, [[0, '#2a8edb'], [0.22, '#45bde9'], [0.5, '#6cd5f2'], [0.78, '#45bde9'], [1, '#2a8edb']]));
   rundRechteck(ctx, W.x, W.y, W.w, W.h, W.r); ctx.fill();
   ctx.save(); rundRechteck(ctx, W.x, W.y, W.w, W.h, W.r); ctx.clip();
   ctx.lineCap = 'round'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.4;
-  for (const wl of WELT_SEE.wellen) {
+  for (const wl of S.wellen) {
     if (wl.x < s.x0 - 40 || wl.x > s.x1 + 40 || wl.y < s.y0 - 40 || wl.y > s.y1 + 40) continue;
     const ph = t * wl.v + wl.ph, a = 0.17 + 0.15 * Math.sin(ph * 1.3);
     if (a < 0.03) continue;
@@ -4131,7 +5116,7 @@ function zeichneKugeln(v) {
   }
 }
 // Zielkreuz für den eigenen Kanonier (wo die Kugel einschlagen wird)
-const meineRolleInAnsicht = (v) => (!v.rollenFest ? null : v.rollenFest.steuer === App.ich ? 'steuer' : v.rollenFest.kanone === App.ich ? 'kanone' : null);
+const meineRolleInAnsicht = (v) => (!v || !v.rollenFest ? null : Object.keys(v.rollenFest).find((k) => v.rollenFest[k] === App.ich) || null);
 function zeichneZielhilfe(v) {
   if (App.modus !== 'spiel' || v.phase === 'rollen' || Eingabe.gesperrt || meineRolleInAnsicht(v) !== 'kanone') return;
   const s = v.schiff, k = schiffPunkt(s, SCHIFF.kanoneA), m = Kamera.bildZuWelt(Eingabe.maus.x, Eingabe.maus.y);
@@ -4247,9 +5232,709 @@ function bildZeichnenSee(v, jetzt, dt) {
   zeichneBlende(v);
 }
 
+/* ════ Abschnitt 3: die Schatzinsel ════ */
+const RIESEN_INSEL = [
+  { typ: 'klotz', x: -330, y: 600, g: 280, farbe: '#ffc928', buchstabe: 'G', r: 400 },
+  { typ: 'murmel', x: 2830, y: 1720, g: 58, farbe: '#ee5ea9', r: 110 },
+  { typ: 'stift', x: 2900, y: 280, rot: 1.6, g: 1050, farbe: '#3fb950', r: 1150 },
+  { typ: 'socke', x: -1050, y: 1520, rot: -0.15, g: 900, r: 1000 },
+  { typ: 'auto', x: 1300, y: 2420, rot: 0.08, g: 320, farbe: '#4d8ff0', r: 360 },
+  { typ: 'klotz', x: 2860, y: 1100, g: 240, farbe: '#ea4b3c', buchstabe: 'H', r: 350 },
+];
+// Das Schiff wartet am Steg der Schatzinsel
+const INSELSCHIFF = neuesSchiff(WELT_INSEL.schiffDeko.x, WELT_INSEL.schiffDeko.y, WELT_INSEL.schiffDeko.w);
+
+function zeichneTotenkopf(c, t) {     // großer Fels in Schädelform – die wichtigste Landmarke
+  c.fillStyle = verlauf(c, 'schaedel', (g) => linVerlauf(g, -70, -130, 60, 0, [[0, '#e6e9ee'], [0.55, '#b9c0cb'], [1, '#8a93a1']]));
+  c.beginPath();
+  c.moveTo(-58, -6);
+  c.bezierCurveTo(-84, -40, -86, -112, -30, -134);
+  c.bezierCurveTo(-8, -142, 20, -142, 38, -132);
+  c.bezierCurveTo(88, -108, 84, -40, 58, -6);
+  c.quadraticCurveTo(0, 8, -58, -6);
+  c.closePath(); c.fill();
+  c.strokeStyle = '#757e8c'; c.lineWidth = 1.5; c.stroke();
+  c.fillStyle = '#c9ced6'; rundRechteck(c, -34, -30, 68, 26, 8); c.fill();         // Zahnreihe
+  c.strokeStyle = '#7d8593'; c.lineWidth = 1.6;
+  for (let x = -22; x <= 22; x += 11) { c.beginPath(); c.moveTo(x, -28); c.lineTo(x, -8); c.stroke(); }
+  c.fillStyle = '#2b2733'; ellipse(c, -27, -84, 17, 20, 0.15); c.fill(); ellipse(c, 27, -84, 17, 20, -0.15); c.fill();
+  c.fillStyle = `rgba(255,230,120,${(0.35 + 0.25 * Math.sin(t * 2)).toFixed(2)})`;      // freundliches Glimmen in den Augen
+  kreis(c, -24, -86, 4); c.fill(); kreis(c, 30, -86, 4); c.fill();
+  c.fillStyle = '#3d3846'; c.beginPath(); c.moveTo(0, -62); c.lineTo(-8, -47); c.lineTo(8, -47); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(80,88,100,0.55)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(44, -120); c.lineTo(52, -102); c.lineTo(46, -90); c.stroke();
+  c.fillStyle = '#5cbf6a'; ellipse(c, -50, -12, 16, 6); c.fill(); ellipse(c, 42, -10, 12, 5); c.fill();   // Moos
+  glanz(c, -38, -118, 14, 6, -0.5, 0.5);
+}
+function zeichneHuette(c, t) {        // kleine Holzhütte mit Strohdach und Laterne
+  c.fillStyle = '#9b6233'; rundRechteck(c, -70, -78, 140, 78, 4); c.fill();
+  for (let k = 0; k < 7; k++) { c.fillStyle = k % 2 ? '#b97b43' : '#c88a4e'; rundRechteck(c, -68 + k * 19.6, -76, 18.6, 74, 2); c.fill(); }
+  c.fillStyle = '#5c3a1e'; rundRechteck(c, -16, -50, 32, 50, 5); c.fill();
+  c.fillStyle = '#ffc928'; kreis(c, 9, -24, 2.2); c.fill();
+  const flackern = 0.75 + 0.25 * Math.sin(t * 7) * Math.sin(t * 3.3);
+  c.fillStyle = `rgb(255,${190 + Math.round(30 * flackern)},90)`; rundRechteck(c, 30, -58, 26, 22, 3); c.fill();
+  c.strokeStyle = '#5c3a1e'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(43, -58); c.lineTo(43, -36); c.moveTo(30, -47); c.lineTo(56, -47); c.stroke();
+  c.fillStyle = verlauf(c, 'stroh', (g) => linVerlauf(g, 0, -150, 0, -66, [[0, '#ffd56b'], [1, '#d99a2b']]));
+  c.beginPath(); c.moveTo(-88, -70); c.quadraticCurveTo(-40, -150, 0, -150); c.quadraticCurveTo(40, -150, 88, -70); c.quadraticCurveTo(0, -60, -88, -70); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(160,100,20,0.55)'; c.lineWidth = 1.4;
+  for (let k = -3; k <= 3; k++) { c.beginPath(); c.moveTo(k * 11, -146); c.quadraticCurveTo(k * 22, -110, k * 26, -70); c.stroke(); }
+  glanz(c, -36, -118, 16, 5, -0.6, 0.35);
+  c.fillStyle = '#5a5f6b'; c.fillRect(-58, -86, 3, 14);
+  c.fillStyle = `rgba(255,220,120,${(0.8 * flackern).toFixed(2)})`; kreis(c, -56.5, -68, 6); c.fill();
+}
+function zeichneWrack(c) {            // halbes Schiff, schräg in den Sand gekippt
+  c.save(); c.rotate(0.49);
+  c.fillStyle = '#6a381b'; c.beginPath(); c.moveTo(-110, 6); c.quadraticCurveTo(-118, -30, -80, -44); c.lineTo(70, -44); c.lineTo(96, -20); c.lineTo(84, 10); c.closePath(); c.fill();
+  c.fillStyle = verlauf(c, 'wrack', (g) => linVerlauf(g, 0, -44, 0, 10, [[0, '#a8693a'], [1, '#7a4a22']]));
+  c.beginPath(); c.moveTo(-104, 0); c.quadraticCurveTo(-110, -30, -76, -38); c.lineTo(66, -38); c.lineTo(88, -18); c.lineTo(78, 4); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(60,30,10,0.5)'; c.lineWidth = 1.6;
+  for (const y of [-28, -18, -8]) { c.beginPath(); c.moveTo(-100, y); c.lineTo(80, y); c.stroke(); }
+  c.fillStyle = '#2b1a12'; c.beginPath(); c.moveTo(-10, -36); c.lineTo(14, -30); c.lineTo(8, -14); c.lineTo(-16, -18); c.closePath(); c.fill();
+  c.save(); c.translate(20, -40); c.rotate(-1.1);
+  c.fillStyle = '#7a4a26'; rundRechteck(c, -3, -90, 6, 90, 3); c.fill();
+  c.fillStyle = 'rgba(255,250,240,0.85)'; c.beginPath(); c.moveTo(3, -84); c.quadraticCurveTo(26, -70, 18, -46); c.lineTo(3, -50); c.closePath(); c.fill();
+  c.restore();
+  glanz(c, -60, -34, 22, 2.5, 0, 0.3);
+  c.restore();
+}
+function zeichneStein(c, d) {          // Stein des Steinkreises
+  c.save(); c.scale(d.s, d.s);
+  c.fillStyle = verlauf(c, 'stein', (g) => linVerlauf(g, -14, 0, 14, 0, [[0, '#d2d8e0'], [0.5, '#a5aebb'], [1, '#7c8593']]));
+  c.beginPath(); c.moveTo(-14, 0); c.quadraticCurveTo(-17, -34, -8, -50); c.quadraticCurveTo(0, -56, 9, -49); c.quadraticCurveTo(17, -30, 14, 0); c.quadraticCurveTo(0, 4, -14, 0); c.closePath(); c.fill();
+  c.strokeStyle = '#6c7482'; c.lineWidth = 1.1; c.stroke();
+  c.strokeStyle = 'rgba(80,88,100,0.45)'; c.beginPath(); c.moveTo(-4, -40); c.lineTo(2, -30); c.lineTo(-2, -20); c.stroke();
+  glanz(c, -6, -40, 3, 8, 0.1, 0.45);
+  c.restore();
+}
+function zeichneAltkanone(c) {         // alte, grün angelaufene Kanone
+  c.fillStyle = '#7a4a26'; rundRechteck(c, -26, -18, 46, 18, 4); c.fill();
+  c.fillStyle = '#5c3a1e'; kreis(c, -16, -2, 9); c.fill(); kreis(c, 12, -2, 9); c.fill();
+  c.fillStyle = '#8a5528'; kreis(c, -16, -2, 4); c.fill(); kreis(c, 12, -2, 4); c.fill();
+  c.save(); c.translate(-2, -22); c.rotate(-0.25);
+  c.fillStyle = verlauf(c, 'altrohr', (g) => linVerlauf(g, 0, -10, 0, 10, [[0, '#7d8a6a'], [1, '#3e4a35']]));
+  rundRechteck(c, -40, -9, 62, 18, 9); c.fill();
+  c.fillStyle = '#55603f'; kreis(c, -40, 0, 10); c.fill(); c.fillStyle = '#1d2216'; kreis(c, -40, 0, 5); c.fill();
+  c.fillStyle = '#9aa585'; c.fillRect(-20, -9, 4, 18); c.fillRect(4, -9, 4, 18);
+  glanz(c, -10, -4, 16, 2, 0, 0.35);
+  c.restore();
+  c.fillStyle = '#2b2733'; for (const [x, y] of [[26, -4], [34, -2], [30, -12]]) { kreis(c, x, y, 5.5); c.fill(); }
+}
+function zeichneFahne(c, t) {          // Fahnenmast mit Piratenflagge
+  c.fillStyle = '#7a4a26'; rundRechteck(c, -3, -120, 6, 120, 3); c.fill();
+  c.fillStyle = '#ffc928'; kreis(c, 0, -122, 4.5); c.fill();
+  const w = (k) => Math.sin(t * 5 + k * 1.3) * 4;
+  c.fillStyle = '#2e2736';
+  c.beginPath(); c.moveTo(3, -116); c.quadraticCurveTo(24, -116 + w(1), 48, -112 + w(2)); c.lineTo(48, -80 + w(2)); c.quadraticCurveTo(24, -84 + w(1), 3, -84); c.closePath(); c.fill();
+  const mx = 26, my = -99 + w(1) * 0.6;
+  c.fillStyle = '#fffaf0'; kreis(c, mx, my - 2, 6.5); c.fill(); rundRechteck(c, mx - 4, my + 2, 8, 5, 2); c.fill();
+  c.fillStyle = '#2e2736'; kreis(c, mx - 2.4, my - 2.5, 1.6); c.fill(); kreis(c, mx + 2.4, my - 2.5, 1.6); c.fill();
+  c.strokeStyle = '#fffaf0'; c.lineWidth = 2; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(mx - 10, my + 5); c.lineTo(mx + 10, my + 12); c.moveTo(mx + 10, my + 5); c.lineTo(mx - 10, my + 12); c.stroke();
+}
+function zeichneBusch(c, d) {
+  const r = zufallsGen(d.seed + 3);
+  c.save(); c.scale(d.s, d.s);
+  for (let k = 0; k < 5; k++) {
+    const x = (k - 2) * 9 + (r() - 0.5) * 6, y = -8 - (2 - Math.abs(k - 2)) * 4 - r() * 6, g = 12 + r() * 5;
+    c.fillStyle = k % 2 ? '#3fae4f' : '#4cc15c'; kreis(c, x, y, g); c.fill();
+  }
+  c.fillStyle = '#ef5a48'; for (let k = 0; k < 4; k++) { kreis(c, (r() - 0.5) * 32, -10 - r() * 16, 2.6); c.fill(); }
+  glanz(c, -10, -22, 6, 3, -0.4, 0.35);
+  c.restore();
+}
+function zeichneTeich(t) {             // flacher Teich mit Seerosen (man kann nicht hindurch)
+  const p = WELT_INSEL.teich;
+  ctx.save(); ctx.translate(p.x, p.y);
+  ctx.fillStyle = '#cf9a4f'; ellipse(ctx, 0, 6, p.rx + 6, p.ry + 6); ctx.fill();
+  ctx.fillStyle = verlauf(ctx, 'teich', (g) => radVerlauf(g, -30, -20, 10, 0, 0, p.rx, [[0, '#7fe0f2'], [1, '#2f9ad8']]));
+  ellipse(ctx, 0, 0, p.rx, p.ry); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 3; ellipse(ctx, 0, 0, p.rx - 6, p.ry - 5); ctx.stroke();
+  for (const [x, y, g] of [[-60, 10, 14], [40, -20, 12], [70, 28, 10], [-20, -34, 9]]) {
+    ctx.fillStyle = '#3fae4f'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, g, 0.4, TAU - 0.2); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = '#ff9ac8'; kreis(ctx, 42, -22, 4); ctx.fill(); kreis(ctx, -58, 8, 3.5); ctx.fill();
+  const ph = (t * 0.5) % 1;
+  ctx.strokeStyle = `rgba(255,255,255,${(0.5 * (1 - ph)).toFixed(2)})`; ctx.lineWidth = 2; ellipse(ctx, -10, 5, 10 + ph * 40, (10 + ph * 40) * 0.55); ctx.stroke();
+  ctx.restore();
+}
+// Entdeckter Treibsand: dunkler, nasser Sand, der langsam strudelt und blubbert
+function zeichneTreibsand(v, t) {
+  WELT_INSEL.treibsand.forEach((ts, k) => {
+    if (!v.insel.sandEntdeckt[k]) return;
+    ctx.save(); ctx.translate(ts.x, ts.y); ctx.scale(1, ts.ry / ts.rx);
+    ctx.fillStyle = verlauf(ctx, 'treibsand', (g) => radVerlauf(g, 0, 0, 0, 0, 0, 1, [[0, '#9b6a33'], [0.65, '#b98547'], [1, 'rgba(205,160,95,0)']]));
+    ctx.save(); ctx.scale(ts.rx * 1.15, ts.rx * 1.15); kreis(ctx, 0, 0, 1); ctx.fill(); ctx.restore();
+    ctx.strokeStyle = 'rgba(90,55,20,0.35)'; ctx.lineWidth = 3;
+    for (let n = 0; n < 3; n++) { const r = ts.rx * (0.28 + n * 0.22), w = t * (0.6 + n * 0.2) + n; ctx.beginPath(); ctx.arc(0, 0, r, w, w + 2.2); ctx.stroke(); }
+    ctx.restore();
+    for (let n = 0; n < 4; n++) {
+      const ph = (t * 0.7 + n * 0.27 + k * 0.13) % 1, bx = ts.x + Math.sin(n * 2.3 + k) * ts.rx * 0.5, by = ts.y + Math.cos(n * 1.7 + k) * ts.ry * 0.4;
+      ctx.strokeStyle = `rgba(255,240,210,${(0.7 * (1 - ph)).toFixed(2)})`; ctx.lineWidth = 1.5; kreis(ctx, bx, by, 2 + ph * 5); ctx.stroke();
+    }
+  });
+}
+// Gegrabene Löcher mit Sandhaufen
+function zeichneLoecher(v) {
+  for (const l of v.insel.loecher) {
+    ctx.save(); ctx.translate(l.x, l.y);
+    ctx.fillStyle = '#e2b56c'; ellipse(ctx, 15, 4, 16, 8); ctx.fill();
+    ctx.fillStyle = '#f2cd86'; ellipse(ctx, 13, 1, 11, 5); ctx.fill();
+    ctx.fillStyle = '#8a5a2a'; ellipse(ctx, 0, 0, 18, 9.5); ctx.fill();
+    ctx.fillStyle = '#5c3a1a'; ellipse(ctx, 0, 1.5, 12.5, 5.5); ctx.fill();
+    ctx.restore();
+  }
+}
+function zeichneSchatztruhe(c, t, k) {  // offene Truhe voller Gold
+  c.fillStyle = '#8a5528'; rundRechteck(c, -24, -52, 48, 20, 6); c.fill();            // aufgeklappter Deckel (hinten)
+  c.fillStyle = '#ffc928'; c.fillRect(-3, -52, 6, 20);
+  c.fillStyle = '#ffd84a'; c.beginPath(); c.moveTo(-21, -25); c.quadraticCurveTo(0, -42, 21, -25); c.closePath(); c.fill();
+  for (const [x, y] of [[-12, -30], [-3, -35], [7, -33], [14, -28], [-6, -27]]) { c.fillStyle = '#f2b01e'; kreis(c, x, y, 3.4); c.fill(); glanz(c, x - 1, y - 1, 1.2, 0.8, 0, 0.7); }
+  c.fillStyle = '#4de0ff'; c.beginPath(); c.moveTo(2, -42); c.lineTo(6, -37); c.lineTo(2, -32); c.lineTo(-2, -37); c.closePath(); c.fill();
+  c.fillStyle = '#6a381b'; rundRechteck(c, -24, -26, 48, 26, 5); c.fill();
+  c.fillStyle = verlauf(c, 'truhe', (g) => linVerlauf(g, 0, -26, 0, 0, [[0, '#c27a3d'], [1, '#85471f']]));
+  rundRechteck(c, -23, -25, 46, 23, 4); c.fill();
+  c.fillStyle = '#ffc928'; c.fillRect(-23, -16, 46, 4); c.fillRect(-3, -25, 6, 23);
+  glanz(c, -14, -22, 6, 1.5, 0, 0.4);
+  const f = (t * 0.8 + k * 0.33) % 1;
+  if (f < 0.25) { const g = Math.sin((f / 0.25) * Math.PI) * 7; c.fillStyle = '#fff'; sternPfad(c, 12, -42, g, g * 0.25, 0, 4); c.fill(); }
+}
+// Geweckte Krabbe: buddelt sich aus dem Sand (und später wieder ein)
+function zeichneWildeKrabbe(c, k, t) {
+  const raus = clamp(k.t / KRABBE_RAUS, 0, 1), weg = clamp((k.t - k.leben) / KRABBE_WEG, 0, 1), sicht = Math.min(raus, 1 - weg);
+  if (k.t < 0) return;
+  c.fillStyle = 'rgba(160,110,50,0.35)'; ellipse(c, 0, 2, 20, 7); c.fill();
+  if (sicht <= 0) return;
+  c.save();
+  c.beginPath(); c.rect(-44, -70, 88, 72); c.clip();      // unter dem Sand unsichtbar
+  c.translate(0, (1 - sicht) * 28);
+  zeichneKrabbe(c, t + k.id, true, 1.05, Math.hypot(k.vx, k.vy) > 20);
+  c.restore();
+}
+// Schaufel des Gräbers (beim Graben sticht sie in den Sand)
+function zeichneSchaufel(c, a, grab, t, tief) {
+  const seite = a.richtung === 'links' ? -1 : 1;
+  c.save(); c.translate(seite * 15, -(a.hoehe || 0) + tief);
+  if (grab > 0) { const p = (t * 3.2) % 1; c.translate(seite * 5, -4 - Math.sin(p * Math.PI) * 10); c.rotate(seite * (0.55 + Math.sin(p * TAU) * 0.35)); }
+  else c.rotate(seite * 0.25);
+  c.fillStyle = '#8a5528'; rundRechteck(c, -2, -40, 4, 36, 2); c.fill();
+  c.fillStyle = '#5c3a1e'; rundRechteck(c, -6, -44, 12, 5, 2.5); c.fill();
+  c.fillStyle = verlauf(c, 'schaufelblatt', (g) => linVerlauf(g, -7, 0, 7, 0, [[0, '#d9dde6'], [1, '#8f97a6']]));
+  c.beginPath(); c.moveTo(-7, -6); c.lineTo(7, -6); c.lineTo(6, 6); c.quadraticCurveTo(0, 12, -6, 6); c.closePath(); c.fill();
+  glanz(c, -2.5, -2, 1.5, 4, 0, 0.6);
+  c.restore();
+}
+// Kleine Karte in den Händen des Kartenlesers (sieht auch der Partner)
+function zeichneKarteInHand(c, a) {
+  if (a.richtung === 'hinten') return;
+  c.save(); c.translate(0, -24 - (a.hoehe || 0)); c.rotate(-0.08);
+  c.fillStyle = '#f3e2b8'; rundRechteck(c, -13, -9, 26, 17, 2); c.fill();
+  c.strokeStyle = '#c9a46a'; c.lineWidth = 1; c.stroke();
+  c.strokeStyle = '#8a5a2a'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-8, 2); c.quadraticCurveTo(-2, -6, 6, -1); c.stroke();
+  c.strokeStyle = '#e2462f'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(3, -5); c.lineTo(8, 0); c.moveTo(8, -5); c.lineTo(3, 0); c.stroke();
+  c.restore();
+}
+function zeichneSchattenInsel(v, t, s) {
+  for (const d of WELT_INSEL.deko) {
+    if (!imBild(d, s)) continue;
+    switch (d.typ) {
+      case 'palme': weicherSchatten(ctx, d.x + d.h * 0.3 + d.neig * d.h, d.y + 4, 52, 19, 0.2); weicherSchatten(ctx, d.x + 2, d.y + 1, 15, 6, 0.3); break;
+      case 'fels': weicherSchatten(ctx, d.x + 6 * d.s, d.y - 4 * d.s, 36 * d.s, 15 * d.s, 0.32); break;
+      case 'totenkopf': weicherSchatten(ctx, d.x + 14, d.y - 8, 94, 30, 0.32); break;
+      case 'huette': weicherSchatten(ctx, d.x + 16, d.y - 18, 104, 40, 0.3); break;
+      case 'wrack': weicherSchatten(ctx, d.x + 8, d.y + 4, 120, 46, 0.25); break;
+      case 'stein': weicherSchatten(ctx, d.x + 4, d.y + 1, 16 * d.s, 6 * d.s, 0.3); break;
+      case 'altkanone': weicherSchatten(ctx, d.x + 4, d.y, 40, 12, 0.3); break;
+      case 'busch': weicherSchatten(ctx, d.x + 4, d.y, 28 * d.s, 10 * d.s, 0.28); break;
+      case 'fahne': case 'schild': case 'fackel': weicherSchatten(ctx, d.x + 4, d.y + 1, 11, 4.5, 0.3); break;
+    }
+  }
+  WELT_INSEL.muenzen.forEach((m, k) => { if (!v.insel.muenzenWeg[k]) weicherSchatten(ctx, m.x, m.y + 1, 8.5, 3.6, 0.22); });
+  v.spieler.forEach((sp, i) => { if (sp.sand > 0) return; const h = Anim[i].hoehe; weicherSchatten(ctx, sp.x, sp.y + 1, (sp.ko ? 24 : 16) - h * 0.35, 6.5 - h * 0.12, 0.34 - h * 0.008); });
+  v.insel.krabben.forEach((k) => { if (k.t > KRABBE_RAUS * 0.5 && k.t < k.leben + KRABBE_WEG * 0.5) weicherSchatten(ctx, k.x + 2, k.y + 1, 19, 7, 0.3); });
+}
+function zeichneObjekteInsel(v, t, s) {
+  const liste = Grafik.liste, W = WELT_INSEL, I = v.insel;
+  liste.length = 0;
+  for (const d of W.deko) if (imBild(d, s)) liste.push(d);
+  W.muenzen.forEach((m, k) => { if (!I.muenzenWeg[k] && imBild(m, s)) liste.push({ typ: 'muenze', x: m.x, y: m.y, k }); });
+  W.schaetze.forEach((sc, k) => { if (I.schaetze[k] && imBild(sc, s)) liste.push({ typ: 'truhe', x: sc.x, y: sc.y + 6, k }); });
+  v.spieler.forEach((sp, i) => liste.push({ typ: 'figur', x: sp.x, y: sp.y + 0.5, i, sp }));
+  I.krabben.forEach((k) => liste.push({ typ: 'wildkrabbe', x: k.x, y: k.y, k }));
+  if (imBild(INSELSCHIFF, s)) {
+    const m = schiffPunkt(INSELSCHIFF, SCHIFF.mastA), r = schiffPunkt(INSELSCHIFF, SCHIFF.radA);
+    liste.push({ typ: 'mast', x: m.x, y: m.y }, { typ: 'rad', x: r.x, y: r.y });
+  }
+  liste.sort((a, b) => a.y - b.y);
+  const graeber = v.rollenFest && v.rollenFest.graeber !== undefined ? v.rollenFest.graeber : -1;
+  const dahinter = (o, h, b) => v.spieler.some((sp) => sp.y < o.y - 4 && sp.y > o.y - h && Math.abs(sp.x - o.x) < b);
+  for (const o of liste) {
+    ctx.save(); ctx.translate(o.x, o.y);
+    switch (o.typ) {
+      case 'figur': {
+        const sp = o.sp, a = Anim[o.i], profil = sp.profil || standardProfil(o.i), tief = sp.sand * 34;
+        if (a.flackern) ctx.globalAlpha = 0.45;
+        if (sp.sand > 0) {
+          // im Treibsand: die Figur sinkt ein, der untere Teil verschwindet im Sand
+          ctx.fillStyle = 'rgba(120,80,30,0.45)'; ellipse(ctx, 0, 1, 26, 10); ctx.fill();
+          ctx.save(); ctx.beginPath(); ctx.rect(-70, -160, 140, 161); ctx.clip();
+          ctx.translate(0, tief); Figur.zeichnen(ctx, profil, a);
+          ctx.restore();
+        } else Figur.zeichnen(ctx, profil, a);
+        if (o.i === graeber && !sp.ko && sp.sand <= 0) zeichneSchaufel(ctx, a, sp.grab, t, 0);
+        if (sp.karte && !sp.ko && sp.sand <= 0) zeichneKarteInHand(ctx, a);
+        break;
+      }
+      case 'muenze': zeichneMuenze(ctx, t, o.k + 50); break;
+      case 'truhe': zeichneSchatztruhe(ctx, t, o.k); break;
+      case 'wildkrabbe': zeichneWildeKrabbe(ctx, o.k, t); break;
+      case 'mast': zeichneMast(ctx, INSELSCHIFF, t, false); break;
+      case 'rad': zeichneSteuerrad(ctx, INSELSCHIFF, t); break;
+      case 'palme': { const tx = o.x + o.neig * o.h; zeichnePalme(ctx, o, t, v.spieler.some((sp) => sp.y < o.y - 4 && sp.y > o.y - o.h - 70 && Math.abs(sp.x - tx) < 78)); break; }
+      case 'fels': zeichneFels(ctx, o); break;
+      case 'totenkopf': if (dahinter(o, 150, 90)) ctx.globalAlpha = 0.5; zeichneTotenkopf(ctx, t); break;
+      case 'huette': if (dahinter(o, 160, 95)) ctx.globalAlpha = 0.5; zeichneHuette(ctx, t); break;
+      case 'wrack': zeichneWrack(ctx); break;
+      case 'stein': zeichneStein(ctx, o); break;
+      case 'altkanone': zeichneAltkanone(ctx); break;
+      case 'fahne': zeichneFahne(ctx, t); break;
+      case 'busch': zeichneBusch(ctx, o); break;
+      case 'fackel': zeichneFackel(ctx, t, o); break;
+      case 'schild': zeichneSchild(ctx, o); break;
+    }
+    ctx.restore();
+  }
+}
+// Leuchtender Bereich am Ende des Stegs, sobald alle Schätze gefunden sind
+function zeichneEinstiegLeuchten(e, t) {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = `rgba(255,220,90,${(0.22 + 0.14 * Math.sin(t * 4)).toFixed(2)})`;
+  rundRechteck(ctx, e.x - 8, e.y - 8, e.w + 16, e.h + 16, 14); ctx.fill();
+  ctx.restore();
+  const y = e.y - 30 + Math.sin(t * 4) * 6;
+  ctx.fillStyle = '#ffd84a'; ctx.strokeStyle = '#8a5a00'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(e.x + e.w / 2, y + 18); ctx.lineTo(e.x + e.w / 2 - 14, y); ctx.lineTo(e.x + e.w / 2 - 5, y); ctx.lineTo(e.x + e.w / 2 - 5, y - 14);
+  ctx.lineTo(e.x + e.w / 2 + 5, y - 14); ctx.lineTo(e.x + e.w / 2 + 5, y); ctx.lineTo(e.x + e.w / 2 + 14, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+}
+// Grabe-Geräusche, Sandkörner beim Graben und im Treibsand (rein optisch, jeder PC für sich)
+let schaufelTon = 0;
+function inselEffekteLokal(v, dt) {
+  schaufelTon -= dt;
+  v.spieler.forEach((sp, i) => {
+    if (sp.grab > 0.02 && !sp.ko) {
+      const seite = Anim[i].richtung === 'links' ? -1 : 1;
+      if (Math.random() < dt * 14) Partikel.sand(sp.x + seite * 22, sp.y + 4, 2);
+      if (schaufelTon <= 0) { schaufelTon = 0.34; Sound.spiele('schaufel'); }
+    }
+    if (sp.sand > 0 && Math.random() < dt * 10) Partikel.sand(sp.x + (Math.random() - 0.5) * 30, sp.y + 2, 1);
+  });
+}
+
+/* ── Die Schatzkarte (nur für den Kartenleser, Taste K) ──
+   Eine grobe, handgezeichnete Skizze: Küste, Landmarken, Treibsand und drei X.
+   Die Figuren sind NICHT eingezeichnet – wo man gerade steht, muss man selbst herausfinden. */
+const Schatzkarte = { cv: null, schluessel: '', offenSeit: 0 };
+function schatzkarteMalen(pw, ph, schaetze) {
+  const cv = document.createElement('canvas'), d = dpr;
+  cv.width = Math.round(pw * d); cv.height = Math.round(ph * d);
+  const c = cv.getContext('2d'); c.scale(d, d);
+  const r = zufallsGen(1234), wackel = (a) => (r() - 0.5) * a;
+  const TINTE = '#6b4423', I = WELT_INSEL;
+  // Pergament mit ausgefranstem Rand
+  const rand = [], N = 46;
+  for (let i = 0; i < N; i++) {
+    const p = i / N, u = 2 * (pw + ph);
+    let s = p * u, x, y;
+    if (s < pw) { x = s; y = 0; } else if ((s -= pw) < ph) { x = pw; y = s; } else if ((s -= ph) < pw) { x = pw - s; y = ph; } else { s -= pw; x = 0; y = ph - s; }
+    rand.push([clamp(x + wackel(10), 4, pw - 4), clamp(y + wackel(10), 4, ph - 4)]);
+  }
+  c.beginPath(); rand.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath();
+  c.save(); c.shadowColor = 'rgba(20,8,40,0.55)'; c.shadowBlur = 24; c.shadowOffsetY = 10;
+  c.fillStyle = radVerlauf(c, pw * 0.45, ph * 0.4, 20, pw / 2, ph / 2, Math.max(pw, ph) * 0.7, [[0, '#f8ecc8'], [0.7, '#ecd59e'], [1, '#c99a5a']]);
+  c.fill(); c.restore();
+  c.save(); c.clip();
+  for (let i = 0; i < 14; i++) { c.fillStyle = `rgba(150,100,40,${(0.04 + r() * 0.05).toFixed(2)})`; kreis(c, r() * pw, r() * ph, 10 + r() * 40); c.fill(); }   // Flecken
+  // Insel in den Rahmen einpassen
+  const xs = I.insel.map((q) => q[0]), ys = I.insel.map((q) => q[1]);
+  const bx0 = Math.min(...xs) - 70, bx1 = Math.max(...xs) + 70, by0 = Math.min(...ys) - 50, by1 = 1990;
+  const sk = Math.min((pw - 50) / (bx1 - bx0), (ph - 96) / (by1 - by0));
+  const ox = (pw - (bx1 - bx0) * sk) / 2 - bx0 * sk, oy = 52 - by0 * sk;
+  const P = (x, y) => [ox + x * sk, oy + y * sk];
+  // Wasser: kleine Wellenstriche
+  c.strokeStyle = 'rgba(70,120,150,0.35)'; c.lineWidth = 1.4; c.lineCap = 'round';
+  for (let i = 0; i < 40; i++) {
+    const x = r() * pw, y = 40 + r() * (ph - 60);
+    if (polygonAbstand(I.insel, (x - ox) / sk, (y - oy) / sk).d > -40) continue;
+    c.beginPath(); c.moveTo(x - 8, y); c.quadraticCurveTo(x - 4, y - 4, x, y); c.quadraticCurveTo(x + 4, y + 4, x + 8, y); c.stroke();
+  }
+  // Küste (wackelige Tuschelinie, innen etwas Sandfarbe)
+  c.beginPath(); I.insel.forEach(([x, y], i) => { const [px, py] = P(x, y); if (i) c.lineTo(px + wackel(1.6), py + wackel(1.6)); else c.moveTo(px, py); }); c.closePath();
+  c.fillStyle = 'rgba(232,196,120,0.55)'; c.fill();
+  c.strokeStyle = TINTE; c.lineWidth = 2.4; c.lineJoin = 'round'; c.stroke();
+  c.strokeStyle = 'rgba(107,68,35,0.35)'; c.lineWidth = 1; c.save(); c.translate(3, 4); c.stroke(); c.restore();
+  // Steg und Schiff
+  const st = I.steg, [sx0, sy0] = P(st.x, st.y), [sx1, sy1] = P(st.x + st.w, st.y + st.h);
+  c.strokeStyle = TINTE; c.lineWidth = 1.6; c.strokeRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+  for (let y = sy0 + 4; y < sy1; y += 5) { c.beginPath(); c.moveTo(sx0, y); c.lineTo(sx1, y); c.stroke(); }
+  const [schx, schy] = P(I.schiffDeko.x, I.schiffDeko.y);
+  c.beginPath(); c.moveTo(schx - 7, schy - 16); c.quadraticCurveTo(schx, schy - 24, schx + 7, schy - 16); c.lineTo(schx + 7, schy + 14); c.quadraticCurveTo(schx, schy + 18, schx - 7, schy + 14); c.closePath(); c.stroke();
+  c.beginPath(); c.moveTo(schx, schy - 10); c.lineTo(schx, schy - 30); c.lineTo(schx + 10, schy - 24); c.lineTo(schx, schy - 20); c.stroke();
+  // gestrichelte Wege
+  c.save(); c.setLineDash([5, 6]); c.strokeStyle = 'rgba(160,60,30,0.75)'; c.lineWidth = 2;
+  for (const weg of I.kartenwege) {
+    c.beginPath();
+    weg.forEach(([x, y], i) => {
+      const [px, py] = P(x, y);
+      if (!i) { c.moveTo(px, py); return; }
+      const [qx, qy] = P(weg[i - 1][0], weg[i - 1][1]);
+      c.quadraticCurveTo((px + qx) / 2 + wackel(10), (py + qy) / 2 + wackel(10), px, py);
+    });
+    c.stroke();
+  }
+  c.restore();
+  // Treibsand: punktierte Ellipsen mit Warnung
+  c.font = `italic 800 ${Math.round(10 + sk * 12)}px Georgia, "Times New Roman", serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const ts of I.treibsand) {
+    const [px, py] = P(ts.x, ts.y);
+    c.fillStyle = 'rgba(150,95,40,0.28)'; ellipse(c, px, py, ts.rx * sk, ts.ry * sk); c.fill();
+    c.save(); c.setLineDash([2, 4]); c.strokeStyle = '#8a4b1c'; c.lineWidth = 1.6; ellipse(c, px, py, ts.rx * sk, ts.ry * sk); c.stroke(); c.restore();
+    c.strokeStyle = 'rgba(138,75,28,0.7)'; c.lineWidth = 1.2; c.beginPath(); c.arc(px, py, ts.ry * sk * 0.45, 0, 4.4); c.stroke();
+    c.fillStyle = '#8a3b1c'; c.fillText('Treibsand!', px, py - ts.ry * sk - 8);
+  }
+  // Landmarken als kleine Tusche-Symbole
+  c.strokeStyle = TINTE; c.fillStyle = TINTE; c.lineWidth = 1.8;
+  const g = Math.max(0.75, sk * 4.2);
+  const symbol = (typ, px, py) => {
+    c.save(); c.translate(px, py); c.scale(g, g); c.lineWidth = 1.8 / g;
+    switch (typ) {
+      case 'palme':
+        c.beginPath(); c.moveTo(0, 6); c.quadraticCurveTo(1, 0, 0, -6); c.stroke();
+        for (const w of [-2.6, -1.9, -1.2, -0.5]) { c.beginPath(); c.moveTo(0, -6); c.quadraticCurveTo(Math.cos(w) * 4, -6 + Math.sin(w) * 4 - 2, Math.cos(w) * 7, -6 + Math.sin(w) * 5 + 2); c.stroke(); }
+        break;
+      case 'totenkopf':
+        c.beginPath(); c.arc(0, -2, 7, Math.PI * 0.85, Math.PI * 2.15); c.lineTo(4, 5); c.lineTo(-4, 5); c.closePath(); c.stroke();
+        kreis(c, -2.6, -2, 1.6); c.fill(); kreis(c, 2.6, -2, 1.6); c.fill(); break;
+      case 'huette':
+        c.strokeRect(-6, -3, 12, 9); c.beginPath(); c.moveTo(-8, -3); c.lineTo(0, -10); c.lineTo(8, -3); c.stroke(); c.strokeRect(-2, 1, 4, 5); break;
+      case 'wrack':
+        c.beginPath(); c.moveTo(-9, 2); c.quadraticCurveTo(0, 8, 9, 0); c.lineTo(6, -2); c.lineTo(-7, 0); c.closePath(); c.stroke();
+        c.beginPath(); c.moveTo(1, -1); c.lineTo(6, -10); c.stroke(); break;
+      case 'steinkreis':
+        for (let k = 0; k < 7; k++) { const w = (k / 7) * TAU; kreis(c, Math.cos(w) * 8, Math.sin(w) * 5, 1.6); c.fill(); }
+        break;
+      case 'teich':
+        c.save(); c.fillStyle = 'rgba(90,160,200,0.45)'; ellipse(c, 0, 0, 10, 6); c.fill(); c.restore(); ellipse(c, 0, 0, 10, 6); c.stroke();
+        c.beginPath(); c.moveTo(-5, 0); c.quadraticCurveTo(-2.5, -2, 0, 0); c.quadraticCurveTo(2.5, 2, 5, 0); c.stroke(); break;
+      case 'kanone':
+        c.beginPath(); c.moveTo(-8, 0); c.lineTo(5, -4); c.lineTo(6, -1); c.lineTo(-7, 3); c.closePath(); c.stroke(); kreis(c, -1, 4, 2.5); c.stroke(); break;
+      case 'fahne':
+        c.beginPath(); c.moveTo(0, 7); c.lineTo(0, -9); c.stroke(); c.beginPath(); c.moveTo(0, -9); c.lineTo(8, -6); c.lineTo(0, -3); c.closePath(); c.fill(); break;
+      case 'fels':
+        c.beginPath(); c.moveTo(-6, 3); c.quadraticCurveTo(-5, -5, 0, -5); c.quadraticCurveTo(6, -4, 6, 3); c.closePath(); c.stroke(); break;
+    }
+    c.restore();
+  };
+  for (const d of I.deko) {
+    if (d.typ === 'palme') { const [px, py] = P(d.x, d.y); symbol('palme', px, py); }
+    else if (d.typ === 'fels') { const [px, py] = P(d.x, d.y); symbol('fels', px, py); }
+  }
+  c.font = `italic 700 ${Math.round(9 + sk * 11)}px Georgia, "Times New Roman", serif`;
+  for (const l of I.landmarken) {
+    const [px, py] = P(l.x, l.y);
+    if (l.typ !== 'palmen') symbol(l.typ, px, py);
+    c.fillStyle = TINTE; c.fillText(l.name, px, py + (l.typ === 'teich' ? 0 : 16 + g * 4));
+  }
+  // Die drei X (gefundene Schätze bekommen einen grünen Haken)
+  I.schaetze.forEach((sc, k) => {
+    const [px, py] = P(sc.x, sc.y), x = Math.max(7, sk * 70);
+    c.save(); c.translate(px, py); c.rotate(wackel(0.3));
+    c.strokeStyle = schaetze[k] ? 'rgba(200,40,30,0.35)' : '#d2321f'; c.lineWidth = 4; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-x, -x); c.lineTo(x, x); c.moveTo(x, -x); c.lineTo(-x, x); c.stroke();
+    if (schaetze[k]) { c.strokeStyle = '#2d9a49'; c.lineWidth = 4; c.beginPath(); c.moveTo(-x * 0.9, 0); c.lineTo(-x * 0.2, x * 0.7); c.lineTo(x * 1.1, -x * 0.9); c.stroke(); }
+    c.restore();
+  });
+  // Titel, Kompass, Legende
+  c.fillStyle = TINTE; c.textAlign = 'center';
+  c.font = `italic 900 ${Math.round(16 + pw * 0.022)}px Georgia, "Times New Roman", serif`;
+  c.fillText('Schatzkarte der Pirateninsel', pw / 2, 28);
+  const kx = pw - 46, ky = ph - 52;
+  c.strokeStyle = TINTE; c.lineWidth = 1.5; kreis(c, kx, ky, 18); c.stroke();
+  c.beginPath(); c.moveTo(kx, ky - 24); c.lineTo(kx + 6, ky); c.lineTo(kx, ky + 24); c.lineTo(kx - 6, ky); c.closePath(); c.stroke();
+  c.beginPath(); c.moveTo(kx, ky - 24); c.lineTo(kx + 6, ky); c.lineTo(kx - 6, ky); c.closePath(); c.fill();
+  c.font = `900 13px Georgia, serif`; c.fillText('N', kx, ky - 32);
+  c.textAlign = 'left'; c.font = `italic 700 13px Georgia, "Times New Roman", serif`;
+  c.fillStyle = '#d2321f'; c.fillText('✕', 16, ph - 40); c.fillStyle = TINTE; c.fillText('= Schatz', 32, ph - 40);
+  c.fillText('Treibsand – nicht betreten!', 16, ph - 22);
+  c.textAlign = 'center'; c.font = `800 12px ${SCHRIFT}`; c.fillStyle = 'rgba(107,68,35,0.8)';
+  c.fillText('K: Karte schließen', pw / 2, ph - 14);
+  c.restore();
+  return cv;
+}
+function zeichneSchatzkarte(v) {
+  // rechts neben der Bildmitte, damit die Figuren (in der Mitte) und das HUD (links) sichtbar bleiben
+  const W = Kamera.breite, H = Kamera.hoehe;
+  const pw = Math.round(Math.min(W * 0.42, (H - 170) * 1.25, 760)), ph = Math.round(pw / 1.25);
+  const key = pw + '|' + dpr + '|' + v.insel.schaetze.join('');
+  if (Schatzkarte.schluessel !== key) { Schatzkarte.cv = schatzkarteMalen(pw, ph, v.insel.schaetze); Schatzkarte.schluessel = key; }
+  const auf = clamp((performance.now() - Schatzkarte.offenSeit) / 220, 0, 1), sk = 0.9 + 0.1 * easeOutBack(auf);
+  ctx.save(); ctx.globalAlpha = auf;
+  ctx.translate(W - 18 - pw / 2, Math.max(64 + ph / 2, H / 2 + 10)); ctx.rotate(0.012); ctx.scale(sk, sk);
+  ctx.drawImage(Schatzkarte.cv, -pw / 2, -ph / 2, pw, ph);
+  ctx.restore();
+}
+
+function bildZeichnenInsel(v, jetzt, dt) {
+  const W = Kamera.breite, H = Kamera.hoehe, z = Kamera.zoom, t = jetzt / 1000, I = WELT_INSEL;
+  ctx.setTransform(z * dpr, 0, 0, z * dpr, (W / 2 - Kamera.x * z + Kamera.sx) * dpr, (H / 2 - Kamera.y * z + Kamera.sy) * dpr);
+  const s = { x0: Kamera.x - (W / 2 + 40) / z, y0: Kamera.y - (H / 2 + 40) / z, x1: Kamera.x + (W / 2 + 40) / z, y1: Kamera.y + (H / 2 + 40) / z };
+  zeichneTeppich(s);
+  zeichneRiesenListe(RIESEN_INSEL, s);
+  zeichneWanne(s, t, I);
+  zeichneInsel(t, Grafik.schatzinselPfad, I.mitte, 'sand-schatzinsel');
+  zeichneTeich(t);
+  zeichneBoden(s, t, I.boden);
+  zeichneTreibsand(v, t);
+  zeichneLoecher(v);
+  zeichneSteg(I.steg);
+  zeichneSchiffRumpf(ctx, INSELSCHIFF, t);
+  if (v.insel.fertig) zeichneEinstiegLeuchten(I.einstieg, t);
+  zeichneLichter(t, I.lichter);
+  zeichneSpuren(jetzt);
+  zeichneSchattenInsel(v, t, s);
+  zeichneMarkierungenBoden(v, t);
+  Partikel.zeichnenUnten(ctx);
+  zeichneObjekteInsel(v, t, s);
+  Partikel.zeichnen(ctx);
+  zeichneMarkierungsNadeln(v, t);
+  zeichneGluehwuermchen(t, 300, 300, 2000, 1300, 18);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  zeichneVignette();
+  zeichneSchilderInfo(v, dt, I.schilder);
+  zeichneNamenUndBlasen(v, t);
+  zeichneMarkierungsPfeile(v);
+  Partikel.zeichneTexte(ctx);
+  if (App.karteOffen && meineRolleInAnsicht(v) === 'karte') zeichneSchatzkarte(v);
+  zeichneBlende(v);
+}
+
+/* ════ Abschnitt 4: die Riesenkrake ════ */
+const RIESEN_KRAKE = [
+  { typ: 'klotz', x: -320, y: 500, g: 280, farbe: '#8d5bd8', buchstabe: 'K', r: 400 },
+  { typ: 'stift', x: 2450, y: 180, rot: 1.62, g: 1000, farbe: '#ea4b3c', r: 1100 },
+  { typ: 'murmel', x: -220, y: 1500, g: 62, farbe: '#ffc928', r: 120 },
+  { typ: 'socke', x: 2350, y: 1300, rot: 1.5, g: 800, r: 900 },
+  { typ: 'auto', x: 1100, y: 2200, rot: -0.05, g: 300, farbe: '#3fb950', r: 340 },
+];
+const krakeFarbe = (phase) => (phase <= 1 ? '#b05bd6' : phase === 2 ? '#c94fb8' : '#d9466f');   // je wütender, desto röter
+// Der Krakenkopf ragt aus dem Wasser; die Augen folgen dem Schiff
+function zeichneKrakeKopf(c, K, t, ziel) {
+  const z = K.zustand, kt = K.t;
+  let auf = 1, wackeln = 0;
+  if (z === 'auftauchen') auf = easeOutBack(clamp(kt / KRAKE.auftauchen, 0, 1));
+  else if (z === 'wut') { wackeln = Math.sin(kt * 40) * 7 * (1 - clamp(kt / KRAKE.wut, 0, 1)); auf = kt < 1.5 ? 1 : 1 - clamp((kt - 1.5) / 1.0, 0, 0.8); }
+  else if (z === 'besiegt') auf = 1 - clamp(kt / KRAKE.besiegt, 0, 1);
+  const farbe = krakeFarbe(K.phase), dunkler = dunkel(farbe, 0.45);
+  c.save(); c.translate(wackeln, 0);
+  // Wasserring und Tentakel-Stummel rundherum
+  c.strokeStyle = `rgba(255,255,255,${(0.55 * Math.max(auf, 0.3)).toFixed(2)})`; c.lineWidth = 6; ellipse(c, 0, 12, 180, 64); c.stroke();
+  if (auf > 0.05) {
+    for (let k = 0; k < 6; k++) {
+      const w = Math.PI * (0.06 + k * 0.176), dx = Math.cos(w), dy = Math.sin(w) * 0.4, wl = Math.sin(t * 2 + k) * 10;
+      c.strokeStyle = farbe; c.lineWidth = 22 * auf; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(dx * 120, 10 + dy * 60); c.quadraticCurveTo(dx * 175 + wl, 14 + dy * 90, dx * 205, 18 + dy * 110 - wl * 0.5); c.stroke();
+    }
+  }
+  c.save(); c.beginPath(); c.rect(-280, -420, 560, 434); c.clip();      // was unter Wasser ist, sieht man nicht
+  c.translate(0, (1 - auf) * 260);
+  const atmen = Math.sin(t * 1.6) * 4;
+  c.fillStyle = verlauf(c, 'krake' + farbe, (g) => linVerlauf(g, -120, -250, 120, 0, [[0, hell(farbe, 0.35)], [0.5, farbe], [1, dunkel(farbe, 0.35)]]));
+  c.beginPath(); c.moveTo(-120, 12); c.bezierCurveTo(-140, -90, -112, -240 - atmen, 0, -248 - atmen); c.bezierCurveTo(112, -240 - atmen, 140, -90, 120, 12); c.quadraticCurveTo(0, 28, -120, 12); c.closePath(); c.fill();
+  c.strokeStyle = dunkler; c.lineWidth = 2; c.stroke();
+  if (K.blitz > 0) { c.fillStyle = `rgba(255,255,255,${(K.blitz * 0.9).toFixed(2)})`; c.fill(); }
+  c.fillStyle = rgba(hell(farbe, 0.45), 0.55);
+  for (const [x, y, r] of [[-60, -190, 12], [50, -205, 9], [-86, -120, 8], [82, -140, 10], [20, -228, 6], [-22, -160, 6]]) { kreis(c, x, y, r); c.fill(); }
+  glanz(c, -55, -200, 26, 12, -0.6, 0.45);
+  // Augen
+  const dx = ziel ? ziel.x : 0, dy = ziel ? ziel.y : 1, dl = Math.hypot(dx, dy) || 1;
+  for (const s of [-1, 1]) {
+    const ax = s * 48, ay = -98;
+    c.fillStyle = '#fffaf0'; ellipse(c, ax, ay, 32, 38); c.fill();
+    c.strokeStyle = dunkler; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = '#2b1a2e'; c.lineWidth = 5; c.lineCap = 'round';
+    if (z === 'besiegt') {                       // Spiralaugen: schwindelig
+      c.beginPath();
+      for (let k = 0; k <= 30; k++) { const w = k * 0.6 + t * 6 * s, r = k * 0.75; const px = ax + Math.cos(w) * r, py = ay + Math.sin(w) * r; if (k) c.lineTo(px, py); else c.moveTo(px, py); }
+      c.lineWidth = 3; c.stroke();
+    } else if (K.blitz > 0) {                    // zugekniffen: > <
+      c.beginPath(); c.moveTo(ax - s * 12, ay - 12); c.lineTo(ax + s * 10, ay); c.lineTo(ax - s * 12, ay + 12); c.stroke();
+    } else {
+      const px = (dx / dl) * 11, py = (dy / dl) * 11;
+      c.fillStyle = K.phase >= 3 ? '#7a1424' : '#2b1a2e'; kreis(c, ax + px, ay + py, 15); c.fill();
+      glanz(c, ax + px - 5, ay + py - 6, 4, 3, 0, 0.9);
+    }
+    // Augenbrauen: ab Phase 2 grimmig
+    const grimmig = K.phase >= 2 || z === 'wut';
+    c.strokeStyle = dunkler; c.lineWidth = 8;
+    c.beginPath(); c.moveTo(ax + s * 30, ay - (grimmig ? 52 : 46)); c.lineTo(ax - s * 24, ay - (grimmig ? 34 : 46)); c.stroke();
+  }
+  c.strokeStyle = dunkler; c.lineWidth = 6; c.lineCap = 'round';
+  c.beginPath(); c.arc(0, -22, 26, Math.PI * 1.18, Math.PI * 1.82); c.stroke();     // grimmiger Mund
+  c.restore();
+  c.restore();
+}
+// Tentakel als zulaufende Form mit Saugnäpfen; lokale x-Achse: Basis (zur Krake) → Spitze
+function tentakelPfad(c, L, B, wellen) {
+  const n = 18, oben = [], unten = [];
+  for (let i = 0; i <= n; i++) {
+    const p = i / n, x = -L / 2 + p * L, mitte = Math.sin(p * Math.PI * 1.5 + wellen) * 12 * p, br = (B / 2) * (1 - p * 0.78);
+    oben.push([x, mitte - br]); unten.push([x, mitte + br]);
+  }
+  c.beginPath(); c.moveTo(oben[0][0], oben[0][1]);
+  for (const [x, y] of oben) c.lineTo(x, y);
+  c.quadraticCurveTo(L / 2 + 22, (oben[n][1] + unten[n][1]) / 2 - 10, unten[n][0], unten[n][1]);   // eingerollte Spitze
+  for (let i = n; i >= 0; i--) c.lineTo(unten[i][0], unten[i][1]);
+  c.closePath();
+  return unten;
+}
+function zeichneTentakel(c, a, t, farbe) {
+  const L = KRAKE.laenge, B = KRAKE.breite;
+  let hoch = 0, alpha = 1, sk = 1;
+  if (a.zustand === 'schlag') { const p = clamp(a.t / KRAKE.fall, 0, 1); hoch = (1 - p * p) * 160; }
+  else if (a.zustand === 'zurueck') { const p = clamp(a.t / KRAKE.zurueck, 0, 1); alpha = 1 - p; sk = 1 - p * 0.3; }
+  c.save(); c.translate(a.x, a.y - hoch); c.rotate(a.w); c.scale(sk, sk); c.globalAlpha = alpha;
+  if (a.zustand === 'liegt' || a.zustand === 'zurueck') { c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 5; ellipse(c, 0, 0, L / 2 + 14, B / 2 + 10); c.stroke(); }
+  c.fillStyle = verlauf(c, 'tentakel' + farbe, (g) => linVerlauf(g, 0, -B / 2, 0, B / 2, [[0, hell(farbe, 0.3)], [0.55, farbe], [1, dunkel(farbe, 0.35)]]));
+  const unten = tentakelPfad(c, L, B, t * 2.2 + a.id);
+  c.fill();
+  c.strokeStyle = dunkel(farbe, 0.45); c.lineWidth = 2; c.stroke();
+  c.fillStyle = '#ffd6e6';
+  for (let i = 2; i < unten.length - 2; i += 2) { const [x, y] = unten[i], r = 6 * (1 - (i / unten.length) * 0.7); kreis(c, x, y - r * 0.9, r); c.fill(); }
+  glanz(c, -L / 4, -B / 4, L / 4, 4, 0, 0.3);
+  c.restore();
+}
+// Warnschatten: dunkler Fleck auf dem Wasser, Rand blinkt immer schneller
+function zeichneWarnschatten(c, a, t, nurRand) {
+  const p = clamp(a.t / a.warn, 0, 1), L = KRAKE.laenge, B = KRAKE.breite;
+  c.save(); c.translate(a.x, a.y); c.rotate(a.w);
+  if (!nurRand) {
+    c.globalAlpha = 0.25 + p * 0.4;
+    c.fillStyle = '#1a0f3a'; ellipse(c, 0, 0, (L / 2 + 10) * (0.55 + 0.45 * p), (B / 2 + 8) * (0.55 + 0.45 * p)); c.fill();
+  } else {
+    const blink = Math.sin(t * (8 + p * 22)) > 0;
+    c.strokeStyle = blink ? '#ff5a4a' : 'rgba(255,255,255,0.85)'; c.lineWidth = 4; c.setLineDash([14, 10]); c.lineDashOffset = -t * 40;
+    ellipse(c, 0, 0, L / 2 + 10, B / 2 + 8); c.stroke(); c.setLineDash([]);
+  }
+  c.restore();
+}
+// Leuchtende Schwachstelle eines liegenden Tentakels (Ring zeigt, wie lange sie noch da ist)
+function zeichneSchwachstelle(c, a, t) {
+  if (a.zustand !== 'liegt' || a.getroffen) return;
+  const p = schwachstelle(a), puls = 0.5 + 0.5 * Math.sin(t * 7 + a.id), r = 34 + puls * 12;
+  c.save(); c.globalCompositeOperation = 'lighter'; c.translate(p.x, p.y); c.scale(r, r * 0.8);
+  c.fillStyle = verlauf(c, 'schwach', (g) => radVerlauf(g, 0, 0, 0, 0, 0, 1, [[0, 'rgba(230,255,140,0.95)'], [0.35, 'rgba(160,255,120,0.55)'], [1, 'rgba(120,255,140,0)']]));
+  kreis(c, 0, 0, 1); c.fill();
+  c.restore();
+  c.fillStyle = '#f4ffb0'; kreis(c, p.x, p.y, 9 + puls * 2); c.fill();
+  const rest = 1 - clamp(a.t / a.liegen, 0, 1);
+  c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 3; c.beginPath(); c.arc(p.x, p.y, 24, -Math.PI / 2, -Math.PI / 2 + TAU * rest); c.stroke();
+}
+// Der goldene Schlüssel (auch für Siegerbildschirm und Spielkiste)
+function zeichneSchluessel(c, gr = 1) {
+  c.save(); c.scale(gr, gr);
+  c.fillStyle = verlauf(c, 'gold', (g) => linVerlauf(g, -40, -20, 40, 20, [[0, '#fff3a8'], [0.45, '#ffd23f'], [1, '#c98a0a']]));
+  c.strokeStyle = '#a86f00'; c.lineWidth = 2;
+  c.beginPath(); c.arc(-26, 0, 17, 0, TAU); c.moveTo(-18, 0); c.arc(-26, 0, 8, 0, TAU, true); c.fill('evenodd'); c.stroke();   // Ring
+  rundRechteck(c, -11, -5, 47, 10, 4); c.fill(); c.stroke();                                                                 // Schaft
+  c.beginPath(); c.moveTo(22, 4); c.lineTo(22, 16); c.lineTo(28, 16); c.lineTo(28, 10); c.lineTo(32, 10); c.lineTo(32, 16); c.lineTo(36, 16); c.lineTo(36, 4); c.closePath(); c.fill(); c.stroke();   // Bart
+  c.fillStyle = '#ef5a48'; kreis(c, -26, -12, 3.2); c.fill();                                                                 // kleiner Rubin
+  glanz(c, -32, -8, 6, 3, -0.6, 0.8); glanz(c, 8, -2.5, 12, 1.5, 0, 0.6);
+  c.restore();
+}
+function zeichneSeeSchluessel(c, t) {    // Schlüssel schwimmt glitzernd auf dem Wasser
+  const hub = Math.sin(t * 2.5) * 6;
+  c.save(); c.globalCompositeOperation = 'lighter';
+  c.fillStyle = verlauf(c, 'schluessel-licht', (g) => radVerlauf(g, 0, 0, 0, 0, 0, 1, [[0, 'rgba(255,230,120,0.7)'], [1, 'rgba(255,200,60,0)']]));
+  c.save(); c.scale(90, 50); kreis(c, 0, 0, 1); c.fill(); c.restore();
+  c.restore();
+  c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = 3; ellipse(c, 0, 0, 36 + Math.sin(t * 3) * 4, 13); c.stroke();
+  c.save(); c.translate(0, -34 - hub); c.rotate(Math.sin(t * 1.4) * 0.25); zeichneSchluessel(c, 1.3); c.restore();
+  const f = (t * 0.9) % 1;
+  if (f < 0.3) { const g = Math.sin((f / 0.3) * Math.PI) * 10; c.fillStyle = '#fff'; sternPfad(c, 22, -50 - hub, g, g * 0.25, 0, 4); c.fill(); }
+}
+Kamera.folgenKrake = function (v, dt, sofort) {
+  // Schiff und Krakenkopf (inkl. Kopf-Oberkante) sollen immer gemeinsam im Bild sein
+  const s = v.schiff, K = WELT_KRAKE.krake, kopfY = K.y - 130;
+  const zx = lerp(s.x, K.x, 0.4), zy = lerp(s.y, kopfY, 0.45);
+  const fit = Math.min(this.breite / (Math.abs(s.x - K.x) + 800), this.hoehe / (Math.abs(s.y - kopfY) + 700));
+  const ziel = Math.min(this.maxZoom() * 0.8, fit);
+  if (sofort) { this.x = zx; this.y = zy; this.zoom = ziel; return; }
+  this.zoom = glatt(this.zoom, ziel, 2, dt); this.x = glatt(this.x, zx, 3, dt); this.y = glatt(this.y, zy, 3, dt);
+};
+function bildZeichnenKrake(v, jetzt, dt) {
+  const W = Kamera.breite, H = Kamera.hoehe, z = Kamera.zoom, t = jetzt / 1000, S = WELT_KRAKE, K = v.krake, kk = S.krake;
+  ctx.setTransform(z * dpr, 0, 0, z * dpr, (W / 2 - Kamera.x * z + Kamera.sx) * dpr, (H / 2 - Kamera.y * z + Kamera.sy) * dpr);
+  const s = { x0: Kamera.x - (W / 2 + 40) / z, y0: Kamera.y - (H / 2 + 40) / z, x1: Kamera.x + (W / 2 + 40) / z, y1: Kamera.y + (H / 2 + 40) / z };
+  zeichneTeppich(s);
+  zeichneRiesenListe(RIESEN_KRAKE, s);
+  zeichneSeeWanne(s, t, S);
+  for (const fe of S.felsen) if (!fe.krake) {      // Schaumringe um die Felsen
+    ctx.strokeStyle = `rgba(255,255,255,${(0.45 + Math.sin(t * 2 + fe.x) * 0.15).toFixed(2)})`; ctx.lineWidth = 6;
+    ellipse(ctx, fe.x, fe.y + fe.r * 0.2, fe.r * 1.1, fe.r * 0.62); ctx.stroke();
+  }
+  const farbe = krakeFarbe(K.phase);
+  for (const a of v.angriffe) if (a.zustand === 'warn') zeichneWarnschatten(ctx, a, t, false);
+  for (const f of v.krakeFaesser) { ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2; ellipse(ctx, f.x, f.y + 2, 22 + Math.sin(t * 3 + f.id) * 3, 8); ctx.stroke(); }
+  zeichneMarkierungenBoden(v, t);
+  Partikel.zeichnenUnten(ctx);
+  for (const a of v.angriffe) if (a.zustand === 'liegt' || a.zustand === 'zurueck') zeichneTentakel(ctx, a, t, farbe);
+  zeichneSchiffRumpf(ctx, v.schiff, t);
+  // stehende Dinge nach Tiefe sortiert
+  const liste = Grafik.liste, sch = v.schiff;
+  liste.length = 0;
+  const sicht = (o, r = 150) => o.x > s.x0 - r && o.x < s.x1 + r && o.y > s.y0 - 60 && o.y < s.y1 + r + 100;
+  for (const fe of S.felsen) if (!fe.krake && sicht(fe, fe.r + 40)) liste.push({ typ: 'seefels', x: fe.x, y: fe.y + fe.r * 0.55, fe });
+  liste.push({ typ: 'krake', x: kk.x, y: kk.y + 20 });
+  for (const f of v.krakeFaesser) liste.push({ typ: 'fass', x: f.x, y: f.y });
+  if (K.schluessel && !K.schluessel.genommen) liste.push({ typ: 'schluessel', x: K.schluessel.x, y: K.schluessel.y });
+  const mast = schiffPunkt(sch, SCHIFF.mastA), rad = schiffPunkt(sch, SCHIFF.radA);
+  const durch = v.spieler.some((sp) => sp.y < mast.y && sp.y > mast.y - 150 && Math.abs(sp.x - mast.x) < 55);
+  liste.push({ typ: 'mast', x: mast.x, y: mast.y, durch }, { typ: 'rad', x: rad.x, y: rad.y });
+  v.spieler.forEach((sp, i) => liste.push({ typ: 'figur', x: sp.x, y: sp.y + 0.5, i, sp }));
+  liste.sort((a, b) => a.y - b.y);
+  const wip = schiffWippen(t, sch) + sinkAnteil(sch) * 10;
+  for (const o of liste) {
+    ctx.save(); ctx.translate(o.x, o.y);
+    switch (o.typ) {
+      case 'seefels': zeichneFels(ctx, o.fe); break;
+      case 'krake': ctx.translate(0, -20); zeichneKrakeKopf(ctx, K, t, { x: sch.x - kk.x, y: sch.y - kk.y + 98 }); break;
+      case 'fass': zeichneSeeFass(ctx, t); break;
+      case 'schluessel': zeichneSeeSchluessel(ctx, t); break;
+      case 'mast': zeichneMast(ctx, sch, t, o.durch); break;
+      case 'rad': zeichneSteuerrad(ctx, sch, t); break;
+      case 'figur': ctx.translate(0, wip); ctx.globalAlpha = 1 - sinkAnteil(sch) * 0.85; Figur.zeichnen(ctx, o.sp.profil || standardProfil(o.i), Anim[o.i]); break;
+    }
+    ctx.restore();
+  }
+  for (const a of v.angriffe) if (a.zustand === 'schlag') zeichneTentakel(ctx, a, t, farbe);
+  for (const a of v.angriffe) if (a.zustand === 'warn') zeichneWarnschatten(ctx, a, t, true);
+  for (const a of v.angriffe) zeichneSchwachstelle(ctx, a, t);
+  zeichneKugeln(v);
+  Partikel.zeichnen(ctx);
+  zeichneMarkierungsNadeln(v, t);
+  zeichneZielhilfe(v);
+  const laterne = schiffPunkt(sch, -80);
+  zeichneLicht(laterne.x, laterne.y, 120, 0.5 * (1 - sinkAnteil(sch)), t);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  zeichneVignette();
+  zeichneNamenUndBlasen(v, t);
+  zeichneMarkierungsPfeile(v);
+  Partikel.zeichneTexte(ctx);
+  zeichneBlende(v);
+}
+
 /* ── Ein komplettes Bild zeichnen ── */
 function bildZeichnen(v, jetzt, dt) {
   if (v.ab === 'schiff') { bildZeichnenSee(v, jetzt, dt); return; }
+  if (v.ab === 'insel') { bildZeichnenInsel(v, jetzt, dt); return; }
+  if (v.ab === 'krake') { bildZeichnenKrake(v, jetzt, dt); return; }
   const W = Kamera.breite, H = Kamera.hoehe, z = Kamera.zoom, t = jetzt / 1000;
   ctx.setTransform(z * dpr, 0, 0, z * dpr, (W / 2 - Kamera.x * z + Kamera.sx) * dpr, (H / 2 - Kamera.y * z + Kamera.sy) * dpr);
   const s = { x0: Kamera.x - (W / 2 + 40) / z, y0: Kamera.y - (H / 2 + 40) / z, x1: Kamera.x + (W / 2 + 40) / z, y1: Kamera.y + (H / 2 + 40) / z };
@@ -4477,8 +6162,8 @@ function lobbyZeigen() {
   App.modus = 'lobby'; App.phase = 'lobby'; App.menueOffen = App.figurOffen = false;
   UI.bildschirm('bs-lobby');
   // alle Spiel-Fenster schließen (z. B. wenn der Host neu geladen hat)
-  for (const id of ['ov-warten', 'ov-menue', 'ov-figur', 'ov-intro', 'ov-rollen', 'ov-ziel']) UI.overlay(id, false);
-  Rollenwahl.offen = false; Rollenwahl.fuer = null;
+  for (const id of ['ov-warten', 'ov-menue', 'ov-figur', 'ov-intro', 'ov-rollen', 'ov-sieg']) UI.overlay(id, false);
+  Rollenwahl.offen = false; Rollenwahl.fuer = null; SiegAnzeige.offen = false; App.karteOffen = false;
   $('hud').classList.remove('an'); document.body.classList.remove('im-spiel');
   $('lobby-code').textContent = App.code || '-----';
   Baukasten.einhaengen('baukasten-platz-lobby');
@@ -4519,16 +6204,15 @@ function lobbyAktualisieren() {
   k.textContent = ich ? 'Doch noch nicht' : 'Bereit!';
   k.classList.toggle('gruen', !ich); k.classList.toggle('grau', ich);
   const pn = da ? anzeigeName(partner, pi) : null;
-  $('lobby-status').textContent = !da ? (App.rolle === 'host' ? 'Sobald ihr beide bereit seid, geht es los.' : '')
+  $('lobby-status').textContent = !da ? (App.rolle === 'host' ? 'Sobald ihr beide bereit seid, öffnet sich die Spielkiste.' : '')
     : ich && App.bereit[pi] ? 'Los geht’s!' : ich ? `Warte auf ${pn} …` : App.bereit[pi] ? `${pn} ist bereit!` : 'Gestaltet eure Figuren und drückt beide auf „Bereit!“.';
   // Spielstand-Info für den Host
   let info = $('spielstand-info');
   if (App.rolle === 'host' && Spielstand.d) {
     if (!info) { info = document.createElement('div'); info.id = 'spielstand-info'; info.className = 'spielstand-info'; $('lobby-status').after(info); }
     const w = Spielstand.d.welt1, n = w.muenzen.length;
-    const wo = w.abschnitt === 'schiff' ? (w.checkpoint === 'see0' ? 'Schiffsfahrt (am Anfang)' : `Schiffsfahrt (ab Boje ${w.checkpoint.replace('see', '')})`)
-      : w.checkpoint === 'nord' ? 'Strand, hinter dem Tor' : 'Strand';
-    info.innerHTML = `Spielstand: Pirateninsel · ${wo} · Team-Schatz: ${Spielstand.d.muenzenGesamt} 🪙 `;
+    const wo = fortschrittText(w.abschnitt, w.checkpoint, w.schaetze.length);
+    info.innerHTML = `Spielstand: Pirateninsel · ${wo} · Team-Schatz: ${Spielstand.d.muenzenGesamt} 🪙 ` + (Spielstand.d.schluessel ? `· ${Spielstand.d.schluessel} 🔑 ` : '');
     if (n > 0 || w.introGesehen || w.abschnitt !== 'strand') {
       const b = document.createElement('button'); b.className = 'textknopf'; b.textContent = '↺ Welt 1 von vorn';
       zweiKlick(b, 'Wirklich von vorn? (Hüte bleiben)', () => { Spielstand.weltNeu(); lobbyAktualisieren(); UI.toast('Welt 1 beginnt wieder am Strand.'); });
@@ -4552,7 +6236,7 @@ function partnerVorschauZeichnen(dt) {
 /* ── HUD im Spiel ── */
 const GAS_NAMEN = [[-0.05, 'Rückwärts'], [0.08, 'Stopp'], [0.4, 'Langsam'], [0.75, 'Halbe Fahrt'], [9, 'Volle Fahrt']];
 const HUD = {
-  m: -1, h: null, ab: '', team: '', schiff: '', rolle: '',
+  m: -1, h: null, ab: '', team: '', schiff: '', rolle: '', schatz: '', boss: '',
   aktualisieren(v) {
     // Münzen und Fortschritt zum nächsten Hut
     if (v.muenzenGesamt !== this.m) {
@@ -4568,16 +6252,35 @@ const HUD = {
     }
     const h = hinweisText(v);
     if (h !== this.h) { this.h = h; $('hud-hinweis').innerHTML = h; }
-    if (v.ab !== this.ab) { this.ab = v.ab; $('hud').dataset.ab = v.ab; this.team = this.schiff = this.rolle = ''; }
-    if (v.ab === 'strand') {
+    if (v.ab !== this.ab) { this.ab = v.ab; $('hud').dataset.ab = v.ab; this.team = this.schiff = this.rolle = this.schatz = this.boss = ''; }
+    const rolle = meineRolleInAnsicht(v), pi = 1 - App.ich, partnerName = esc(anzeigeName(v.spieler[pi].profil, pi));
+    let html = '';
+    if (zuFuss(v.ab)) {
       // Herzen beider Figuren
       const team = v.spieler.map((sp, i) => `${anzeigeName(sp.profil, i)}|${sp.herzen}|${sp.ko}|${outfitFarbe(sp.profil)}`).join(';');
       if (team !== this.team) { this.team = team; $('hud-team').innerHTML = v.spieler.map(teamZeile).join(''); }
+      if (v.ab === 'strand') return;
+      // Schatzinsel: gefundene Schätze und die eigene Rolle
+      const I = v.insel, n = I.schaetze.filter(Boolean).length;
+      if (String(n) !== this.schatz) {
+        this.schatz = String(n);
+        $('hud-schatz-zahl').textContent = `${n} von 3`;
+        $('hud-schatz-symbole').innerHTML = I.schaetze.map((g) => `<b class="${g ? 'ja' : ''}"></b>`).join('');
+      }
+      if (rolle === 'karte') {
+        html = `<span class="rollen-name">🗺️ Kartenleser</span><span class="tasten-info"><span class="taste">K</span>Karte ${App.karteOffen ? 'schließen' : 'öffnen'} <span class="taste">Q</span>Stelle zeigen</span>`
+          + `<span class="partner-info">${partnerName}: Gräber</span>`;
+      } else if (rolle === 'graeber') {
+        const g = v.spieler[App.ich].grab;
+        html = `<span class="rollen-name">⛏️ Gräber</span>${g > 0 ? `<span class="ladebalken"><i style="width:${(g * 100).toFixed(0)}%"></i></span>` : ''}`
+          + `<span class="tasten-info"><span class="taste">E</span>halten: graben</span><span class="partner-info">${partnerName}: Kartenleser</span>`;
+      }
+      if (html !== this.rolle) { this.rolle = html; $('hud-rolle').innerHTML = html; }
       return;
     }
     // Schiff: Lebensleiste, Fortschritt auf der Route und die eigene Rolle
     const s = v.schiff, hp = Math.max(0, Math.round(s.hp));
-    const fort = clamp((WELT_SEE.start.y - s.y) / (WELT_SEE.start.y - WELT_SEE.zielY), 0, 1);
+    const fort = v.ab === 'schiff' ? clamp((WELT_SEE.start.y - s.y) / (WELT_SEE.start.y - WELT_SEE.zielY), 0, 1) : 0;
     const sk = hp + '|' + Math.round(fort * 300);
     if (sk !== this.schiff) {
       this.schiff = sk;
@@ -4586,9 +6289,22 @@ const HUD = {
       $('hud-hp-text').textContent = hp + ' %';
       $('hud-route-schiff').style.left = (fort * 100).toFixed(1) + '%';
     }
-    const rolle = meineRolleInAnsicht(v), pi = 1 - App.ich, partnerRolle = rolle === 'steuer' ? 'Kanone' : 'Steuer';
-    const partner = `${esc(anzeigeName(v.spieler[pi].profil, pi))}: ${partnerRolle}`;
-    let html = '';
+    if (v.ab === 'krake') {
+      // Lebensleiste der Krake: 3 Phasen à 3 Treffer
+      const K = v.krake, bk = K.phase + '|' + K.treffer + '|' + K.zustand;
+      if (bk !== this.boss) {
+        this.boss = bk;
+        const besiegt = K.zustand === 'besiegt';
+        $('hud-boss-phase').textContent = besiegt ? 'besiegt!' : `Phase ${K.phase} von 3`;
+        let pips = '';
+        for (let p = 1; p <= 3; p++) for (let n = 0; n < KRAKE.treffer; n++) {
+          const weg = besiegt || p < K.phase || (p === K.phase && n < K.treffer);
+          pips += `<b class="${weg ? 'weg' : ''}${n === 0 && p > 1 ? ' trenner' : ''}"></b>`;
+        }
+        $('hud-boss-balken').innerHTML = pips;
+      }
+    }
+    const partner = `${partnerName}: ${rolle === 'steuer' ? 'Kanone' : 'Steuer'}`;
     if (rolle === 'steuer') {
       const gasName = GAS_NAMEN.find(([g]) => s.gas < g)[1];
       const breite = clamp((s.gas + 0.25) / 1.25, 0, 1) * 100;
@@ -4610,12 +6326,39 @@ function teamZeile(sp, i) {
 }
 // Hinweis-Banner oben: erklärt immer genau den nächsten Schritt
 function hinweisText(v) {
-  if (v.intro > 0 || v.blende > 0 || v.phase === 'rollen' || v.phase === 'uebergang') return '';
+  if (v.intro > 0 || v.blende > 0 || v.phase === 'rollen' || v.phase === 'uebergang' || v.phase === 'sieg') return '';
   const n = v.spieler.map((sp, i) => esc(anzeigeName(sp.profil, i)));
+  const seit = (performance.now() - App.abschnittSeit) / 1000;
+  if (v.ab === 'krake') {
+    const K = v.krake, sch = K.schluessel;
+    if (v.schiff.sinkt > 0) return 'Das Schiff sinkt … gleich geht es am Anfang dieser Phase weiter.';
+    if (sch && sch.genommen) return 'Ihr habt den goldenen Schlüssel! 🔑';
+    if (sch) return 'Der goldene Schlüssel! Steuer: fahrt hin und holt ihn euch!';
+    if (K.zustand === 'besiegt') return 'Die Riesenkrake versinkt … ihr habt es geschafft!';
+    if (K.zustand === 'wut') return 'Die Krake ist wütend und taucht ab …';
+    if (K.zustand === 'auftauchen') return K.phase === 1 ? 'Die Riesenkrake taucht auf!' : `Phase ${K.phase} von 3 – die Krake wird schneller!`;
+    if (seit < 18) return 'Steuer: weicht den <b>dunklen Schatten</b> aus! Kanone: trefft die <b>leuchtenden Stellen</b> an den Tentakeln!';
+    if (v.schiff.hp <= 30) return 'Das Schiff ist schwer beschädigt! Fahrt über ein Fass mit Herz.';
+    return `Riesenkrake, Phase <b>${K.phase} von 3</b>: noch <b>${KRAKE.treffer - K.treffer}</b> Treffer auf leuchtende Stellen!`;
+  }
+  if (v.ab === 'insel') {
+    const I = v.insel, rf = v.rollenFest || {}, kl = n[rf.karte] || 'Kartenleser', gr = n[rf.graeber] || 'Gräber';
+    const ko = v.spieler.findIndex((sp) => sp.ko), sand = v.spieler.findIndex((sp) => sp.sand > 0);
+    if (ko >= 0 && !v.spieler[1 - ko].ko) return `<b>${n[ko]}</b> ist umgefallen! ${n[1 - ko]}: hinlaufen und <b>E</b> 2 Sekunden halten.`;
+    if (sand >= 0) return `<b>${n[sand]}</b> steckt im Treibsand! ${n[1 - sand]}: schnell hinlaufen und <b>E</b> halten!`;
+    if (I.fertig) {
+      const drin = v.spieler.map(imEinstiegInsel);
+      if (drin[0] !== drin[1]) return `Am Ende des Stegs wartet ${n[drin[0] ? 0 : 1]} auf ${n[drin[0] ? 1 : 0]} …`;
+      return 'Alle Schätze gefunden! Geht zusammen ans <b>Ende des Stegs</b> – zurück aufs Schiff!';
+    }
+    if (I.krabben.length) return 'Krabben! Lauft weg – sie buddeln sich bald wieder ein.';
+    if (seit < 22) return `${kl}: drück <b>K</b> für die Schatzkarte und lotse ${gr}! ${gr}: <b>E</b> halten zum Graben.`;
+    const anz = I.schaetze.filter(Boolean).length;
+    return `Findet die drei Schätze (<b>${anz} von 3</b>)! ${kl} beschreibt den Weg, ${gr} gräbt an der richtigen Stelle.`;
+  }
   if (v.ab === 'schiff') {
-    if (v.phase === 'ziel') return 'Land in Sicht! 🏝️ Ihr habt die Schatzinsel erreicht.';
     if (v.schiff.sinkt > 0) return 'Das Schiff sinkt … gleich geht es am letzten Checkpoint weiter.';
-    if ((performance.now() - App.abschnittSeit) / 1000 < 16) return 'Steuer: <b>W/S</b> Tempo · <b>A/D</b> lenken — Kanone: <b>Maus</b> zielen · <b>Klick</b> Feuer · <b>E</b> nachladen';
+    if (seit < 16) return 'Steuer: <b>W/S</b> Tempo · <b>A/D</b> lenken — Kanone: <b>Maus</b> zielen · <b>Klick</b> Feuer · <b>E</b> nachladen';
     if (v.floesse.some((f) => f.zustand === 1)) return 'Krabben-Flöße greifen an! Kanone: <b>Feuer!</b>';
     if (v.schiff.hp <= 30) return 'Das Schiff ist schwer beschädigt! Fahrt über ein Fass mit Herz, das repariert.';
     return 'Segelt zur Schatzinsel im Norden! Vorsicht vor Felsen und Strudeln.';
@@ -4714,7 +6457,7 @@ function rollenBild(cv, id) {
     c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 38, Math.PI * 1.1, Math.PI * 1.6); c.stroke();
     c.fillStyle = '#ffc928'; kreis(c, 0, 0, 10); c.fill(); glanz(c, -3, -3, 3, 2, -0.5, 0.7);
     c.restore();
-  } else {
+  } else if (id === 'kanone') {
     c.fillStyle = '#8a5528'; rundRechteck(c, -46, 4, 70, 30, 8); c.fill();
     c.fillStyle = '#5c3a1e'; for (const x of [-34, 12]) { kreis(c, x, 36, 12); c.fill(); }
     c.save(); c.translate(-10, 2); c.rotate(-0.45);
@@ -4724,43 +6467,319 @@ function rollenBild(cv, id) {
     glanz(c, 18, -7, 26, 3.5, 0, 0.35);
     c.restore();
     c.fillStyle = '#2b2733'; for (const [x, y] of [[34, 40], [46, 34], [40, 26]]) { kreis(c, x, y, 7); c.fill(); }
+  } else if (id === 'karte') {             // Schatzkarte mit X
+    c.save(); c.rotate(-0.08);
+    c.fillStyle = '#f3e2b8'; rundRechteck(c, -62, -42, 124, 84, 6); c.fill();
+    c.strokeStyle = '#c9a46a'; c.lineWidth = 3; c.stroke();
+    c.strokeStyle = '#8a5a2a'; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(-42, 18); c.quadraticCurveTo(-32, -28, 0, -22); c.quadraticCurveTo(38, -14, 42, 16); c.quadraticCurveTo(0, 30, -42, 18); c.stroke();
+    c.save(); c.setLineDash([5, 5]); c.beginPath(); c.moveTo(-28, 10); c.quadraticCurveTo(0, -8, 18, -1); c.stroke(); c.restore();
+    c.strokeStyle = '#e2462f'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(12, -9); c.lineTo(26, 5); c.moveTo(26, -9); c.lineTo(12, 5); c.stroke();
+    c.restore();
+  } else if (id === 'graeber') {           // Schaufel im Sandhaufen
+    c.fillStyle = '#e2b56c'; ellipse(c, 26, 42, 30, 10); c.fill();
+    c.save(); c.rotate(0.5);
+    c.fillStyle = '#8a5528'; rundRechteck(c, -5, -62, 10, 82, 5); c.fill();
+    c.fillStyle = '#5c3a1e'; rundRechteck(c, -16, -68, 32, 10, 5); c.fill();
+    c.fillStyle = verlauf(c, 'schaufel-gross', (g) => linVerlauf(g, -18, 0, 18, 0, [[0, '#d9dde6'], [1, '#8f97a6']]));
+    c.beginPath(); c.moveTo(-18, 18); c.lineTo(18, 18); c.lineTo(16, 46); c.quadraticCurveTo(0, 60, -16, 46); c.closePath(); c.fill();
+    glanz(c, -6, 30, 4, 10, 0, 0.6);
+    c.restore();
   }
 }
 
-// ── "Land in Sicht!" am Ende der Schiffsfahrt ──
-function zielZeigen() {
-  if (App.modus !== 'spiel') return;
-  $('k-ziel-neu').hidden = App.rolle !== 'host';
-  UI.overlay('ov-ziel', true);
-}
-// Host: Welt 1 komplett neu beginnen (Münzen-Schatz und Hüte bleiben)
-function weltNeuStarten() {
+// ── Host: die Pirateninsel starten bzw. am letzten Checkpoint fortsetzen ──
+function pirateninselStarten() {
   if (App.rolle !== 'host') return;
-  Spielstand.weltNeu();
   Host.z = neuerSpielzustand(); Host.queue = []; Host.puffern = true; Host.ausgehend = [];
-  Netz.senden({ t: 'start', profile: App.profile, frisch: true });
-  spielBeginnen(true);
+  const frisch = Host.z.intro > 0;
+  Netz.senden({ t: 'start', profile: App.profile, frisch });
+  spielBeginnen(frisch);
+}
+
+/* ── Siegerbildschirm (nach dem goldenen Schlüssel) ── */
+const SiegAnzeige = {
+  offen: false, cv: null,
+  zeigen(v) {
+    const soll = v.phase === 'sieg' && App.modus === 'spiel' && !App.pausiert;
+    if (soll !== this.offen) {
+      this.offen = soll;
+      UI.overlay('ov-sieg', soll);
+      if (soll) this.fuellen(v);
+    }
+    if (soll) this.schluesselZeichnen();
+  },
+  fuellen(v) {
+    const w = v.siegWerte || { muenzen: v.muenzenGesamt, zeit: 0, highFives: 0 };
+    const min = Math.floor(w.zeit / 60), sek = w.zeit % 60;
+    $('sieg-werte').innerHTML = [[w.muenzen, 'Münzen im Team-Schatz'], ['3 / 3', 'Schätze gefunden'], [w.highFives, 'High-Fives'], [`${min}:${String(sek).padStart(2, '0')}`, 'Spielzeit']]
+      .map(([zahl, text]) => `<div><b>${esc(zahl)}</b><span>${esc(text)}</span></div>`).join('');
+    const pi = 1 - App.ich;
+    $('sieg-info').textContent = `Was für ein Team – du und ${anzeigeName(App.profile[pi], pi)}! Ihr könnt beide weiterklicken.`;
+    if (!this.cv) { this.cv = $('sieg-schluessel'); canvasGroesse(this.cv, 240, 130); }
+    Sound.musik('strand');
+  },
+  schluesselZeichnen() {
+    const c = this.cv.getContext('2d'), d = this.cv.width / 240, t = performance.now() / 1000;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.cv.width, this.cv.height);
+    c.setTransform(d, 0, 0, d, 120 * d, 66 * d);
+    c.save(); c.rotate(t * 0.3); c.fillStyle = 'rgba(255,210,63,0.25)';           // Strahlenkranz
+    for (let k = 0; k < 12; k++) { c.rotate(TAU / 12); c.beginPath(); c.moveTo(0, 0); c.lineTo(-12, -80); c.lineTo(12, -80); c.closePath(); c.fill(); }
+    c.restore();
+    c.save(); c.rotate(Math.sin(t * 1.6) * 0.12); c.translate(-6, Math.sin(t * 2.2) * 4); zeichneSchluessel(c, 1.9); c.restore();
+    const f = (t * 0.7) % 1;
+    if (f < 0.3) { const g = Math.sin((f / 0.3) * Math.PI) * 12; c.fillStyle = '#fff'; sternPfad(c, 44, -22, g, g * 0.25, 0, 4); c.fill(); }
+  },
+};
+// Knöpfe auf dem Siegerbildschirm – der Gast fragt den Host, der entscheidet
+function siegWunsch(w) {
+  Sound.spiele('klick');
+  if (App.rolle === 'host') { if (w === 'kiste') kisteOeffnen(Host.z && Host.z.neuerSchluessel); else pirateninselStarten(); }
+  else Netz.senden({ t: 'wunsch', w });
+}
+
+/* ── Die Spielkiste: Weltauswahl ──
+   Jedes Fach ist eine Themenwelt. Nur die Pirateninsel ist gebaut; ein goldener
+   Schlüssel schließt das nächste Fach auf (die Welt selbst kommt „bald“). */
+const WELTEN = [
+  { id: 'pirat', name: 'Pirateninsel' }, { id: 'ritter', name: 'Ritterburg' }, { id: 'zoo', name: 'Zoo' },
+  { id: 'weltraum', name: 'Weltraum' }, { id: 'dino', name: 'Dino-Tal' },
+];
+function fortschrittText(ab, cp, schaetze) {
+  if (ab === 'schiff') return cp === 'see0' ? 'Schiffsfahrt (am Anfang)' : `Schiffsfahrt (ab Boje ${String(cp).replace('see', '')})`;
+  if (ab === 'insel') return `Schatzinsel (${schaetze} von 3 Schätzen)`;
+  if (ab === 'krake') return `Riesenkrake (Phase ${String(cp).replace('krake', '')})`;
+  return cp === 'nord' ? 'Strand, hinter dem Tor' : 'Strand';
+}
+// Was die Spielkiste über den Spielstand (beim Host) wissen muss
+function kistenInfo() {
+  const d = Spielstand.d, w = d.welt1;
+  return { schluessel: d.schluessel | 0, pirat: { ab: w.abschnitt, cp: w.checkpoint, schaetze: w.schaetze.length, geschafft: d.geschafft.includes('pirat'),
+    begonnen: w.muenzen.length > 0 || w.abschnitt !== 'strand' || w.checkpoint !== 'start' } };
+}
+function kistenInfoPruefen(i) {
+  const p = (i && i.pirat) || {};
+  return { schluessel: Math.max(0, (i && i.schluessel) | 0), pirat: { ab: ['strand', 'schiff', 'insel', 'krake'].includes(p.ab) ? p.ab : 'strand',
+    cp: String(p.cp || '').slice(0, 10), schaetze: clamp(p.schaetze | 0, 0, 3), geschafft: !!p.geschafft, begonnen: !!p.begonnen } };
+}
+const Kiste = {
+  gebaut: false, faecher: {}, info: null, vollInfo: null,
+  bauen() {
+    const box = $('kiste-faecher');
+    box.textContent = '';
+    for (const w of WELTEN) {
+      const b = document.createElement('button'); b.className = 'fach'; b.dataset.id = w.id;
+      const cv = document.createElement('canvas'); cv.className = 'fach-bild'; canvasGroesse(cv, 220, 140);
+      const h = document.createElement('h3'); h.textContent = w.name;
+      const info = document.createElement('div'); info.className = 'fach-info';
+      b.append(cv, h, info);
+      b.onclick = () => this.klick(w.id, b);
+      box.appendChild(b);
+      this.faecher[w.id] = { b, cv, info };
+    }
+    this.gebaut = true;
+  },
+  aktualisieren(info) {
+    this.info = info;
+    for (const w of WELTEN) {
+      const f = this.faecher[w.id], offen = w.id === 'pirat' || (w.id === 'ritter' && info.schluessel >= 1);
+      f.b.classList.toggle('zu', w.id !== 'pirat');
+      miniaturZeichnen(f.cv, w.id, offen);
+      if (w.id === 'pirat') {
+        const p = info.pirat;
+        f.info.innerHTML = (p.geschafft ? '<span class="abzeichen">🔑 Geschafft!</span> ' : '')
+          + (p.begonnen ? `Weiter: <b>${esc(fortschrittText(p.ab, p.cp, p.schaetze))}</b>` : p.geschafft ? 'Nochmal spielen?' : 'Strand · Schiff · Schatzinsel · Krake');
+      } else f.info.innerHTML = offen ? '<span class="abzeichen offen">Schloss offen</span> Kommt bald!' : '<span class="bald">Bald!</span>';
+    }
+    $('k-kiste-neu').hidden = !(App.rolle === 'host' && info.pirat.begonnen);
+    $('kiste-status').textContent = 'Klickt auf ein Fach – dann geht’s los!';
+  },
+  klick(id, b) {
+    if (id !== 'pirat') {
+      b.classList.remove('wackeln'); void b.offsetWidth; b.classList.add('wackeln');
+      Sound.spiele('schlossZu');
+      UI.toast(id === 'ritter' && this.info && this.info.schluessel >= 1 ? 'Die Ritterburg ist aufgeschlossen – diese Welt kommt bald!' : 'Dieses Fach ist noch verschlossen. Bald!');
+      return;
+    }
+    Sound.spiele('klick');
+    if (App.rolle === 'host') pirateninselStarten();
+    else { Netz.senden({ t: 'wunsch', w: 'pirat' }); $('kiste-status').textContent = 'Gleich geht’s los …'; }
+  },
+  // Nach dem Sieg fliegt der goldene Schlüssel zum nächsten Fach und schließt es auf
+  schluesselFliegen() {
+    if (App.modus !== 'kiste') return;
+    const von = this.faecher.pirat.b.getBoundingClientRect(), nach = this.faecher.ritter.b.getBoundingClientRect();
+    const el = document.createElement('canvas'); el.className = 'flug-schluessel'; canvasGroesse(el, 120, 70);
+    const c = el.getContext('2d'), d = el.width / 120;
+    c.setTransform(d, 0, 0, d, 60 * d, 35 * d); zeichneSchluessel(c, 1.2);
+    el.style.left = (von.left + von.width / 2 - 60) + 'px'; el.style.top = (von.top + von.height / 2 - 35) + 'px';
+    $('ui').appendChild(el);
+    Sound.spiele('schluesselAuf');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      el.style.transform = `translate(${nach.left + nach.width / 2 - (von.left + von.width / 2)}px, ${nach.top + nach.height * 0.4 - (von.top + von.height / 2)}px) rotate(720deg)`;
+    }));
+    setTimeout(() => {
+      el.remove();
+      if (App.modus !== 'kiste' || !this.vollInfo) return;
+      this.aktualisieren(this.vollInfo);
+      const f = this.faecher.ritter.b;
+      f.classList.remove('aufgeschlossen'); void f.offsetWidth; f.classList.add('aufgeschlossen');
+      Sound.spiele('schlossAuf');
+      Partikel.konfetti(Kamera.x, Kamera.y, 60);
+      UI.toast('Das Fach „Ritterburg“ ist jetzt aufgeschlossen – diese Welt kommt bald!', 'gold');
+    }, 1350);
+  },
+};
+function kisteZeigen(info, neuerSchluessel) {
+  App.modus = 'kiste'; App.phase = 'kiste'; App.pausiert = false; App.karteOffen = false;
+  App.menueOffen = App.figurOffen = false;
+  for (const id of ['ov-warten', 'ov-menue', 'ov-figur', 'ov-intro', 'ov-rollen', 'ov-sieg']) UI.overlay(id, false);
+  Rollenwahl.offen = false; Rollenwahl.fuer = null; SiegAnzeige.offen = false;
+  $('hud').classList.remove('an'); document.body.classList.remove('im-spiel');
+  Eingabe.sperren(false);
+  Partikel.leeren();
+  if (!Kiste.gebaut) Kiste.bauen();
+  Kiste.vollInfo = info;
+  UI.bildschirm('bs-kiste');
+  Kiste.aktualisieren(neuerSchluessel ? { ...info, schluessel: Math.max(0, info.schluessel - 1) } : info);
+  Sound.musik('strand');
+  if (neuerSchluessel) setTimeout(() => Kiste.schluesselFliegen(), 900);
+}
+// Host: beide in die Spielkiste (nach der Lobby oder nach dem Sieg)
+function kisteOeffnen(neuerSchluessel) {
+  if (App.rolle !== 'host') return;
+  Host.z = null;
+  const info = kistenInfo();
+  Netz.senden({ t: 'kiste', info, neu: !!neuerSchluessel });
+  kisteZeigen(info, !!neuerSchluessel);
+}
+// Host: aus der Spielkiste zurück in die Lobby
+function zurLobbyAusKiste() {
+  if (App.rolle !== 'host') return;
+  App.phase = 'lobby'; App.bereit = [false, false];
+  Netz.senden({ t: 'zurLobby' });
+  lobbyZeigen();
+}
+// Kleine Dioramen für die Fächer der Spielkiste (gesperrte Fächer: dunkel mit Vorhängeschloss)
+function miniaturZeichnen(cv, id, offen) {
+  const c = cv.getContext('2d'), s = cv.width / 220, r = zufallsGen(id.length * 97 + 5);
+  c.setTransform(s, 0, 0, s, 0, 0);
+  c.clearRect(0, 0, 220, 140);
+  c.save(); rundRechteck(c, 0, 0, 220, 140, 14); c.clip();
+  switch (id) {
+    case 'pirat': {
+      c.fillStyle = linVerlauf(c, 0, 0, 0, 140, [[0, '#6fd8f2'], [1, '#2a8edb']]); c.fillRect(0, 0, 220, 140);
+      c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 2; c.lineCap = 'round';
+      for (let i = 0; i < 14; i++) { const x = r() * 220, y = r() * 140; c.beginPath(); c.arc(x, y, 6, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); }
+      c.fillStyle = '#cf9a4f'; ellipse(c, 92, 96, 64, 30); c.fill();
+      c.fillStyle = '#fcd991'; ellipse(c, 92, 90, 62, 28); c.fill();
+      c.save(); c.translate(74, 96); c.scale(0.5, 0.5); zeichnePalme(c, { h: 110, neig: 0.12, seed: 3 }, 0, false); c.restore();
+      c.strokeStyle = '#e2462f'; c.lineWidth = 4; c.beginPath(); c.moveTo(108, 84); c.lineTo(120, 96); c.moveTo(120, 84); c.lineTo(108, 96); c.stroke();
+      const mini = neuesSchiff(0, 0, -0.35);
+      c.save(); c.translate(178, 58); c.scale(0.32, 0.32); zeichneSchiffRumpf(c, mini, 0);
+      const m = schiffPunkt(mini, SCHIFF.mastA); c.translate(m.x, m.y); zeichneMast(c, mini, 0, false); c.restore();
+      break;
+    }
+    case 'ritter': {
+      c.fillStyle = linVerlauf(c, 0, 0, 0, 140, [[0, '#3a2f7a'], [1, '#7b6cc4']]); c.fillRect(0, 0, 220, 140);
+      c.fillStyle = '#fff6c8'; kreis(c, 188, 26, 12); c.fill();
+      c.fillStyle = '#4cb85c'; ellipse(c, 110, 150, 150, 50); c.fill();
+      c.fillStyle = '#4d8ff0'; ellipse(c, 110, 126, 92, 12); c.fill();
+      c.fillStyle = '#b9c0cb'; c.fillRect(70, 62, 80, 56);
+      for (let x = 70; x < 150; x += 12) c.fillRect(x, 55, 7, 8);
+      for (const tx of [56, 148]) {
+        c.fillStyle = '#8a93a1'; c.fillRect(tx, 44, 22, 74);
+        c.fillStyle = '#ef5a48'; c.beginPath(); c.moveTo(tx - 3, 46); c.lineTo(tx + 11, 22); c.lineTo(tx + 25, 46); c.closePath(); c.fill();
+      }
+      c.fillStyle = '#5c3a1e'; c.beginPath(); c.moveTo(98, 118); c.lineTo(98, 98); c.arc(110, 98, 12, Math.PI, TAU); c.lineTo(122, 118); c.closePath(); c.fill();
+      c.fillStyle = '#ffc928'; c.fillRect(84, 78, 7, 10); c.fillRect(129, 78, 7, 10);
+      c.strokeStyle = '#5a3418'; c.lineWidth = 2; c.beginPath(); c.moveTo(67, 22); c.lineTo(67, 6); c.stroke();
+      c.fillStyle = '#ffc928'; c.beginPath(); c.moveTo(67, 6); c.lineTo(80, 10); c.lineTo(67, 14); c.closePath(); c.fill();
+      break;
+    }
+    case 'zoo': {
+      c.fillStyle = linVerlauf(c, 0, 0, 0, 140, [[0, '#9fe6ff'], [0.55, '#d4f5ff'], [0.56, '#7ccf6a'], [1, '#4cb85c']]); c.fillRect(0, 0, 220, 140);
+      c.fillStyle = '#7a4a26'; c.fillRect(170, 52, 10, 50);
+      c.fillStyle = '#3fae4f'; kreis(c, 175, 44, 24); c.fill(); kreis(c, 158, 56, 16); c.fill();
+      c.fillStyle = '#f4c01c';
+      ellipse(c, 92, 92, 30, 16); c.fill();
+      c.save(); c.translate(110, 84); c.rotate(-0.35); c.fillRect(-5, -54, 11, 56); c.restore();
+      ellipse(c, 128, 32, 13, 9, -0.3); c.fill();
+      for (const [x, y, h] of [[70, 100, 26], [84, 102, 24], [98, 102, 24], [110, 100, 26]]) c.fillRect(x, y, 6, h);
+      c.fillStyle = '#b97a04'; for (const [x, y] of [[80, 88], [96, 94], [104, 84], [88, 98], [115, 62], [119, 48]]) { kreis(c, x, y, 4); c.fill(); }
+      c.fillStyle = '#2b1a2e'; kreis(c, 131, 29, 2); c.fill();
+      c.fillStyle = '#c88a4e'; c.fillRect(0, 114, 220, 5); for (let x = 6; x < 220; x += 20) c.fillRect(x, 104, 6, 30);
+      break;
+    }
+    case 'weltraum': {
+      c.fillStyle = linVerlauf(c, 0, 0, 220, 140, [[0, '#120a3a'], [1, '#2b1f6e']]); c.fillRect(0, 0, 220, 140);
+      c.fillStyle = '#fff'; for (let i = 0; i < 40; i++) { kreis(c, r() * 220, r() * 140, r() * 1.4 + 0.3); c.fill(); }
+      c.fillStyle = '#f68b1f'; kreis(c, 62, 54, 26); c.fill(); glanz(c, 54, 44, 8, 5, -0.5, 0.4);
+      c.strokeStyle = '#ffd56b'; c.lineWidth = 4; ellipse(c, 62, 54, 42, 10, -0.3); c.stroke();
+      c.save(); c.translate(150, 72); c.rotate(0.5);
+      c.fillStyle = '#ef5a48';
+      c.beginPath(); c.moveTo(-14, 26); c.lineTo(-24, 40); c.lineTo(-10, 34); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(14, 26); c.lineTo(24, 40); c.lineTo(10, 34); c.closePath(); c.fill();
+      c.fillStyle = '#f2f4f8'; c.beginPath(); c.moveTo(0, -40); c.quadraticCurveTo(16, -18, 14, 30); c.lineTo(-14, 30); c.quadraticCurveTo(-16, -18, 0, -40); c.closePath(); c.fill();
+      c.fillStyle = '#4d8ff0'; kreis(c, 0, -6, 7); c.fill();
+      c.fillStyle = '#ffc928'; c.beginPath(); c.moveTo(-8, 30); c.lineTo(0, 48); c.lineTo(8, 30); c.closePath(); c.fill();
+      c.restore();
+      break;
+    }
+    case 'dino': {
+      c.fillStyle = linVerlauf(c, 0, 0, 0, 140, [[0, '#ffd9a0'], [0.6, '#ffe9c4'], [0.61, '#8fd26b'], [1, '#5cb84c']]); c.fillRect(0, 0, 220, 140);
+      c.fillStyle = '#8a5a3a'; c.beginPath(); c.moveTo(120, 86); c.lineTo(160, 22); c.lineTo(178, 22); c.lineTo(214, 86); c.closePath(); c.fill();
+      c.fillStyle = '#ef5a48'; c.beginPath(); c.moveTo(158, 26); c.lineTo(180, 26); c.lineTo(174, 40); c.lineTo(164, 38); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(120,110,120,0.6)'; kreis(c, 170, 12, 8); c.fill(); kreis(c, 182, 4, 6); c.fill();
+      c.fillStyle = '#43be63';
+      ellipse(c, 70, 100, 36, 18); c.fill();
+      c.beginPath(); c.moveTo(92, 92); c.quadraticCurveTo(112, 70, 108, 40); c.lineTo(118, 40); c.quadraticCurveTo(124, 76, 100, 102); c.closePath(); c.fill();
+      ellipse(c, 116, 38, 11, 7); c.fill();
+      c.beginPath(); c.moveTo(36, 98); c.quadraticCurveTo(16, 98, 6, 112); c.quadraticCurveTo(24, 106, 40, 108); c.closePath(); c.fill();
+      for (const x of [50, 62, 80, 92]) c.fillRect(x, 108, 7, 18);
+      c.fillStyle = '#2b1a2e'; kreis(c, 119, 36, 1.8); c.fill();
+      c.fillStyle = '#7ce391'; for (const [x, y] of [[60, 92], [74, 88], [86, 94]]) { kreis(c, x, y, 3.5); c.fill(); }
+      break;
+    }
+  }
+  if (!offen) { c.fillStyle = 'rgba(30,18,60,0.55)'; c.fillRect(0, 0, 220, 140); zeichneVorhaengeschloss(c, 110, 76, false); }
+  else if (id !== 'pirat') { c.fillStyle = 'rgba(30,18,60,0.28)'; c.fillRect(0, 0, 220, 140); zeichneVorhaengeschloss(c, 110, 76, true); }
+  c.restore();
+}
+function zeichneVorhaengeschloss(c, x, y, offen) {
+  c.save(); c.translate(x, y);
+  c.strokeStyle = '#d9dde6'; c.lineWidth = 7; c.lineCap = 'round';
+  c.beginPath();
+  if (offen) { c.moveTo(-13, -10); c.lineTo(-13, -28); c.arc(0, -28, 13, Math.PI, Math.PI * 1.9); }    // Bügel aufgeklappt
+  else { c.moveTo(-13, -8); c.lineTo(-13, -16); c.arc(0, -16, 13, Math.PI, TAU); c.lineTo(13, -8); }
+  c.stroke();
+  c.fillStyle = linVerlauf(c, 0, -10, 0, 22, [[0, '#ffe27a'], [1, '#d99a14']]);
+  rundRechteck(c, -20, -10, 40, 32, 7); c.fill();
+  c.fillStyle = '#7a5200'; kreis(c, 0, 2, 4.5); c.fill(); c.fillRect(-2, 2, 4, 10);
+  glanz(c, -10, -4, 5, 2.5, -0.3, 0.6);
+  c.restore();
 }
 
 /* ════════════════════════════════════════════════════════════════════
    13. SPIELABLAUF & HAUPTSCHLEIFE
    ════════════════════════════════════════════════════════════════════ */
 const App = {
-  modus: 'titel',        // titel | beitreten | laden | lobby | spiel
+  modus: 'titel',        // titel | beitreten | laden | lobby | kiste | spiel
   rolle: null,           // 'host' | 'gast'
   ich: 0,                // eigener Spielerindex (Host = 0, Gast = 1)
   code: null,
   profile: [null, null],
   bereit: [false, false],
   partnerDa: false,
-  phase: 'lobby',        // vom Host bestimmt: lobby | spiel
+  phase: 'lobby',        // vom Host bestimmt: lobby | kiste | spiel
   pausiert: false,       // Host: Gast ist weg · Gast: Verbindung ist weg
   ansicht: null,
   menueOffen: false, figurOffen: false,
   wiederTimer: null, wiederVersuch: 0,
   spielStart: 0,
-  abschnitt: null, abschnittSeit: 0,   // zuletzt gezeigter Abschnitt ('strand' | 'schiff')
+  abschnitt: null, abschnittSeit: 0,   // zuletzt gezeigter Abschnitt ('strand' | 'schiff' | 'insel' | 'krake')
   introLaeuft: false,
+  karteOffen: false,                   // Schatzkarte (nur beim Kartenleser, Taste K)
 };
 // Einladungslink "…/#CODE" → Beitreten-Bildschirm mit vorausgefülltem Code
 const hashCode = (() => { const c = Netz.codeSaeubern(decodeURIComponent(location.hash.slice(1))); return c && !Netz.codeFehler(c) ? c : null; })();
@@ -4859,18 +6878,23 @@ function hostNachricht(d) {
     case 'rolle':
       if (d.zufall) rollenZufall(); else rolleWaehlen(1, typeof d.r === 'string' ? d.r : null);
       break;
+    case 'wunsch': {         // der Gast hat in der Spielkiste oder auf dem Siegerbildschirm geklickt
+      const sieg = App.phase === 'spiel' && Host.z && Host.z.phase === 'sieg';
+      if (d.w === 'pirat' && App.phase === 'kiste') pirateninselStarten();
+      else if (d.w === 'lobby' && App.phase === 'kiste') zurLobbyAusKiste();
+      else if (d.w === 'kiste' && sieg) kisteOeffnen(Host.z.neuerSchluessel);
+      else if (d.w === 'nochmal' && sieg) pirateninselStarten();
+      break;
+    }
     case 'in':
       if (App.phase === 'spiel' && !App.pausiert) gastEingabenAnnehmen(d.r);
       break;
   }
 }
+// Beide bereit → die Spielkiste öffnet sich (dort wird die Welt gewählt)
 function startPruefen() {
   if (App.rolle !== 'host' || App.phase !== 'lobby' || !App.partnerDa || !App.bereit[0] || !App.bereit[1]) return;
-  Host.z = neuerSpielzustand();
-  Host.queue = []; Host.puffern = true; Host.ausgehend = [];
-  const frisch = Host.z.intro > 0;
-  Netz.senden({ t: 'start', profile: App.profile, frisch });
-  spielBeginnen(frisch);
+  kisteOeffnen(false);
 }
 function hostGastWeg() {
   App.partnerDa = false;
@@ -4880,6 +6904,7 @@ function hostGastWeg() {
     wartenZeigen('host');
   } else {
     App.bereit[1] = false; App.profile[1] = null;
+    if (App.phase === 'kiste') { App.phase = 'lobby'; App.bereit[0] = false; lobbyZeigen(); }
     lobbyAktualisieren();
     UI.toast('Die Verbindung zur zweiten Figur ist abgebrochen.', 'warn');
   }
@@ -4924,6 +6949,13 @@ function gastNachricht(d) {
       if (Array.isArray(d.profile)) App.profile[0] = profilPruefen(d.profile[0], 0);
       Gast.zuruecksetzen();
       spielBeginnen(!!d.frisch);
+      break;
+    case 'kiste':
+      kisteZeigen(kistenInfoPruefen(d.info), !!d.neu);
+      break;
+    case 'zurLobby':
+      App.phase = 'lobby'; App.bereit = [false, false];
+      lobbyZeigen();
       break;
     case 'z':
       if (App.phase === 'spiel') gastSnapshot(d);
@@ -5000,14 +7032,15 @@ function wartenZeigen(art) {
 // ── Spiel starten (beide Seiten) ──
 function spielBeginnen(frisch) {
   App.phase = 'spiel'; App.modus = 'spiel'; App.pausiert = false; App.spielStart = performance.now();
-  App.abschnitt = null; App.introLaeuft = !!frisch; App.ansicht = null;
+  App.abschnitt = null; App.introLaeuft = !!frisch; App.ansicht = null; App.karteOffen = false;
   UI.bildschirm(null);
-  for (const id of ['ov-warten', 'ov-ziel', 'ov-rollen']) UI.overlay(id, false);
-  Rollenwahl.offen = false; Rollenwahl.fuer = null;
+  for (const id of ['ov-warten', 'ov-sieg', 'ov-rollen']) UI.overlay(id, false);
+  Rollenwahl.offen = false; Rollenwahl.fuer = null; SiegAnzeige.offen = false;
   $('hud').classList.add('an'); $('hud-tasten').classList.remove('leise');
   document.body.classList.add('im-spiel');
   HUD.m = -1; HUD.h = null; HUD.ab = '';
   for (const a of Anim) Object.assign(a, neueAnim());
+  Partikel.leeren();
   Eingabe.sperren(false);
   if (frisch) introAbspielen();
 }
@@ -5022,7 +7055,7 @@ function introAbspielen() {
 }
 function titelkarteZeigen(ab) {
   $('titelkarte-band').textContent = 'Fach 1 · Die Pirateninsel';
-  $('titelkarte-unter').textContent = ab === 'schiff' ? 'Abschnitt 2: Die Schiffsfahrt' : 'Abschnitt 1: Der Strand';
+  $('titelkarte-unter').textContent = ROLLEN[ab] ? ROLLEN[ab].titel : 'Abschnitt 1: Der Strand';
   const k = $('titelkarte');
   k.classList.add('an');
   clearTimeout(k._t);
@@ -5059,10 +7092,10 @@ function raumVerlassen() {
 function zumTitel() {
   clearTimeout(App.wiederTimer);
   App.modus = 'titel'; App.phase = 'lobby'; App.pausiert = false; App.partnerDa = false; App.menueOffen = App.figurOffen = false;
-  Host.z = null;
+  Host.z = null; App.karteOffen = false;
   $('hud').classList.remove('an'); document.body.classList.remove('im-spiel');
-  for (const id of ['ov-warten', 'ov-menue', 'ov-figur', 'ov-intro', 'ov-rollen', 'ov-ziel']) UI.overlay(id, false);
-  Rollenwahl.offen = false; Rollenwahl.fuer = null;
+  for (const id of ['ov-warten', 'ov-menue', 'ov-figur', 'ov-intro', 'ov-rollen', 'ov-sieg']) UI.overlay(id, false);
+  Rollenwahl.offen = false; Rollenwahl.fuer = null; SiegAnzeige.offen = false;
   Eingabe.sperren(false);
   UI.bildschirm('bs-titel');
 }
@@ -5098,14 +7131,26 @@ function oberflaecheVerdrahten() {
   $('k-warten-menue').onclick = () => { if (App.rolle === 'host') raumVerlassen(); else { clearTimeout(App.wiederTimer); App.rolle = null; Netz.trennen(); zumTitel(); } };
   $('k-warten-nochmal').onclick = () => { $('warten-fehler').textContent = ''; wiederverbinden(); };
   $('k-rollen-zufall').onclick = () => { Sound.spiele('klick'); rollenZufallAnfragen(); };
-  $('k-ziel-weiter').onclick = () => { Sound.spiele('klick'); UI.overlay('ov-ziel', false); };
-  zweiKlick($('k-ziel-neu'), 'Wirklich? (Münzen & Hüte bleiben)', () => weltNeuStarten());
+  $('k-sieg-kiste').onclick = () => siegWunsch('kiste');
+  $('k-sieg-nochmal').onclick = () => siegWunsch('nochmal');
+  $('k-kiste-lobby').onclick = () => { Sound.spiele('klick'); if (App.rolle === 'host') zurLobbyAusKiste(); else Netz.senden({ t: 'wunsch', w: 'lobby' }); };
+  zweiKlick($('k-kiste-neu'), 'Wirklich? (Münzen, Hüte & Schlüssel bleiben)', () => {
+    Spielstand.weltNeu(); kisteOeffnen(false); UI.toast('Die Pirateninsel beginnt wieder am Strand.');
+  });
   // lokale Tasten
   Eingabe.beiTaste('Escape', () => {
     if (App.modus !== 'spiel' || App.pausiert) return;
     if (App.figurOffen) figurSchliessen();
     else if (App.menueOffen) menueSchliessen();
     else menueOeffnen();
+  });
+  Eingabe.beiTaste('KeyK', () => {
+    if (App.modus !== 'spiel' || App.pausiert || App.menueOffen || App.figurOffen) return;
+    const v = App.ansicht;
+    if (!v || v.ab !== 'insel') return;
+    const rolle = meineRolleInAnsicht(v), pi = 1 - App.ich;
+    if (rolle === 'karte') { App.karteOffen = !App.karteOffen; Schatzkarte.offenSeit = performance.now(); Sound.spiele('karte'); }
+    else if (rolle === 'graeber') UI.toast(`Nur ${anzeigeName(v.spieler[pi].profil, pi)} hat die Schatzkarte – fragt nach dem Weg!`);
   });
   Eingabe.beiTaste('KeyM', () => { const an = Sound.musikUmschalten(); hudMusik(); if (App.modus === 'spiel') UI.toast(an ? 'Musik an ♪' : 'Musik aus'); });
   // Profiländerungen aus dem Baukasten
@@ -5192,26 +7237,33 @@ function bild() {
   } else v = App.modus === 'spiel' && App.ansicht ? App.ansicht : titelAnsicht();
   if (App.modus !== 'spiel') Kamera.titelFahrt(t, dt);
   else if (v.ab === 'schiff') Kamera.folgenSchiff(v, dt);
+  else if (v.ab === 'krake') Kamera.folgenKrake(v, dt);
   else Kamera.folgen(v, dt);
   Kamera.wackeln(t, dt);
-  const schiff = v.ab === 'schiff' ? v.schiff : null;
+  const schiff = mitSchiff(v.ab) ? v.schiff : null;
   for (let i = 0; i < 2; i++) {
     const sp = v.spieler[i];
     animieren(Anim[i], sp, v.spieler[1 - i], dt, jetzt, i, v.intro, schiff);
-    if (Anim[i].gelandet && !schiff) {
-      spurSetzen(sp.x + (Math.random() - 0.5) * 6, sp.y);
+    if (Anim[i].gelandet && !schiff && !(sp.sand > 0)) {
+      spurSetzen(sp.x + (Math.random() - 0.5) * 6, sp.y, laufWelt(v.ab));
       if (Math.random() < 0.7) Partikel.sand(sp.x, sp.y, 2);
       if (App.modus === 'spiel') Sound.spiele('hopser');
     }
     if (v.intro > 0.8 && Math.random() < dt * 1.2) Partikel.zzz(sp.x + 8, sp.y - 18);
   }
-  if (schiff) schiffEffekteLokal(v, dt); else if (Math.random() < dt * 5) Partikel.glut(1060, 1200);
+  if (schiff) schiffEffekteLokal(v, dt);
+  else if (v.ab === 'insel') inselEffekteLokal(v, dt);
+  else if (Math.random() < dt * 5) Partikel.glut(1060, 1200);
+  // Siegesfeier: Konfetti regnet von oben ins Bild
+  if (v.phase === 'sieg' && Math.random() < dt * 2.5) { const p = Kamera.bildZuWelt(Math.random() * Kamera.breite, Kamera.hoehe * 0.15); Partikel.konfetti(p.x, p.y, 24); }
   Partikel.aktualisieren(dt);
   bildZeichnen(v, jetzt, dt);
   // Oberfläche
   if (App.modus === 'spiel') {
     HUD.aktualisieren(v);
     Rollenwahl.zeigen(v);
+    SiegAnzeige.zeigen(v);
+    if (App.karteOffen && (v.ab !== 'insel' || meineRolleInAnsicht(v) !== 'karte')) App.karteOffen = false;
     if (jetzt - App.spielStart > 30000) $('hud-tasten').classList.add('leise');
   }
   if (App.modus === 'lobby' || App.figurOffen) { Baukasten.zeichneVorschau(dt); partnerVorschauZeichnen(dt); }
@@ -5224,11 +7276,14 @@ function bild() {
 // Neuer Abschnitt (z. B. Strand → Schiff): Musik, Titelkarte, Kamera
 function abschnittGewechselt(v) {
   const erster = App.abschnitt === null;
-  App.abschnitt = v.ab; App.abschnittSeit = performance.now();
-  Sound.musik(v.ab === 'schiff' ? 'schiff' : 'strand');
+  App.abschnitt = v.ab; App.abschnittSeit = performance.now(); App.karteOffen = false;
+  Sound.musik({ strand: 'strand', schiff: 'schiff', insel: 'insel', krake: 'krake' }[v.ab] || 'strand');
   for (const a of Anim) Object.assign(a, neueAnim());
+  Spuren.length = 0;
+  if (!erster) Partikel.leeren();
   if (v.ab === 'schiff') Kamera.folgenSchiff(v, 0, true);
-  else if (!erster) { Kamera.x = (v.spieler[0].x + v.spieler[1].x) / 2; Kamera.y = (v.spieler[0].y + v.spieler[1].y) / 2; }
+  else if (v.ab === 'krake') Kamera.folgenKrake(v, 0, true);
+  else if (!erster || v.ab === 'insel') { Kamera.x = (v.spieler[0].x + v.spieler[1].x) / 2; Kamera.y = (v.spieler[0].y + v.spieler[1].y) / 2; }
   if (!App.introLaeuft) titelkarteZeigen(v.ab);
 }
 
@@ -5257,7 +7312,7 @@ function starten() {
   if (hashCode) { $('code-eingabe').value = hashCode; beitretenZeigen(); }
 }
 // Kleiner Zugang für die Fehlersuche in der Browser-Konsole
-window.Spielkiste = { App, Host, Gast, Netz, Spielstand, WELT, Kamera, KONFIG, Sound };
+window.Spielkiste = { App, Host, Gast, Netz, Spielstand, WELT, WELT_SEE, WELT_INSEL, WELT_KRAKE, Kamera, KONFIG, Sound };
 starten();
 </script>
 </body>
