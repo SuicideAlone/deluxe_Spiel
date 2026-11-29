@@ -135,6 +135,16 @@ body.im-spiel #leinwand{cursor:crosshair}
 .boss-balken b{flex:1;min-width:13px;height:11px;border-radius:4px;background:linear-gradient(#ee7ad8,#a12f86);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 .boss-balken b.weg{background:#eadff5;box-shadow:inset 0 1px 2px rgba(0,0,0,.15)}
 .boss-balken b.trenner{margin-left:7px}
+/* Ritterburg */
+#hud[data-ab="hof"] #hud-schatz{display:block}
+#hud[data-ab="hof"] #hud-team,#hud[data-ab="hof"] #hud-tasten,#hud[data-ab="bruecke"] #hud-tasten{display:none}
+#hud[data-ab="hof"] #hud-rolle:not(:empty),#hud[data-ab="bruecke"] #hud-rolle:not(:empty){display:flex}
+.raste-balken{display:flex;gap:4px}
+.raste-balken b{width:22px;height:11px;border-radius:4px;background:#eadff5;box-shadow:inset 0 1px 2px rgba(0,0,0,.15)}
+.raste-balken b.voll{background:linear-gradient(#ffe27a,#e0a514);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.entdeckt-balken{width:70px;height:8px;border-radius:5px;background:#eadff5;overflow:hidden}
+.entdeckt-balken i{display:block;height:100%;background:linear-gradient(90deg,#ff9a5b,#ef3b2c)}
+.warn-info{color:#e2462f}.versteckt-info{color:#b97a04}.bereit-info{color:#1f7a37}
 /* Siegerbildschirm */
 .sieg-karte{width:min(580px,94vw)}
 .sieg-schluessel{width:240px;height:130px;display:block;margin:-8px auto 0}
@@ -313,6 +323,7 @@ body.im-spiel #leinwand{cursor:crosshair}
         <button class="knopf grau" id="k-kiste-lobby">Zurück zur Lobby</button>
         <span class="kiste-status" id="kiste-status"></span>
         <button class="textknopf kiste-neu" id="k-kiste-neu" hidden>↺ Pirateninsel von vorn</button>
+        <button class="textknopf kiste-neu" id="k-kiste-neu2" hidden>↺ Ritterburg von vorn</button>
       </div>
     </div>
   </section>
@@ -330,7 +341,7 @@ body.im-spiel #leinwand{cursor:crosshair}
         <div class="route"><span>Strand</span><span class="routen-linie"><i id="hud-route-schiff">⛵</i></span><span>Schatzinsel</span></div>
       </div>
       <div class="hud-box" id="hud-schatz">
-        <div class="schatz-zeile"><span>💰 Schätze</span><span id="hud-schatz-zahl">0 von 3</span></div>
+        <div class="schatz-zeile"><span id="hud-schatz-name">💰 Schätze</span><span id="hud-schatz-zahl">0 von 3</span></div>
         <div class="schatz-symbole" id="hud-schatz-symbole"></div>
       </div>
       <div class="hud-box" id="hud-boss">
@@ -378,8 +389,8 @@ body.im-spiel #leinwand{cursor:crosshair}
   <section class="bildschirm overlay" id="ov-sieg">
     <div class="karte sieg-karte mitte">
       <canvas class="sieg-schluessel" id="sieg-schluessel" aria-label="Der goldene Schlüssel"></canvas>
-      <h2>Geschafft! 🎉</h2>
-      <p>Ihr habt die Riesenkrake besiegt und den <b>goldenen Schlüssel</b> der Pirateninsel gefunden. Damit lässt sich das nächste Fach der Spielkiste öffnen!</p>
+      <h2 id="sieg-titel">Geschafft! 🎉</h2>
+      <p id="sieg-text">Ihr habt die Riesenkrake besiegt und den <b>goldenen Schlüssel</b> der Pirateninsel gefunden. Damit lässt sich das nächste Fach der Spielkiste öffnen!</p>
       <div class="sieg-werte" id="sieg-werte"></div>
       <div class="knopfreihe">
         <button class="knopf grau" id="k-sieg-nochmal">Pirateninsel nochmal</button>
@@ -458,7 +469,7 @@ body.im-spiel #leinwand{cursor:crosshair}
    1. KONFIGURATION & SPIELDATEN
    ════════════════════════════════════════════════════════════════════ */
 const KONFIG = Object.freeze({
-  version: 'm3.0',                      // muss bei Host und Gast gleich sein
+  version: 'm4.0',                      // muss bei Host und Gast gleich sein
   peerPraefix: 'spielkiste-dsk-7q2w-',  // eindeutiges Präfix: PeerJS-ID = Präfix + Raumcode
   codeZeichen: '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', // ohne verwechselbare Zeichen (0/O, 1/I)
   codeLaenge: 5,
@@ -657,6 +668,12 @@ function neueWelt1() {
   return { abschnitt: 'strand', checkpoint: 'start', muenzen: [], seeMuenzen: [], inselMuenzen: [], schaetze: [], sand: [],
     tutorial: neuesTutorial(), introGesehen: false, zeit: 0 };
 }
+// Fortschritt in Welt 2 (Ritterburg):
+//   abschnitt: 'bruecke' | 'hof' | 'turm' (der Turm kommt im nächsten Meilenstein)
+//   checkpoint: 'start' | 'winden' | 'unten' | 'hof0'…'hof3' | 'turm'; rast: eingerastete Viertel der Zugbrücke
+function neueWelt2() {
+  return { abschnitt: 'bruecke', checkpoint: 'start', rast: 0, muenzen: [], hofMuenzen: [], wappen: [], zeit: 0 };
+}
 function neuerSpielstand() {
   return {
     v: 1,
@@ -666,6 +683,7 @@ function neuerSpielstand() {
     schluessel: 0,             // goldene Schlüssel (einer pro geschaffter Welt) – öffnen Fächer der Spielkiste
     geschafft: [],             // geschaffte Welten, z. B. ['pirat']
     welt1: neueWelt1(),
+    welt2: neueWelt2(),
   };
 }
 // Spielstand des Hosts (Checkpoints, Münzen, Hüte) – wird in localStorage gesichert
@@ -679,7 +697,7 @@ const Spielstand = {
       if (Array.isArray(roh.huete)) n.huete = [...new Set([...START_HUETE, ...roh.huete.filter((h) => HUT_NACH_ID[h])])];
       n.highFives = roh.highFives | 0;
       n.schluessel = Math.max(0, roh.schluessel | 0);
-      n.geschafft = Array.isArray(roh.geschafft) ? roh.geschafft.filter((x) => x === 'pirat') : [];
+      n.geschafft = Array.isArray(roh.geschafft) ? [...new Set(roh.geschafft.filter((x) => x === 'pirat' || x === 'ritter'))] : [];
       const w = roh.welt1 || {};
       const MUSTER = { strand: /^(start|nord)$/, schiff: /^see[0-3]$/, insel: /^insel$/, krake: /^krake[1-3]$/ };
       const STANDARD = { strand: 'start', schiff: 'see0', insel: 'insel', krake: 'krake1' };
@@ -700,13 +718,25 @@ const Spielstand = {
         emote: [!!(t.emote && t.emote[0]), !!(t.emote && t.emote[1])],
         mark: [!!(t.mark && t.mark[0]), !!(t.mark && t.mark[1])],
       };
+      // Welt 2: die Ritterburg
+      const r = roh.welt2 || {};
+      const MUSTER2 = { bruecke: /^(start|winden|unten)$/, hof: /^hof[0-3]$/, turm: /^turm$/ };
+      const STANDARD2 = { bruecke: 'start', hof: 'hof0', turm: 'turm' };
+      const ab2 = Object.keys(MUSTER2).includes(r.abschnitt) ? r.abschnitt : 'bruecke';
+      n.welt2.abschnitt = ab2;
+      n.welt2.checkpoint = MUSTER2[ab2].test(r.checkpoint) ? r.checkpoint : STANDARD2[ab2];
+      n.welt2.rast = clamp(+r.rast || 0, 0, 1);
+      n.welt2.muenzen = zahlen(r.muenzen, 999);
+      n.welt2.hofMuenzen = zahlen(r.hofMuenzen, 999);
+      n.welt2.wappen = zahlen(r.wappen, 3);
+      n.welt2.zeit = Number.isFinite(r.zeit) ? Math.max(0, r.zeit) : 0;
     }
     this.d = n;
     this.huetePruefen();
   },
   speichern() { Speicher.schreib(SPIELSTAND_SCHLUESSEL, this.d); },
   bald() { clearTimeout(this._t); this._t = setTimeout(() => this.speichern(), 300); },
-  weltNeu() { this.d.welt1 = neueWelt1(); this.speichern(); },
+  weltNeu(welt = 'pirat') { if (welt === 'ritter') this.d.welt2 = neueWelt2(); else this.d.welt1 = neueWelt1(); this.speichern(); },
   // neue Hüte freischalten, sobald genug Münzen gesammelt sind → Liste der neuen
   huetePruefen() {
     const neu = [];
@@ -887,6 +917,42 @@ const Sound = (() => {
     schluesselAuf() { [84, 88, 91, 96, 100].forEach((m, i) => ton({ f: N(m), start: i * 0.08, dauer: 0.6, laut: 0.07 })); rauschen({ filterTyp: 'highpass', f: 6000, dauer: 0.6, laut: 0.06 }); },
     schlossZu() { rauschen({ filterTyp: 'bandpass', f: 1800, q: 3, dauer: 0.05, laut: 0.25 }); ton({ typ: 'square', f: 180, fEnde: 140, dauer: 0.08, laut: 0.05, filter: 900 }); },
     schlossAuf() { rauschen({ filterTyp: 'bandpass', f: 2200, q: 3, dauer: 0.05, laut: 0.3 }); [72, 79, 84, 88].forEach((m, i) => ton({ typ: 'triangle', f: N(m), start: 0.1 + i * 0.07, dauer: 0.3, laut: 0.09 })); },
+    // ── Meilenstein 4: Ritterburg ──
+    kurbel() { rauschen({ filterTyp: 'bandpass', f: 2600 + Math.random() * 400, q: 5, dauer: 0.03, laut: 0.1 }); ton({ typ: 'square', f: 900, dauer: 0.02, laut: 0.015, filter: 2000 }); },
+    raste() {
+      rauschen({ filterTyp: 'bandpass', f: 1500, q: 3, dauer: 0.06, laut: 0.32 });
+      ton({ typ: 'triangle', f: 220, fEnde: 150, dauer: 0.14, laut: 0.22 });
+      ton({ f: N(79), start: 0.06, dauer: 0.3, laut: 0.07 });
+    },
+    brueckeUnten() {
+      for (let i = 0; i < 12; i++) rauschen({ filterTyp: 'bandpass', f: 2000 + Math.random() * 1800, q: 6, start: i * 0.05, dauer: 0.04, laut: 0.12 });
+      this.holz(1.3);
+      [67, 72, 76, 79].forEach((m, i) => ton({ typ: 'square', f: N(m), start: 0.65 + i * 0.1, dauer: i === 3 ? 0.5 : 0.12, laut: 0.05, filter: 2600 }));
+    },
+    katapult() {
+      rauschen({ filterTyp: 'lowpass', f: 800, fEnde: 200, dauer: 0.2, laut: 0.3 });
+      ton({ typ: 'triangle', f: 170, fEnde: 90, dauer: 0.18, laut: 0.25 });
+      rauschen({ filterTyp: 'bandpass', f: 600, fEnde: 1800, q: 1.5, start: 0.08, dauer: 0.5, laut: 0.06 });
+    },
+    ballAuf() { rauschen({ filterTyp: 'lowpass', f: 900, fEnde: 260, dauer: 0.2, laut: 0.3 }); ton({ f: 260, fEnde: 520, gleiten: 0.08, dauer: 0.16, laut: 0.16 }); },
+    versteckt() { rauschen({ filterTyp: 'bandpass', f: 1300, q: 0.8, dauer: 0.28, laut: 0.12 }); },
+    entdeckt() { ton({ typ: 'square', f: N(84), dauer: 0.07, laut: 0.06, filter: 2600 }); ton({ typ: 'square', f: N(91), start: 0.08, dauer: 0.18, laut: 0.06, filter: 2600 }); },
+    erwischt() {                              // Trillerpfeife der Wache
+      for (let i = 0; i < 2; i++) { ton({ f: 2200, fEnde: 2500, gleiten: 0.05, start: i * 0.34, dauer: 0.26, laut: 0.08 }); ton({ typ: 'square', f: 2350, start: i * 0.34, dauer: 0.26, laut: 0.012, filter: 4000 }); }
+      [67, 63, 60].forEach((m, i) => ton({ typ: 'triangle', f: N(m), start: 0.75 + i * 0.12, dauer: 0.2, laut: 0.08 }));
+    },
+    steinWurf() { rauschen({ filterTyp: 'bandpass', f: 1800, fEnde: 700, q: 2, dauer: 0.22, laut: 0.08 }); },
+    steinAuf() { rauschen({ filterTyp: 'bandpass', f: 3000, q: 4, dauer: 0.04, laut: 0.32 }); rauschen({ filterTyp: 'bandpass', f: 2600, q: 4, start: 0.09, dauer: 0.03, laut: 0.16 }); },
+    wacheHoert() { ton({ typ: 'triangle', f: N(72), fEnde: N(79), gleiten: 0.15, dauer: 0.22, laut: 0.06 }); },
+    wappen() {
+      [76, 79, 83, 88].forEach((m, i) => ton({ typ: 'triangle', f: N(m), start: i * 0.07, dauer: 0.3, laut: 0.1 }));
+      ton({ f: N(95), start: 0.3, dauer: 0.8, laut: 0.07 });
+      rauschen({ filterTyp: 'highpass', f: 6000, start: 0.25, dauer: 0.3, laut: 0.05 });
+    },
+    tuerAuf() {
+      ton({ typ: 'sawtooth', f: 190, fEnde: 120, gleiten: 0.8, dauer: 0.9, laut: 0.035, filter: 700 });
+      [60, 64, 67, 72].forEach((m, i) => ton({ typ: 'triangle', f: N(m), start: 0.5 + i * 0.1, dauer: 0.5, laut: 0.08 }));
+    },
     // Siegesmelodie: kleine Fanfare mit Akkorden (eigene Komposition)
     sieg() {
       const melodie = [[72, 0, 0.15], [72, 0.16, 0.15], [72, 0.32, 0.15], [76, 0.48, 0.45], [74, 0.96, 0.15], [76, 1.12, 0.15], [79, 1.28, 0.7], [84, 2.0, 1.3]];
@@ -901,7 +967,7 @@ const Sound = (() => {
   // Eigene Komposition: ein sanftes Piraten-Wiegenlied in G-Dur.
   const AKKORD = { G: ['G2', 'D3', 'G3', 'B3'], C: ['C3', 'G3', 'C4', 'E4'], D: ['D3', 'A3', 'D4', 'F#4'], Em: ['E2', 'B2', 'E3', 'G3'], Am: ['A2', 'E3', 'A3', 'C4'],
     Dm: ['D2', 'A2', 'D3', 'F3'], A: ['A2', 'E3', 'A3', 'C#4'], Bb: ['Bb2', 'F3', 'Bb3', 'D4'],
-    F: ['F2', 'C3', 'F3', 'A3'], E: ['E2', 'B2', 'E3', 'G#3'] };
+    F: ['F2', 'C3', 'F3', 'A3'], E: ['E2', 'B2', 'E3', 'G#3'], Bm: ['B2', 'F#3', 'B3', 'D4'] };
   const STUECKE = {
     strand: {
       achtel: 0.27,
@@ -962,6 +1028,36 @@ const Sound = (() => {
         [['E5', 2], ['B4', 1], ['G#4', 2], ['B4', 1]], [['E5', 3], ['E4', 3]],
       ],
     },
+    // Eigene Komposition: ein fröhlicher Ritter-Tanz in D-Dur mit Laute
+    burg: {
+      achtel: 0.2, instrument: 'laute',
+      akkorde: ['D', 'D', 'G', 'A', 'D', 'G', 'A', 'D', 'Bm', 'G', 'D', 'A', 'G', 'A', 'D', 'D'],
+      melodie: [
+        [['A4', 1], ['D5', 1], ['F#5', 1], ['E5', 2], ['D5', 1]], [['F#5', 2], ['A5', 1], ['F#5', 2], ['D5', 1]],
+        [['G5', 1], ['F#5', 1], ['E5', 1], ['D5', 2], ['B4', 1]], [['C#5', 2], ['E5', 1], ['A4', 3]],
+        [['D5', 1], ['E5', 1], ['F#5', 1], ['A5', 2], ['F#5', 1]], [['G5', 2], ['B5', 1], ['G5', 2], ['E5', 1]],
+        [['E5', 1], ['F#5', 1], ['E5', 1], ['C#5', 2], ['A4', 1]], [['D5', 5], [null, 1]],
+        [['F#5', 2], ['D5', 1], ['B4', 2], ['D5', 1]], [['G5', 2], ['E5', 1], ['B4', 2], ['E5', 1]],
+        [['F#5', 1], ['A5', 1], ['F#5', 1], ['D5', 2], ['F#5', 1]], [['E5', 2], ['C#5', 1], ['A4', 2], ['C#5', 1]],
+        [['B4', 1], ['D5', 1], ['G5', 1], ['B5', 2], ['G5', 1]], [['A5', 2], ['G5', 1], ['F#5', 1], ['E5', 2]],
+        [['F#5', 2], ['E5', 1], ['D5', 2], ['C#5', 1]], [['D5', 5], [null, 1]],
+      ],
+    },
+    // Eigene Komposition: leise Schleichmusik in a-Moll, gezupft und ohne Schlagzeug
+    hof: {
+      achtel: 0.24, instrument: 'zupf', schleich: true,
+      akkorde: ['Am', 'Am', 'Dm', 'E', 'Am', 'F', 'E', 'E', 'Am', 'Am', 'Dm', 'Am', 'F', 'E', 'Am', 'Am'],
+      melodie: [
+        [['A4', 1], [null, 1], ['C5', 1], [null, 1], ['E5', 1], [null, 1]], [['D5', 1], [null, 1], ['C5', 1], ['B4', 1], [null, 2]],
+        [['F4', 1], [null, 1], ['A4', 1], [null, 1], ['D5', 1], [null, 1]], [['E5', 1], ['D5', 1], ['C5', 1], ['B4', 2], [null, 1]],
+        [['A4', 1], [null, 1], ['E5', 1], [null, 1], ['A5', 1], [null, 1]], [['G5', 1], ['F5', 1], [null, 1], ['E5', 1], ['D5', 1], [null, 1]],
+        [['E5', 1], [null, 1], ['G#4', 1], [null, 1], ['B4', 1], [null, 1]], [['E5', 3], [null, 3]],
+        [['C5', 1], [null, 1], ['C5', 1], ['E5', 1], [null, 2]], [['A4', 1], [null, 1], ['B4', 1], ['C5', 1], [null, 2]],
+        [['D5', 1], [null, 1], ['F5', 1], [null, 1], ['A5', 1], [null, 1]], [['G5', 1], ['E5', 1], [null, 1], ['C5', 1], [null, 2]],
+        [['F5', 1], [null, 1], ['E5', 1], [null, 1], ['D5', 1], [null, 1]], [['B4', 1], ['C5', 1], ['D5', 1], ['E5', 2], [null, 1]],
+        [['A4', 1], [null, 1], ['E4', 1], [null, 1], ['A4', 1], [null, 1]], [['A4', 2], [null, 4]],
+      ],
+    },
   };
   function vorbereiten(s) {
     if (s.noten) return s;
@@ -995,7 +1091,7 @@ const Sound = (() => {
   function schrittSpielen(s, i, t) {
     const pos = i % 6, akk = s.akkordMidi[Math.floor(i / 6)];
     const noten = s.noten.get(i);
-    const instrument = s.instrument === 'akkordeon' ? akkordeon : s.instrument === 'marimba' ? marimba : spieluhr;
+    const instrument = { akkordeon, marimba, laute, zupf }[s.instrument] || spieluhr;
     if (noten) for (const [m, l] of noten) instrument(m, t, l * s.achtel);
     if (s.instrument === 'akkordeon' && pos === 3) ton({ t, f: 130, fEnde: 55, gleiten: 0.08, angriff: 0.002, dauer: 0.11, laut: 0.08, bus: musikBus });
     if (s.pauke && (pos === 0 || pos === 3)) ton({ t, f: pos === 0 ? 78 : 64, fEnde: 40, gleiten: 0.2, angriff: 0.003, dauer: 0.32, laut: 0.17, bus: musikBus });
@@ -1003,8 +1099,12 @@ const Sound = (() => {
     if (pos === 3) bass(akk[1], t, s.achtel * 2.7);
     if (pos === 1 || pos === 4) begleitung(akk[2], t);
     if (pos === 2 || pos === 5) begleitung(akk[3], t);
-    rauschen({ t, filterTyp: 'highpass', f: 7000, dauer: 0.03, laut: pos % 3 === 0 ? 0.03 : 0.012, bus: musikBus });
-    if (pos === 0) ton({ t, f: 150, fEnde: 60, gleiten: 0.09, angriff: 0.002, dauer: 0.12, laut: 0.09, bus: musikBus });
+    if (s.schleich) {     // Schleichmusik: statt Schlagzeug nur ein leises Holzklopfen
+      if (pos === 0 || pos === 3) ton({ t, typ: 'triangle', f: pos ? 980 : 760, dauer: 0.04, laut: 0.03, bus: musikBus });
+    } else {
+      rauschen({ t, filterTyp: 'highpass', f: 7000, dauer: 0.03, laut: pos % 3 === 0 ? 0.03 : 0.012, bus: musikBus });
+      if (pos === 0) ton({ t, f: 150, fEnde: 60, gleiten: 0.09, angriff: 0.002, dauer: 0.12, laut: 0.09, bus: musikBus });
+    }
   }
   function spieluhr(m, t, dauer) {          // Spieluhr: Sinus + leise Obertöne, langes Ausklingen
     const f = N(m);
@@ -1023,6 +1123,17 @@ const Sound = (() => {
     ton({ t, f, angriff: 0.002, dauer: 0.35 + dauer * 0.25, laut: 0.1, bus: musikBus });
     ton({ t, f: f * 4, angriff: 0.001, dauer: 0.06, laut: 0.025, bus: musikBus });
     ton({ t, typ: 'triangle', f: f * 2, angriff: 0.002, dauer: 0.12, laut: 0.02, bus: musikBus });
+  }
+  function laute(m, t, dauer) {            // Laute: gezupfte Saite mit hellem Anschlag
+    const f = N(m);
+    ton({ t, typ: 'triangle', f, angriff: 0.002, dauer: 0.5 + dauer * 0.2, laut: 0.085, bus: musikBus });
+    ton({ t, typ: 'sawtooth', f: f * 2, angriff: 0.001, dauer: 0.07, laut: 0.012, filter: 2400, bus: musikBus });
+    ton({ t, f: f * 3, angriff: 0.001, dauer: 0.12, laut: 0.012, bus: musikBus });
+  }
+  function zupf(m, t) {                    // Pizzicato: kurz gezupft (Schleichmusik)
+    const f = N(m);
+    ton({ t, typ: 'triangle', f, angriff: 0.002, dauer: 0.2, laut: 0.1, bus: musikBus });
+    ton({ t, f: f * 2, angriff: 0.001, dauer: 0.07, laut: 0.02, bus: musikBus });
   }
   function bass(m, t, dauer) { ton({ t, typ: 'triangle', f: N(m), angriff: 0.01, dauer, laut: 0.12, filter: 650, bus: musikBus }); }
   function begleitung(m, t) { ton({ t, typ: 'triangle', f: N(m), angriff: 0.006, dauer: 0.28, laut: 0.03, bus: musikBus }); }
@@ -1356,11 +1467,11 @@ function boxAbstand(b, px, py) {
 
 // Schalter der Welt (z. B. offenes Tor) – beim Host aus dem Spielzustand,
 // beim Gast aus dem letzten Snapshot. Die Vorhersage nutzt dieselbe Kollision.
-const Weltschalter = { tor: false };
+const Weltschalter = { tor: false, bruecke: false };
 
-// Kreis (x, y, r) in der begehbaren Fläche halten: Insel ODER Steg
+// Kreis (x, y, r) in der begehbaren Fläche halten: Insel ODER Steg (ohne Insel: nur die Rechtecke, z. B. der Wehrgang)
 function begehbarKorrigieren(w, x, y, r) {
-  let best = polygonAbstand(w.insel, x, y);
+  let best = w.insel ? polygonAbstand(w.insel, x, y) : { d: -1e9, cx: x, cy: y };
   for (const s of w.begehbar) { const b = boxAbstand(s, x, y); if (b.d > best.d) best = b; }
   if (best.d >= r) return [x, y];
   let nx, ny;
@@ -1701,6 +1812,190 @@ const WELT_KRAKE = (() => {
   return S;
 })();
 
+// ════ Welt 2: die Ritterburg ════
+// Abgerundetes Rechteck als Polygon (z. B. die begehbare Wiese vor der Burg)
+function rundPolygon(x, y, w, h, r, n = 6) {
+  const p = [];
+  const ecke = (cx, cy, a0) => { for (let k = 0; k <= n; k++) { const a = a0 + (k / n) * (Math.PI / 2); p.push([Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r)]); } };
+  ecke(x + w - r, y + r, -Math.PI / 2);
+  ecke(x + w - r, y + h - r, 0);
+  ecke(x + r, y + h - r, Math.PI / 2);
+  ecke(x + r, y + r, Math.PI);
+  return p;
+}
+
+// ── Abschnitt 1: die Zugbrücke ──
+// Eine grüne Spielplatte: im Norden die Burgmauer mit Torhaus, davor der Burggraben mit der
+// hochgezogenen Zugbrücke. Auf der Wiese stehen zwei Seilwinden aus riesigen Garnrollen.
+const WELT_BRUECKE = (() => {
+  const W = {
+    name: 'Zugbrücke',
+    platte: { x: 0, y: 0, w: 2400, h: 2000, r: 150 },
+    insel: rundPolygon(80, 800, 2240, 1100, 90),                      // die Wiese (begehbar)
+    begehbar: [{ x: 1140, y: 585, w: 120, h: 225 }, { x: 1150, y: 450, w: 100, h: 150 }],   // Zugbrücke & Torhaus
+    graben: { y0: 590, y1: 770 },                                      // Burggraben (Wasser)
+    bruecke: { x: 1140, y: 590, w: 120, l: 200 },                      // Gelenk am Tor, 200 lang
+    tor: { x: 1140, y: 430, w: 120, h: 160 },                          // Torbogen im Torhaus
+    torhaus: { x: 1150, y: 450, w: 100, h: 125 },                      // stehen beide hier → Burghof
+    winden: [{ x: 870, y: 900, faden: '#ef5a48' }, { x: 1530, y: 900, faden: '#4d8ff0' }],
+    katapulte: [{ x: 640, y: 292 }, { x: 1760, y: 292 }],             // oben auf der Mauer
+    katapultAb: 1260,                                                  // ab hier wird geschossen
+    cpWindenY: 1150,
+    checkpoints: {
+      start: [{ x: 1140, y: 1760 }, { x: 1260, y: 1760 }],
+      winden: [{ x: 1130, y: 1080 }, { x: 1270, y: 1080 }],
+      unten: [{ x: 1150, y: 880 }, { x: 1250, y: 880 }],
+    },
+    weg: [[1200, 1930], [1176, 1640], [1222, 1340], [1194, 1060], [1200, 820]],   // Trampelpfad (nur Optik)
+    mitte: { x: 1200, y: 1150 },
+    brueckeMitte: { x: 1200, y: 690 },
+    kreise: [], boxen: [], deko: [], boden: [], lichter: [], schilder: [], muenzen: [], wellen: [],
+  };
+  const { deko, kreise, boxen } = W;
+  // Solange die Brücke oben ist, versperrt sie den Weg (Schalter "bruecke")
+  boxen.push({ x: 1140, y: 770, w: 120, h: 40, schalter: 'bruecke' });
+  const baum = (x, y, s, farbe) => { deko.push({ typ: 'baum', x, y, s, farbe, seed: (x * 7 + y * 3) % 977 }); kreise.push({ x, y: y - 4, r: 14 * s }); };
+  const busch = (x, y, s) => { deko.push({ typ: 'busch', x, y, s, seed: (x * 5 + y * 3) % 983 }); kreise.push({ x, y: y - 6, r: 16 * s }); };
+  const ballen = (x, y) => { deko.push({ typ: 'heuballen', x, y }); kreise.push({ x, y: y - 8, r: 34 }); };
+  const zelt = (x, y, farbe) => { deko.push({ typ: 'zelt', x, y, farbe }); boxen.push({ x: x - 78, y: y - 46, w: 156, h: 54 }); };
+  const mast = (x, y, farbe) => { deko.push({ typ: 'fahnenmast', x, y, farbe }); kreise.push({ x, y, r: 8 }); };
+  const schild = (x, y, tasten, text) => { const s = { typ: 'schild', x, y, tasten, text, id: 40 + W.schilder.length }; deko.push(s); W.schilder.push(s); kreise.push({ x, y, r: 9 }); };
+  // Seilwinden (Garnrollen in einem Holzgestell)
+  W.winden.forEach((w, k) => { deko.push({ typ: 'winde', x: w.x, y: w.y, k }); kreise.push({ x: w.x, y: w.y - 6, r: 30 }); });
+  // Zelte, Bäume, Büsche, Heuballen
+  zelt(420, 1300, '#ef5a48'); zelt(1980, 1250, '#4d8ff0');
+  baum(260, 1000, 1.05, '#4cc15c'); baum(600, 1600, 0.95, '#6fd16a'); baum(1850, 1660, 1.0, '#4cc15c');
+  baum(2160, 980, 1.1, '#6fd16a'); baum(760, 1190, 0.85, '#4cc15c'); baum(1660, 1460, 0.9, '#6fd16a');
+  baum(160, 1560, 0.9, '#6fd16a'); baum(2250, 1560, 0.95, '#4cc15c');
+  busch(980, 1350, 1); busch(1420, 1380, 1.05); busch(300, 1720, 0.9); busch(2100, 1500, 1); busch(560, 900, 0.9); busch(1880, 900, 0.95);
+  ballen(700, 1010); ballen(1720, 1030); ballen(1790, 1080);
+  mast(1060, 1730, '#ffc928'); mast(1340, 1730, '#8d5bd8');
+  // Fackeln am Torhaus (nur Licht, die Fackeln selbst gehören zur Mauer)
+  W.lichter.push({ x: 1104, y: 470, r: 200, staerke: 0.55 }, { x: 1296, y: 470, r: 200, staerke: 0.55 }, { x: 1200, y: 640, r: 240, staerke: 0.3 });
+  schild(1040, 1560, ['E'], 'Die Zugbrücke ist oben! Stellt euch an die zwei Garnrollen-Winden und haltet GLEICHZEITIG E.');
+  schild(1480, 1190, [], 'Katapulte auf der Mauer! Ein dunkler Schatten am Boden heißt: Gleich landet dort ein Schaumball.');
+  schild(1290, 1000, [], 'Die Winde rastet bei jedem Viertel ein – was geschafft ist, bleibt geschafft.');
+
+  // ── Münzen (24 Stück) ──
+  const m = [
+    [1200, 1650], [1205, 1540], [1215, 1430], [1205, 1320], [1196, 1210],      // Trampelpfad
+    [420, 1420], [560, 1330], [290, 1330],                                     // am roten Zelt
+    [1980, 1370], [1850, 1250], [2110, 1250],                                  // am blauen Zelt
+    [260, 1110], [2160, 1090],                                                 // unter den Bäumen
+    [980, 1450], [1420, 1480],                                                 // an den Büschen
+    [870, 1010], [1530, 1010], [1010, 885], [1390, 885],                       // bei den Winden (gefährlich!)
+    [200, 1820], [2200, 1820], [620, 1720], [1790, 1770], [1200, 1080],
+  ];
+  m.forEach(([x, y], i) => W.muenzen.push({ id: i, x, y }));
+
+  // ── Blumen & Grasbüschel auf der Wiese ──
+  const rnd = zufallsGen(2024);
+  const frei = (x, y, abstand) => kreise.every((k) => Math.hypot(k.x - x, k.y - y) > k.r + abstand)
+    && boxen.every((b) => boxAbstand(b, x, y).d < -abstand) && W.muenzen.every((mm) => Math.hypot(mm.x - x, mm.y - y) > 26)
+    && Math.abs(x - 1200) > 90;
+  const streuen = (anzahl, abstand, erzeugen) => {
+    let n = 0, versuche = 0;
+    while (n < anzahl && versuche++ < 5000) {
+      const x = 120 + rnd() * 2160, y = 830 + rnd() * 1060;
+      if (polygonAbstand(W.insel, x, y).d < 20 || !frei(x, y, abstand)) continue;
+      W.boden.push(erzeugen(x, y)); n++;
+    }
+  };
+  streuen(46, 18, (x, y) => ({ typ: 'blume', x, y, s: 0.8 + rnd() * 0.5, farbe: ['#ff6fae', '#ffd84a', '#ffffff', '#8d5bd8', '#ef5a48'][(rnd() * 5) | 0], seed: (rnd() * 1000) | 0 }));
+  streuen(40, 22, (x, y) => ({ typ: 'gras', x, y, s: 0.8 + rnd() * 0.6, seed: (rnd() * 1000) | 0 }));
+  // ── Wellen im Burggraben ──
+  let versuche = 0;
+  while (W.wellen.length < 70 && versuche++ < 3000) {
+    const x = 40 + rnd() * 2320, y = 612 + rnd() * 138;
+    if (x > 1120 && x < 1280) continue;   // nicht unter der Brücke
+    W.wellen.push({ x, y, l: 10 + rnd() * 14, ph: rnd() * TAU, v: 0.4 + rnd() * 0.6 });
+  }
+  return W;
+})();
+
+// ── Abschnitt 2: der Burghof ──
+// Der Späher läuft oben auf der Mauer (Ring) und sieht den ganzen Hof. Der Schleicher ist unten
+// im dunklen Hof, sieht nur seine Umgebung und muss an den Aufzieh-Wachen vorbei drei Wappen holen.
+const WELT_HOF = (() => {
+  const H = {
+    name: 'Burghof',
+    platte: { x: 0, y: 0, w: 2400, h: 1950, r: 150 },
+    mitte: { x: 1200, y: 965 },
+    ueberblick: { w: 2260, h: 1760 },                     // so viel zeigt die Kamera des Spähers
+    ring: { x: 160, y: 170, w: 2080, h: 1590, b: 120 },  // die Mauer (oben: Wehrgang)
+    hofRect: { x: 280, y: 370, w: 1840, h: 1270 },       // der Hof (Pflaster)
+    nordFront: 80,                                       // sichtbare Innenseite der Nordmauer (290 … 370)
+    tuer: { x: 1140, y: 290, w: 120, h: 80 },            // Turmtür in der Nordmauer
+    tuerZone: { x: 1140, y: 370, w: 120, h: 85 },        // hier muss der Schleicher stehen …
+    mauerZiel: { x: 1110, y: 170, w: 180, h: 120 },      // … und der Späher direkt darüber
+    mauerStart: { x: 1060, y: 1700 },
+    tor: { x: 1140, y: 1640, w: 120 },                   // Eingang im Süden (nur Optik)
+    rueckpunkte: [{ x: 1200, y: 1578 }, { x: 560, y: 720 }, { x: 1880, y: 1060 }, { x: 1560, y: 720 }],
+    wappen: [
+      { x: 420, y: 668, rueck: 1, farbe: '#ef5a48', zeichen: 'stern', name: 'Sternen-Wappen' },
+      { x: 2040, y: 660, rueck: 2, farbe: '#4d8ff0', zeichen: 'mond', name: 'Mond-Wappen' },
+      { x: 1200, y: 640, rueck: 3, farbe: '#43be63', zeichen: 'krone', name: 'Kronen-Wappen' },
+    ],
+    heu: [{ x: 1200, y: 1578 }, { x: 560, y: 720 }, { x: 1880, y: 1060 }, { x: 1560, y: 720 }, { x: 760, y: 1020 }, { x: 920, y: 1440 }, { x: 1500, y: 1210 }],
+    // Aufzieh-Wachen: Rundweg (Wegpunkte) und Pause an jedem Wegpunkt
+    wachen: [
+      { weg: [[400, 860], [860, 860], [860, 1180], [400, 1180]], pause: 1.0 },
+      { weg: [[1700, 700], [2060, 700], [2060, 1160], [1700, 1160]], pause: 1.2 },
+      { weg: [[1010, 820], [1390, 820], [1390, 1160], [1010, 1160]], pause: 0.8 },
+      { weg: [[720, 500], [1680, 500]], pause: 1.6 },
+    ],
+    muenzen: [], deko: [], boden: [], lichter: [], schilder: [],
+  };
+  const R = H.ring, HR = H.hofRect;
+  // Kollisionswelt des Schleichers: der Hof mit Gebäuden
+  const hof = { insel: [[HR.x, HR.y], [HR.x + HR.w, HR.y], [HR.x + HR.w, HR.y + HR.h], [HR.x, HR.y + HR.h]], begehbar: [], kreise: [], boxen: [],
+    sichtBoxen: [], sichtKreise: [], rand: HR };
+  // Kollisionswelt des Spähers: nur der Wehrgang oben auf der Mauer
+  const mauer = { insel: null, kreise: [], boxen: [], begehbar: [
+    { x: R.x, y: R.y, w: R.w, h: R.b }, { x: R.x, y: R.y + R.h - R.b, w: R.w, h: R.b },
+    { x: R.x, y: R.y, w: R.b, h: R.h }, { x: R.x + R.w - R.b, y: R.y, w: R.b, h: R.h },
+  ] };
+  H.hof = hof; H.mauer = mauer;
+  const { deko } = H;
+  const gebaeude = (typ, b, extra) => { deko.push({ typ, x: b.x + b.w / 2, y: b.y + b.h, b, ...extra }); hof.boxen.push(b); hof.sichtBoxen.push(b); };
+  gebaeude('stall', { x: 300, y: 395, w: 340, h: 200 });
+  gebaeude('wachstube', { x: 1770, y: 395, w: 330, h: 215 });
+  gebaeude('marktstand', { x: 520, y: 1230, w: 230, h: 100 });
+  gebaeude('wagen', { x: 1640, y: 1272, w: 250, h: 106 });
+  gebaeude('kistenstapel', { x: 860, y: 560, w: 92, h: 70 });
+  gebaeude('kistenstapel', { x: 1960, y: 1470, w: 92, h: 70 });
+  deko.push({ typ: 'brunnen', x: 1200, y: 990 }); hof.kreise.push({ x: 1200, y: 984, r: 62 }); hof.sichtKreise.push({ x: 1200, y: 970, r: 58 });
+  for (const [x, y] of [[1490, 560], [1528, 598], [1462, 606], [760, 1500], [802, 1524], [340, 1560], [2090, 1415]]) {
+    deko.push({ typ: 'fass', x, y }); hof.kreise.push({ x, y: y - 6, r: 18 }); hof.sichtKreise.push({ x, y: y - 10, r: 16 });
+  }
+  for (const h of H.heu) { deko.push({ typ: 'heu', x: h.x, y: h.y + 8 }); hof.sichtKreise.push({ x: h.x, y: h.y - 6, r: 30 }); }
+  // Fackeln an der Mauer (Licht) – stehen auf dem Wehrgang am inneren Rand
+  const fackel = (x, y) => { deko.push({ typ: 'fackel', x, y }); hof.kreise.push({ x, y, r: 7 }); H.lichter.push({ x, y: y - 50, r: 230, staerke: 0.6 }); };
+  fackel(700, 376); fackel(1700, 376); fackel(1085, 376); fackel(1315, 376);
+  fackel(300, 1000); fackel(2100, 1000); fackel(700, 1638); fackel(1700, 1638);
+  H.lichter.push({ x: 1935, y: 540, r: 200, staerke: 0.45 });   // Fenster der Wachstube
+  const schild = (welt, x, y, tasten, text) => { const s = { typ: 'schild', x, y, tasten, text, id: 60 + H.schilder.length }; deko.push(s); H.schilder.push(s); welt.kreise.push({ x, y, r: 9 }); };
+  schild(hof, 1310, 1585, [], 'Heuhaufen sind Verstecke: Wer drinsteckt, wird von keiner Wache gesehen.');
+  schild(mauer, 940, 1745, ['Klick'], 'Späher: Ein Klick wirft ein Steinchen. Wachen in der Nähe laufen hin und schauen nach.');
+  // ── Münzen: 10 im Hof (für den Schleicher), 6 auf dem Wehrgang (für den Späher) ──
+  const m = [
+    [700, 700], [1010, 600], [1400, 640], [1690, 900], [950, 1300], [1400, 1350], [600, 1500], [1800, 1520], [330, 1100], [2070, 1250],
+    [520, 230], [1700, 230], [220, 900], [2180, 900], [700, 1700], [1700, 1700],
+  ];
+  m.forEach(([x, y], i) => H.muenzen.push({ id: i, x, y }));
+  // ── kleine Dinge auf dem Pflaster ──
+  const rnd = zufallsGen(7070);
+  let n = 0, versuche = 0;
+  while (n < 26 && versuche++ < 3000) {
+    const x = HR.x + 30 + rnd() * (HR.w - 60), y = HR.y + 30 + rnd() * (HR.h - 60);
+    if (hof.boxen.some((b) => boxAbstand(b, x, y).d > -30) || hof.kreise.some((k) => Math.hypot(k.x - x, k.y - y) < k.r + 30)
+      || H.heu.some((h) => Math.hypot(h.x - x, h.y - y) < 60) || H.muenzen.some((mm) => Math.hypot(mm.x - x, mm.y - y) < 30)) continue;
+    H.boden.push(rnd() < 0.55 ? { typ: 'stroh', x, y, rot: rnd() * TAU, s: 0.7 + rnd() * 0.6 } : { typ: 'gras', x, y, s: 0.6 + rnd() * 0.4, seed: (rnd() * 1000) | 0 });
+    n++;
+  }
+  return H;
+})();
+
 /* ════════════════════════════════════════════════════════════════════
    9. LOGIK – die Spielsimulation. Läuft NUR beim Host (feste Tickrate).
    Ausnahmen: bewegeSpieler() und bewegeSchiff() benutzt auch der Gast, um
@@ -1738,13 +2033,20 @@ const ROLLEN = {
       { id: 'kanone', name: 'Kanone', zeilen: ['Maus: zielen · Klick: Feuer', 'E: nachladen', 'Auf leuchtende Stellen!'] },
     ],
   },
+  hof: {
+    titel: 'Abschnitt 2: Der Burghof',
+    liste: [
+      { id: 'spaeher', name: 'Späher', zeilen: ['Oben auf der Mauer', 'Du siehst alle Wachen', 'Klick: Steinchen werfen'] },
+      { id: 'schleicher', name: 'Schleicher', zeilen: ['Unten im dunklen Hof', 'Du siehst nur wenig', 'Hol die drei Wappen!'] },
+    ],
+  },
 };
 
 // ── Eine Figur um genau einen Tick bewegen (Eingabe f: {x, y} in −1…1) ──
 function bewegeSpieler(sp, f, welt, partner) {
   let ix = 0, iy = 0;
-  // Wer die Schaufel hat, bleibt beim Graben (E gehalten) stehen
-  if (sp.kannLaufen && f && !(sp.schaufel && (f.h & 1))) {
+  // Wer gräbt (Schaufel + E) oder an einer Seilwinde kurbelt (E), bleibt stehen
+  if (sp.kannLaufen && f && !((f.h & 1) && (sp.schaufel || (welt === WELT_BRUECKE && !Weltschalter.bruecke && windeBei(sp.x, sp.y) >= 0)))) {
     ix = clamp(+f.x || 0, -1, 1); iy = clamp(+f.y || 0, -1, 1);
     const l = Math.hypot(ix, iy);
     if (l > 1) { ix /= l; iy /= l; }
@@ -1852,7 +2154,9 @@ function neuerSpieler(i, pos) {
     hand: 0, hf: 0, hfRichtung: 0, tp: 0, ack: 0, kombo: 0, komboZeit: 0,
     herzen: KONFIG.herzen, ko: false, wb: 0, unv: 0, halten: 0,
     // Schatzinsel: Grabfortschritt, Treibsand (Zeit darin, Feld, Rettung, letzter sicherer Ort), Karte offen, hat die Schaufel
-    grab: 0, grabNein: 0, sand: 0, sandK: -1, sandHilfe: 0, sandSicher: null, karte: false, schaufel: false };
+    grab: 0, grabNein: 0, sand: 0, sandK: -1, sandHilfe: 0, sandSicher: null, karte: false, schaufel: false,
+    // Ritterburg: kurbelt an einer Seilwinde, steckt im Heuhaufen, wird gerade gesehen (0 … 1)
+    kurbelt: false, versteckt: false, entdeckt: 0 };
 }
 const neueRollenwahl = (fuer) => ({ fuer, wahl: [null, null], countdown: -1 });
 function neuerSpielzustand() {
@@ -1934,6 +2238,8 @@ function hostTick() {
   if (z.ab === 'strand') strandTick(z, eigene, gast);
   else if (z.ab === 'schiff') schiffTick(z, eigene, gast);
   else if (z.ab === 'insel') inselTick(z, eigene, gast);
+  else if (z.ab === 'bruecke') brueckeTick(z, eigene, gast);
+  else if (z.ab === 'hof') hofTick(z, eigene, gast);
   else krakeTick(z, eigene, gast);
   if (z.phase === 'rollen') rollenTick(z);
   blendeTick(z);
@@ -1943,7 +2249,7 @@ function hostTick() {
 // Spielzeit der aktuellen Welt (für den Siegerbildschirm)
 function spielzeitZaehlen(z) {
   if (z.phase !== 'spiel' && z.phase !== 'rollen') return;
-  Spielstand.d.welt1.zeit += DT;
+  (z.welt === 'ritter' ? Spielstand.d.welt2 : Spielstand.d.welt1).zeit += DT;
   if (z.tick % 600 === 0) Spielstand.bald();
 }
 
@@ -1986,6 +2292,8 @@ function blendeTick(z) {
     else if (a === 'zurInsel') inselStarten(z);
     else if (a === 'cpKrake') krakeCheckpointLaden(z);
     else if (a === 'zurKrake') krakeStarten(z, 1);
+    else if (a === 'cpBruecke') brueckeCheckpointLaden(z);
+    else if (a === 'zumHof') hofStarten(z);
   }
 }
 
@@ -2022,7 +2330,8 @@ function highFiveVersuch(z, i) {
   // liegt jemand oder steckt im Treibsand: E halten hilft ihm (siehe wiederbeleben / treibsandSchritt)
   if (sp.hf > 0 || z.intro > 0 || sp.ko || o.ko || sp.sand > 0 || o.sand > 0) return;
   const d = Math.hypot(o.x - sp.x, o.y - sp.y);
-  if (sp.schaufel && !(o.hand > 0 && o.hf <= 0 && d < KONFIG.highFiveAbstand)) return;   // der Gräber gräbt mit E, statt die Hand zu heben
+  const amWerkzeug = sp.schaufel || (z.ab === 'bruecke' && !Weltschalter.bruecke && windeBei(sp.x, sp.y) >= 0);
+  if (amWerkzeug && !(o.hand > 0 && o.hf <= 0 && d < KONFIG.highFiveAbstand)) return;   // Gräber und Kurbler brauchen E, statt die Hand zu heben
   if (o.hand > 0 && o.hf <= 0 && d < KONFIG.highFiveAbstand) {
     sp.hand = 0; o.hand = 0;
     sp.hf = o.hf = KONFIG.highFiveZeit;
@@ -2142,7 +2451,7 @@ function wiederbeleben(z, dt) {
       if (sp.wb >= 1) { sp.ko = false; sp.herzen = KONFIG.herzen; sp.wb = 0; sp.unv = 1.5; ereignis(['wb', i]); }
     } else sp.wb = Math.max(0, sp.wb - dt * 0.7);
   }
-  if (z.spieler[0].ko && z.spieler[1].ko) blendeStarten(z, z.ab === 'insel' ? 'cpInsel' : 'cpStrand');
+  if (z.spieler[0].ko && z.spieler[1].ko) blendeStarten(z, z.ab === 'insel' ? 'cpInsel' : z.ab === 'bruecke' ? 'cpBruecke' : 'cpStrand');
 }
 function muenzenPruefen(z) {
   const r2 = KONFIG.muenzRadius * KONFIG.muenzRadius;
@@ -2235,12 +2544,13 @@ function rollenFertig(z) {
     z.rollenFest = neu; z.phase = 'spiel';
     schaufelVerteilen(z);
     if (z.ab === 'schiff' || z.ab === 'krake') figurenAufsSchiff(z);
+    if (z.ab === 'hof') hofFigurenSetzen(z);
     ereignis(['los']);
     if (z.ab === 'krake') ereignis(['krakeAuf', z.krake.phase]);
   } else {
     // Erst abblenden – die neuen Rollen gelten ab dem neuen Abschnitt
     z.rollenNaechste = neu; z.phase = 'uebergang';
-    blendeStarten(z, fuer === 'schiff' ? 'zumSchiff' : fuer === 'insel' ? 'zurInsel' : 'zurKrake');
+    blendeStarten(z, { schiff: 'zumSchiff', insel: 'zurInsel', krake: 'zurKrake', hof: 'zumHof' }[fuer]);
   }
 }
 function rollenUebernehmen(z) { if (z.rollenNaechste) { z.rollenFest = z.rollenNaechste; z.rollenNaechste = null; } }
@@ -2910,6 +3220,423 @@ function schluesselSchritt(z, dt) {
   if (z.siegZeit > 0) { z.siegZeit -= dt; if (z.siegZeit <= 0) { z.phase = 'sieg'; ereignis(['sieg']); } }
 }
 
+// ═══ Welt 2: die Ritterburg ═══
+const RITTER = {
+  windeR: 82,                       // so nah muss man an einer Seilwinde stehen
+  kurbelZeit: 5.0,                  // s gemeinsames Kurbeln, bis die Brücke ganz unten ist
+  rastStufe: 0.25,                  // die Winde rastet bei jedem Viertel ein
+  zurueck: 0.25,                    // so schnell rutscht die Brücke bis zur letzten Raste zurück (pro s)
+  wurfAbstand: [2.5, 3.3],          // Pause zwischen zwei Katapultwürfen
+  flugZeit: 1.35, ballR: 50, maxBaelle: 2,
+  wacheTempo: 78,                   // Aufzieh-Wachen sind langsamer als die Figuren
+  kegelL: 235, kegelW: 0.56,        // Lichtkegel der Laterne: Reichweite und halber Öffnungswinkel
+  nahR: 46,                         // so nah bemerkt eine Wache jeden (auch von hinten)
+  entdeckZeit: 0.9, vergessen: 1.2, // so lange muss man gesehen werden … bzw. bis die Wache es vergisst
+  pruefenZeit: 2.4,                 // so lange schaut sich eine Wache am Steinchen um
+  steinFlug: 0.55, steinLaerm: 380, steinCool: 3.0,
+  wappenR: 36, versteckR: 40, sichtR: 250,
+};
+const WACHE_ZUSTAND = ['gehen', 'schauen', 'pruefen', 'umsehen', 'zurueck', 'pfeifen'];
+const RITTER_CP = ['start', 'winden', 'unten'];
+const fertigesTutorial = () => ({ laufen: true, emote: [true, true], mark: [true, true], highfive: true, alle: true });
+// Index der Seilwinde, an der (x, y) steht, sonst −1
+const windeBei = (x, y) => WELT_BRUECKE.winden.findIndex((w) => Math.hypot(x - w.x, y - w.y) < RITTER.windeR);
+const imRechteck = (p, e) => p.x > e.x && p.x < e.x + e.w && p.y > e.y && p.y < e.y + e.h;
+
+function neuerSpielzustandRitter() {
+  const sd = Spielstand.d.welt2;
+  const z = {
+    welt: 'ritter',
+    tick: 0, zeit: 0, ab: 'bruecke', phase: 'spiel', blende: 0, blendeAktion: null, blendeErledigt: true,
+    spieler: [0, 1].map((i) => neuerSpieler(i, WELT_BRUECKE.checkpoints.start[i])),
+    tutorial: fertigesTutorial(), tutorialGeaendert: false,       // die Grundlagen kennt ihr schon von der Pirateninsel
+    intro: 0, wachGemeldet: true, markZaehler: 0, kugelZaehler: 0,
+    rollen: null, rollenFest: null, rollenNaechste: null,
+    br: null, hof: null, schiff: null, kugeln: [], insel: null, krake: null,
+    siegZeit: 0, siegWerte: null, neuerSchluessel: false, siegArt: null,
+  };
+  // Fortsetzen im Burghof: erst die Rollen wählen
+  if (sd.abschnitt === 'hof') { hofAufbauen(z); z.phase = 'rollen'; z.rollen = neueRollenwahl('hof'); }
+  else brueckeAufbauen(z);
+  return z;
+}
+// Eine Figur in der Ritterburg bewegen (im Burghof sind beide getrennt unterwegs → keine Leine)
+function ritterSpielerSchritt(z, i, f, spielt, W, mitLeine) {
+  const sp = z.spieler[i];
+  sp.halten = f.h | 0;
+  sp.kannLaufen = spielt && !sp.ko && sp.hf <= KONFIG.highFiveZeit - 0.35;
+  bewegeSpieler(sp, f, W, mitLeine ? z.spieler[1 - i] : null);
+  if (!f.ev) return;
+  for (const e of f.ev) {
+    if (e === '1' || e === '2' || e === '3' || e === '4') emoteZeigen(z, i, +e);
+    else if (e === 'q') markierungSetzen(z, i, f);
+    else if (e === 'a' && spielt) highFiveVersuch(z, i);
+    else if (e === 'k' && spielt && z.ab === 'hof') steinWerfen(z, i, f);
+  }
+}
+function ritterMuenzenPruefen(z, ab) {
+  const hof = ab === 'hof', W = hof ? WELT_HOF : WELT_BRUECKE, Z = hof ? z.hof : z.br, liste = hof ? 'hofMuenzen' : 'muenzen';
+  const r2 = KONFIG.muenzRadius * KONFIG.muenzRadius;
+  W.muenzen.forEach((m, k) => {
+    if (Z.muenzenWeg[k]) return;
+    for (let i = 0; i < 2; i++) {
+      const sp = z.spieler[i], dx = sp.x - m.x, dy = sp.y - m.y;
+      if (sp.ko || dx * dx + dy * dy >= r2) continue;
+      Z.muenzenWeg[k] = true;
+      sp.kombo = sp.komboZeit > 0 ? sp.kombo + 1 : 0; sp.komboZeit = 1.5;
+      const sd = Spielstand.d;
+      sd.muenzenGesamt++;
+      if (!sd.welt2[liste].includes(m.id)) sd.welt2[liste].push(m.id);
+      ereignis([hof ? 'm5' : 'm4', k, i, sp.kombo]);
+      for (const h of Spielstand.huetePruefen()) ereignis(['hut', h]);
+      Spielstand.bald();
+      break;
+    }
+  });
+}
+function ritterSiegSchritt(z, dt) {
+  if (z.siegZeit > 0) { z.siegZeit -= dt; if (z.siegZeit <= 0) { z.phase = 'sieg'; ereignis(['sieg']); } }
+}
+
+// ═══ Abschnitt 1: die Zugbrücke ═══
+// Beide müssen GLEICHZEITIG an je einer Seilwinde E halten. Die Winde rastet bei jedem Viertel ein.
+// Währenddessen werfen zwei Katapulte auf der Mauer Schaumbälle (Warnschatten am Boden).
+function brueckeAufbauen(z) {
+  const sd = Spielstand.d.welt2, W = WELT_BRUECKE;
+  const cp = RITTER_CP.includes(sd.checkpoint) ? sd.checkpoint : 'start';
+  const rast = cp === 'unten' ? 1 : clamp(Math.floor((+sd.rast || 0) * 4) / 4, 0, 0.75);
+  z.ab = 'bruecke'; z.hof = null;
+  z.br = {
+    muenzenWeg: W.muenzen.map((m) => sd.muenzen.includes(m.id)),
+    fortschritt: rast, rast, unten: cp === 'unten',
+    winden: [-1, -1], kurbeln: false, baelle: [], ballZaehler: 0, arme: [0, 0], wurfZeit: 2.5, wurfZaehler: 0, naechsterKat: 0,
+    aktiv: false, cp, einstiegZeit: 0,
+  };
+  Weltschalter.bruecke = z.br.unten;
+  brueckeFigurenSetzen(z);
+}
+function brueckeFigurenSetzen(z) {
+  const cp = WELT_BRUECKE.checkpoints[z.br.cp] || WELT_BRUECKE.checkpoints.start;
+  z.spieler.forEach((sp, i) => Object.assign(sp, { x: cp[i].x, y: cp[i].y, px: cp[i].x, py: cp[i].y, vx: 0, vy: 0,
+    herzen: KONFIG.herzen, ko: false, wb: 0, unv: 1.2, hand: 0, hf: 0, kurbelt: false, versteckt: false, entdeckt: 0, tp: sp.tp + 1 }));
+}
+// Beide umgefallen: zurück zum letzten Checkpoint – was an der Brücke geschafft ist, bleibt
+function brueckeCheckpointLaden(z) {
+  const B = z.br;
+  B.baelle = []; B.einstiegZeit = 0; B.wurfZeit = 3;
+  if (!B.unten) B.fortschritt = B.rast;
+  brueckeFigurenSetzen(z);
+  ereignis(['neustart']);
+}
+function brueckeTick(z, eigene, gast) {
+  const spielt = z.phase === 'spiel' && z.blende <= 0, B = z.br, W = WELT_BRUECKE;
+  Weltschalter.bruecke = B.unten;
+  ritterSpielerSchritt(z, 0, eigene, spielt, W, true);
+  for (const f of gast) { ritterSpielerSchritt(z, 1, f, spielt, W, true); z.spieler[1].ack = f.s; }
+  spielerTimer(z, DT);
+  spielerTrennen(z, W);
+  windenSchritt(z, DT, spielt);
+  katapultSchritt(z, DT, spielt);
+  wiederbeleben(z, DT);
+  ritterMuenzenPruefen(z, 'bruecke');
+  if (spielt) { brueckeCheckpoints(z); if (B.unten) torhausPruefen(z, DT); }
+}
+function windenSchritt(z, dt, spielt) {
+  const B = z.br, W = WELT_BRUECKE;
+  B.winden = W.winden.map((w) => z.spieler.findIndex((sp) => !sp.ko && Math.hypot(sp.x - w.x, sp.y - w.y) < RITTER.windeR));
+  const haelt = B.winden.map((i) => i >= 0 && !!(z.spieler[i].halten & 1) && z.spieler[i].hf <= 0);
+  z.spieler.forEach((sp, i) => { sp.kurbelt = !B.unten && spielt && B.winden.some((wi, k) => wi === i && haelt[k]); });
+  if (B.unten) { B.kurbeln = false; return; }
+  B.kurbeln = spielt && haelt[0] && haelt[1] && B.winden[0] !== B.winden[1];
+  if (B.kurbeln) {
+    B.fortschritt = Math.min(1, B.fortschritt + dt / RITTER.kurbelZeit);
+    const stufe = Math.min(1, Math.floor(B.fortschritt / RITTER.rastStufe + 1e-6) * RITTER.rastStufe);
+    if (stufe > B.rast) {
+      B.rast = stufe;
+      if (stufe < 1) { ereignis(['raste', Math.round(stufe * 4)]); Spielstand.d.welt2.rast = stufe; Spielstand.bald(); }
+    }
+    if (B.fortschritt >= 1) brueckeIstUnten(z);
+  } else if (B.fortschritt > B.rast) B.fortschritt = Math.max(B.rast, B.fortschritt - dt * RITTER.zurueck);
+}
+function brueckeIstUnten(z) {
+  const B = z.br;
+  Object.assign(B, { unten: true, fortschritt: 1, rast: 1, aktiv: false, kurbeln: false, cp: 'unten' });
+  Weltschalter.bruecke = true;
+  for (const sp of z.spieler) { sp.kurbelt = false; if (!sp.ko) sp.herzen = KONFIG.herzen; }
+  Spielstand.d.welt2.checkpoint = 'unten'; Spielstand.d.welt2.rast = 1; Spielstand.bald();
+  ereignis(['brueckeUnten']);
+}
+function katapultSchritt(z, dt, spielt) {
+  const B = z.br, W = WELT_BRUECKE;
+  B.arme = B.arme.map((a) => Math.max(0, a - dt * 0.9));     // 1 = gerade geworfen, dann wird nachgeladen
+  if (!B.aktiv && !B.unten && spielt && z.spieler.some((sp) => sp.y < W.katapultAb)) B.aktiv = true;
+  if (B.aktiv && spielt && !B.unten) {
+    B.wurfZeit -= dt;
+    if (B.wurfZeit <= 0 && B.baelle.length < RITTER.maxBaelle) {
+      const ziele = [0, 1].filter((i) => !z.spieler[i].ko);
+      if (ziele.length) {
+        const i = ziele.includes(B.wurfZaehler % 2) ? B.wurfZaehler % 2 : ziele[0];
+        katapultWerfen(z, B.naechsterKat, z.spieler[i]);
+        B.naechsterKat = 1 - B.naechsterKat;
+      }
+      B.wurfZaehler++;
+      B.wurfZeit = zufall(RITTER.wurfAbstand[0], RITTER.wurfAbstand[1]);
+    }
+  }
+  for (let n = B.baelle.length - 1; n >= 0; n--) {
+    const b = B.baelle[n];
+    b.t += dt;
+    if (b.t < b.dauer) continue;
+    B.baelle.splice(n, 1);
+    let getroffen = false;
+    z.spieler.forEach((sp, i) => { if (Math.hypot(sp.x - b.x1, sp.y - b.y1) < RITTER.ballR + KONFIG.radius * 0.6 && schaden(z, i, 1, b.x1, b.y1)) getroffen = true; });
+    ereignis(['ballAuf', Math.round(b.x1), Math.round(b.y1), getroffen ? 1 : 0]);
+  }
+}
+// Ein Katapult zielt dorthin, wo die Figur gleich sein wird (mit etwas Streuung)
+function katapultWerfen(z, k, sp) {
+  const B = z.br, W = WELT_BRUECKE, kat = W.katapulte[k];
+  let x = sp.x + sp.vx * 0.55 + zufall(-45, 45), y = sp.y + sp.vy * 0.55 + zufall(-35, 35);
+  [x, y] = kollidieren(W, x, y, 12);
+  B.baelle.push({ id: ++B.ballZaehler, k, x0: kat.x, y0: kat.y, x1: x, y1: y, t: 0, dauer: RITTER.flugZeit });
+  B.arme[k] = 1;
+  ereignis(['wurf', k]);
+}
+// Checkpoint bei den Winden: sobald beide nah am Burggraben sind (heilt auch)
+function brueckeCheckpoints(z) {
+  const B = z.br;
+  if (B.cp === 'start' && z.spieler.every((sp) => !sp.ko && sp.y < WELT_BRUECKE.cpWindenY)) {
+    B.cp = 'winden';
+    for (const sp of z.spieler) sp.herzen = KONFIG.herzen;
+    ereignis(['cp']);
+    Spielstand.d.welt2.checkpoint = 'winden'; Spielstand.bald();
+  }
+}
+// Stehen beide im Torhaus, geht es in den Burghof → Rollen wählen
+function torhausPruefen(z, dt) {
+  const B = z.br, e = WELT_BRUECKE.torhaus;
+  if (z.spieler.every((sp) => !sp.ko && imRechteck(sp, e))) {
+    B.einstiegZeit += dt;
+    if (B.einstiegZeit > 0.5) { z.phase = 'rollen'; z.rollen = neueRollenwahl('hof'); B.baelle = []; ereignis(['rollen']); }
+  } else B.einstiegZeit = 0;
+}
+
+// ═══ Abschnitt 2: der Burghof ═══
+// Der Späher (oben auf der Mauer) sieht alles und kann mit Steinchen Wachen ablenken. Der Schleicher
+// (unten im dunklen Hof) holt die drei Wappen. In Heuhaufen ist er unsichtbar. Wird er zu lange
+// gesehen, pfeift die Wache – und er muss zurück zum letzten Versteck.
+function neueWache(wd) {
+  const [x, y] = wd.weg[0], [nx, ny] = wd.weg[1 % wd.weg.length];
+  return { x, y, w: Math.atan2(ny - y, nx - x), ziel: 1 % wd.weg.length, zustand: 'gehen', t: 0, blick: 0,
+    alarm: 0, sieht: false, gemeldet: false, stutzt: 0, pruef: null, haengt: 0 };
+}
+function hofAufbauen(z) {
+  const sd = Spielstand.d.welt2, W = WELT_HOF;
+  z.ab = 'hof'; z.br = null;
+  Weltschalter.bruecke = false;
+  const cp = clamp(parseInt(String(sd.checkpoint).replace('hof', ''), 10) || 0, 0, W.rueckpunkte.length - 1);
+  z.hof = {
+    muenzenWeg: W.muenzen.map((m) => sd.hofMuenzen.includes(m.id)),
+    wappen: W.wappen.map((w, k) => (sd.wappen.includes(k) ? 1 : 0)),
+    wachen: W.wachen.map(neueWache),
+    steine: [], steinZaehler: 0, steinCool: 0, cp, fertig: false, tuer: 0, einstiegZeit: 0,
+  };
+  z.hof.fertig = z.hof.wappen.every(Boolean);
+  if (z.hof.fertig) z.hof.tuer = 1;
+  hofFigurenSetzen(z);
+}
+// Späher auf den Wehrgang, Schleicher ins Versteck am Eingang (bzw. am letzten Rückkehrpunkt)
+function hofFigurenSetzen(z) {
+  const rf = z.rollenFest || { spaeher: 0, schleicher: 1 }, W = WELT_HOF;
+  z.spieler.forEach((sp, i) => {
+    const p = i === rf.spaeher ? W.mauerStart : W.rueckpunkte[z.hof.cp];
+    Object.assign(sp, { x: p.x, y: p.y, px: p.x, py: p.y, vx: 0, vy: 0, herzen: KONFIG.herzen, ko: false, wb: 0, unv: 1.5, hand: 0, hf: 0,
+      kurbelt: false, versteckt: false, entdeckt: 0, tp: sp.tp + 1 });
+  });
+}
+function hofStarten(z) {
+  rollenUebernehmen(z);
+  const sd = Spielstand.d.welt2;
+  sd.abschnitt = 'hof'; sd.checkpoint = 'hof0'; sd.wappen = [];
+  hofAufbauen(z);
+  z.phase = 'spiel';
+  Spielstand.bald();
+  ereignis(['abschnitt', 'hof']);
+}
+function hofTick(z, eigene, gast) {
+  const spielt = z.phase === 'spiel' && z.blende <= 0, H = z.hof, rf = z.rollenFest || { spaeher: 0, schleicher: 1 };
+  const welt = (i) => (i === rf.spaeher ? WELT_HOF.mauer : WELT_HOF.hof);
+  ritterSpielerSchritt(z, 0, eigene, spielt, welt(0), false);
+  for (const f of gast) { ritterSpielerSchritt(z, 1, f, spielt, welt(1), false); z.spieler[1].ack = f.s; }
+  spielerTimer(z, DT);
+  if (H.steinCool > 0) H.steinCool = Math.max(0, H.steinCool - DT);
+  steineSchritt(z, DT);
+  versteckPruefen(z, rf);
+  wachenSchritt(z, DT, spielt, rf);
+  ritterMuenzenPruefen(z, 'hof');
+  if (spielt) wappenPruefen(z, rf);
+  if (H.fertig) H.tuer = Math.min(1, H.tuer + DT * 0.7);
+  if (spielt && H.fertig) hofEndePruefen(z, DT, rf);
+  ritterSiegSchritt(z, DT);
+}
+function versteckPruefen(z, rf) {
+  const sp = z.spieler[rf.schleicher];
+  const drin = WELT_HOF.heu.some((h) => Math.hypot(sp.x - h.x, sp.y - h.y) < RITTER.versteckR);
+  if (drin !== sp.versteckt) { sp.versteckt = drin; ereignis(['versteckt', rf.schleicher, drin ? 1 : 0]); }
+  z.spieler[rf.spaeher].versteckt = false;
+}
+function wachenSchritt(z, dt, spielt, rf) {
+  const H = z.hof, W = WELT_HOF, sch = z.spieler[rf.schleicher];
+  const sichtbar = spielt && !sch.versteckt && !(sch.unv > 0);
+  H.wachen.forEach((g, k) => {
+    wacheBewegen(g, W.wachen[k], dt);
+    g.w = normWinkel(g.w);
+    g.sieht = sichtbar && g.zustand !== 'pfeifen' && wacheSiehtPunkt(g, sch.x, sch.y);
+    if (g.sieht) {
+      g.stutzt = 0.5;                                                         // stehen bleiben und hinschauen
+      g.w = winkelNaehern(g.w, Math.atan2(sch.y - g.y, sch.x - g.x), dt * 2.2);
+      g.alarm = Math.min(1, g.alarm + dt / RITTER.entdeckZeit);
+      if (!g.gemeldet) { g.gemeldet = true; ereignis(['entdeckt', k]); }
+    } else {
+      g.alarm = Math.max(0, g.alarm - dt / RITTER.vergessen);
+      if (g.alarm <= 0) g.gemeldet = false;
+    }
+  });
+  sch.entdeckt = H.wachen.reduce((m, g) => Math.max(m, g.alarm), 0);
+  if (spielt && sch.entdeckt >= 1) erwischt(z, rf);
+}
+// Lichtkegel der Laterne (nicht durch Gebäude, Fässer oder Heuhaufen hindurch) – ganz nah bemerkt sie jeden
+function wacheSiehtPunkt(g, x, y) {
+  const dx = x - g.x, dy = y - g.y, d = Math.hypot(dx, dy);
+  if (d < RITTER.nahR) return true;
+  if (d > RITTER.kegelL) return false;
+  if (Math.abs(normWinkel(Math.atan2(dy, dx) - g.w)) > RITTER.kegelW) return false;
+  return sichtFrei(g.x, g.y, x, y);
+}
+function sichtFrei(x0, y0, x1, y1) {
+  const W = WELT_HOF.hof, d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 18);
+  for (let s = 1; s < n; s++) {
+    const x = x0 + ((x1 - x0) * s) / n, y = y0 + ((y1 - y0) * s) / n;
+    if (W.sichtBoxen.some((b) => x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h)) return false;
+    if (W.sichtKreise.some((k) => Math.hypot(x - k.x, y - k.y) < k.r)) return false;
+  }
+  return true;
+}
+function erwischt(z, rf) {
+  const H = z.hof, sp = z.spieler[rf.schleicher], p = WELT_HOF.rueckpunkte[H.cp];
+  ereignis(['erwischt', Math.round(sp.x), Math.round(sp.y), rf.schleicher]);
+  Object.assign(sp, { x: p.x, y: p.y, px: p.x, py: p.y, vx: 0, vy: 0, entdeckt: 0, unv: 2.0, tp: sp.tp + 1 });
+  for (const g of H.wachen) {
+    if (g.sieht || g.alarm > 0.5) { g.zustand = 'pfeifen'; g.t = 0; }
+    g.alarm = 0; g.gemeldet = false; g.sieht = false;
+  }
+}
+function naechsterWegpunkt(g, wd) {
+  let best = 0, bd = Infinity;
+  wd.weg.forEach(([x, y], k) => { const d = Math.hypot(x - g.x, y - g.y); if (d < bd) { bd = d; best = k; } });
+  return best;
+}
+function wacheBewegen(g, wd, dt) {
+  const T = RITTER.wacheTempo;
+  if (g.stutzt > 0) { g.stutzt = Math.max(0, g.stutzt - dt); return; }
+  switch (g.zustand) {
+    case 'gehen': { const [zx, zy] = wd.weg[g.ziel]; if (wacheLaufen(g, zx, zy, T, dt)) { g.zustand = 'schauen'; g.t = 0; g.blick = g.w; } break; }
+    case 'schauen':                     // kurze Pause am Wegpunkt: nach links und rechts schauen
+      g.t += dt; g.w = g.blick + Math.sin(g.t * 2.4) * 0.7;
+      if (g.t > wd.pause) { g.zustand = 'gehen'; g.ziel = (g.ziel + 1) % wd.weg.length; }
+      break;
+    case 'pruefen':                     // zum Steinchen laufen …
+      if (wacheLaufen(g, g.pruef.x, g.pruef.y, T * 1.2, dt, 46)) { g.zustand = 'umsehen'; g.t = 0; g.blick = g.w; }
+      break;
+    case 'umsehen':                     // … und sich dort umsehen
+      g.t += dt; g.w = g.blick + Math.sin(g.t * 2.6) * 1.2;
+      if (g.t > RITTER.pruefenZeit) { g.zustand = 'zurueck'; g.ziel = naechsterWegpunkt(g, wd); }
+      break;
+    case 'zurueck': { const [zx, zy] = wd.weg[g.ziel]; if (wacheLaufen(g, zx, zy, T, dt)) { g.zustand = 'schauen'; g.t = 0; g.blick = g.w; } break; }
+    case 'pfeifen':                     // hat jemanden erwischt: kurz stehen bleiben
+      g.t += dt;
+      if (g.t > 1.6) { g.zustand = 'zurueck'; g.ziel = naechsterWegpunkt(g, wd); }
+      break;
+  }
+}
+// Erst in die Richtung drehen, dann loslaufen. Steckt die Wache fest, gilt das Ziel als erreicht.
+function wacheLaufen(g, zx, zy, tempo, dt, rest = 2) {
+  const dx = zx - g.x, dy = zy - g.y, d = Math.hypot(dx, dy);
+  if (d <= rest + 0.5) { g.haengt = 0; return true; }
+  const zw = Math.atan2(dy, dx);
+  g.w = winkelNaehern(g.w, zw, dt * 4.5);
+  if (Math.abs(normWinkel(zw - g.w)) > 0.7) return false;
+  const s = Math.min(d - rest, tempo * dt), ax = g.x, ay = g.y;
+  [g.x, g.y] = kollidieren(WELT_HOF.hof, g.x + (dx / d) * s, g.y + (dy / d) * s, 16);
+  g.haengt = Math.hypot(g.x - ax, g.y - ay) < s * 0.3 ? g.haengt + dt : 0;
+  if (g.haengt > 1.2) { g.haengt = 0; return true; }
+  return false;
+}
+// Späher: Klick wirft ein Steinchen in den Hof
+function steinWerfen(z, i, f) {
+  const H = z.hof, rf = z.rollenFest || {};
+  if (rf.spaeher !== i || H.steinCool > 0) return;
+  const sp = z.spieler[i], R = WELT_HOF.hofRect;
+  const x = clamp(+f.mx || 0, R.x + 12, R.x + R.w - 12), y = clamp(+f.my || 0, R.y + 12, R.y + R.h - 12);
+  H.steinCool = RITTER.steinCool;
+  H.steine.push({ id: ++H.steinZaehler, x0: sp.x, y0: sp.y - 30, x1: x, y1: y, t: 0, dauer: RITTER.steinFlug });
+  ereignis(['stein', i]);
+}
+function steineSchritt(z, dt) {
+  const H = z.hof;
+  for (let n = H.steine.length - 1; n >= 0; n--) {
+    const s = H.steine[n];
+    s.t += dt;
+    if (s.t < s.dauer) continue;
+    H.steine.splice(n, 1);
+    let gehoert = 0;
+    H.wachen.forEach((g, k) => {
+      if (g.zustand === 'pfeifen' || Math.hypot(g.x - s.x1, g.y - s.y1) > RITTER.steinLaerm) return;
+      Object.assign(g, { zustand: 'pruefen', pruef: { x: s.x1, y: s.y1 }, t: 0, stutzt: 0.35, haengt: 0 });
+      g.w = winkelNaehern(g.w, Math.atan2(s.y1 - g.y, s.x1 - g.x), 1.2);
+      gehoert++;
+      ereignis(['wacheHoert', k]);
+    });
+    ereignis(['steinAuf', Math.round(s.x1), Math.round(s.y1), gehoert]);
+  }
+}
+function wappenPruefen(z, rf) {
+  const H = z.hof, W = WELT_HOF, sp = z.spieler[rf.schleicher];
+  W.wappen.forEach((w, k) => {
+    if (H.wappen[k] || Math.hypot(sp.x - w.x, sp.y - w.y) > RITTER.wappenR) return;
+    H.wappen[k] = 1;
+    H.cp = w.rueck;                       // ab jetzt geht es nach einem Pfiff hier im Versteck weiter
+    const sd = Spielstand.d;
+    sd.muenzenGesamt += 3;
+    if (!sd.welt2.wappen.includes(k)) sd.welt2.wappen.push(k);
+    sd.welt2.checkpoint = 'hof' + H.cp;
+    const n = H.wappen.filter(Boolean).length;
+    ereignis(['wappen', k, n]);
+    for (const h of Spielstand.huetePruefen()) ereignis(['hut', h]);
+    if (n === W.wappen.length) { H.fertig = true; ereignis(['alleWappen']); }
+    Spielstand.bald();
+  });
+}
+// Alle Wappen: Schleicher vor die Turmtür, Späher oben auf die Mauer direkt darüber
+function hofEndePruefen(z, dt, rf) {
+  const H = z.hof, W = WELT_HOF;
+  if (z.siegZeit > 0) return;
+  if (imRechteck(z.spieler[rf.schleicher], W.tuerZone) && imRechteck(z.spieler[rf.spaeher], W.mauerZiel)) {
+    H.einstiegZeit += dt;
+    if (H.einstiegZeit > 0.6) ritterZwischenziel(z);
+  } else H.einstiegZeit = 0;
+}
+// Meilenstein 4 endet an der Turmtür: Fortsetzung folgt (der Uhrwerk-Turm kommt als Nächstes)
+function ritterZwischenziel(z) {
+  const sd = Spielstand.d;
+  z.siegWerte = { muenzen: sd.muenzenGesamt, zeit: Math.round(sd.welt2.zeit), highFives: sd.highFives };
+  z.siegArt = 'fortsetzung';
+  sd.welt2.abschnitt = 'turm'; sd.welt2.checkpoint = 'turm';
+  Spielstand.speichern();
+  z.siegZeit = 1.6;
+  ereignis(['turmTuer']);
+}
+
 const tutorialKompakt = (t) => [t.laufen, t.emote[0], t.emote[1], t.mark[0], t.mark[1], t.highfive, t.alle].map((b) => (b ? 1 : 0)).join('');
 const tutorialAusKompakt = (s) => {
   s = String(s || '');
@@ -2925,13 +3652,15 @@ function snapshotSenden(z) {
     t: 'z', hz: rund1(performance.now()), ack: z.spieler[1].ack, ab: z.ab, ph: z.phase, bl: rund2(z.blende),
     sp: z.spieler.map((p) => [rund1(p.x), rund1(p.y), rund1(p.vx), rund1(p.vy), p.kannLaufen ? 1 : 0,
       rund2(p.hand), rund2(p.hf), p.hfRichtung, p.emote, rund2(p.emoteRest), p.tp, p.herzen, p.ko ? 1 : 0, rund2(p.wb), rund2(p.unv),
-      rund2(p.sand > 0 ? Math.min(1, p.sand / SAND_ZEIT) : 0), rund2(p.grab), p.karte ? 1 : 0, rund2(p.sandHilfe)]),
+      rund2(p.sand > 0 ? Math.min(1, p.sand / SAND_ZEIT) : 0), rund2(p.grab), p.karte ? 1 : 0, rund2(p.sandHilfe),
+      p.kurbelt ? 1 : 0, p.versteckt ? 1 : 0, rund2(p.entdeckt || 0)]),
     mk: z.spieler.map((p) => (p.mark ? [Math.round(p.mark.x), Math.round(p.mark.y), rund2(p.mark.rest), p.mark.id] : 0)),
     tu: tutorialKompakt(z.tutorial),
     in: rund2(z.intro),
     mg: Spielstand.d.muenzenGesamt,
     ro: z.rollen ? [z.rollen.fuer, z.rollen.wahl[0] || '', z.rollen.wahl[1] || '', rund2(z.rollen.countdown)] : 0,
     rf: z.rollenFest ? rollenListe(z.rollenFest) : 0,
+    we: z.welt || 'pirat',
   };
   if (z.ab === 'strand') {
     s.mw = z.muenzenWeg.map((w) => (w ? 1 : 0)).join('');
@@ -2949,6 +3678,22 @@ function snapshotSenden(z) {
     s.fe = I.fertig ? 1 : 0;
     // Löcher nur, wenn sich etwas geändert hat (und ab und zu zur Sicherheit)
     if (I.loecherNeu || z.tick % 60 === 0) { s.lo = I.loecher.map((l) => [Math.round(l.x), Math.round(l.y), l.k]); I.loecherNeu = false; }
+  } else if (z.ab === 'bruecke') {
+    const B = z.br;
+    s.bm = B.muenzenWeg.map((w) => (w ? 1 : 0)).join('');
+    s.br = [r3(B.fortschritt), rund2(B.rast), B.unten ? 1 : 0, RITTER_CP.indexOf(B.cp), B.aktiv ? 1 : 0, B.kurbeln ? 1 : 0];
+    s.wi = B.winden.slice();
+    s.kb = B.baelle.map((b) => [b.id, b.k, Math.round(b.x1), Math.round(b.y1), r3(b.t / b.dauer)]);
+    s.ka = B.arme.map(rund2);
+  } else if (z.ab === 'hof') {
+    const H = z.hof;
+    s.hm = H.muenzenWeg.map((w) => (w ? 1 : 0)).join('');
+    s.wp = H.wappen.join('');
+    s.wa = H.wachen.map((g) => [rund1(g.x), rund1(g.y), r3(g.w), WACHE_ZUSTAND.indexOf(g.zustand), rund2(g.alarm), g.sieht ? 1 : 0, rund2(g.stutzt)]);
+    s.st = H.steine.map((q) => [q.id, Math.round(q.x0), Math.round(q.y0), Math.round(q.x1), Math.round(q.y1), r3(q.t / q.dauer)]);
+    s.ho = [rund2(H.steinCool), H.fertig ? 1 : 0, rund2(H.tuer), H.cp];
+    if (z.siegWerte) s.sw = [z.siegWerte.muenzen, z.siegWerte.zeit, z.siegWerte.highFives, 0];
+    if (z.siegArt) s.sa = z.siegArt;
   } else {
     const h = z.schiff;
     s.sh = [rund1(h.x), rund1(h.y), r3(h.w), rund1(h.v), r3(h.gas), r3(h.dw), Math.round(h.hp), h.kugeln, rund2(h.laden),
@@ -3019,9 +3764,11 @@ const schiffAusSnap = (h) => ({ x: h[0], y: h[1], w: h[2], v: h[3], gas: h[4], d
   kanoneW: h[9], sinkt: h[10], sx: h[11], sy: h[12], ruder: h[13], unv: h[14] });
 const snapSpielt = (s) => s.ph === 'spiel' && !(s.bl > 0);
 // Abschnitte zu Fuß (Strand, Schatzinsel) bzw. mit dem Schiff (Seefahrt, Krakenbucht)
-const zuFuss = (ab) => ab === 'strand' || ab === 'insel';
+const zuFuss = (ab) => ab === 'strand' || ab === 'insel' || ab === 'bruecke' || ab === 'hof';
 const mitSchiff = (ab) => ab === 'schiff' || ab === 'krake';
-const laufWelt = (ab) => (ab === 'insel' ? WELT_INSEL : WELT);
+// Kollisionswelt zu Fuß – im Burghof je nach Rolle: der Späher auf der Mauer, der Schleicher im Hof
+const laufWelt = (ab, rolle) => (ab === 'insel' ? WELT_INSEL : ab === 'bruecke' ? WELT_BRUECKE
+  : ab === 'hof' ? (rolle === 'spaeher' ? WELT_HOF.mauer : WELT_HOF.hof) : WELT);
 const seeWelt = (ab) => (ab === 'krake' ? WELT_KRAKE : WELT_SEE);
 
 function gastTick() {
@@ -3034,7 +3781,8 @@ function gastTick() {
   if (!s) return;
   if (zuFuss(s.ab) && Gast.v) {
     if (s.ab === 'strand') Weltschalter.tor = (s.to || 0) > 0.75;
-    bewegeSpieler(Gast.v, f, laufWelt(s.ab), partnerAusSnap(s));
+    if (s.ab === 'bruecke') Weltschalter.bruecke = !!(s.br && s.br[2]);
+    bewegeSpieler(Gast.v, f, laufWelt(s.ab, meineRolle(s)), s.ab === 'hof' ? null : partnerAusSnap(s));
     muenzenVorhersagen(Gast.v, s);
   } else if (mitSchiff(s.ab) && Gast.schiff) {
     bewegeSchiff(Gast.schiff, snapSpielt(s) ? f : null, seeWelt(s.ab));
@@ -3058,7 +3806,8 @@ function gastAktionVorhersagen(e, f, s) {
 // (Münzen der Schatzinsel bekommen in der Vorhersage die Nummer 1000 + Index)
 function muenzenVorhersagen(v, s) {
   const jetzt = performance.now(), r2 = KONFIG.muenzRadius * KONFIG.muenzRadius;
-  const insel = s.ab === 'insel', liste = insel ? WELT_INSEL.muenzen : WELT.muenzen, weg = insel ? s.im : s.mw, basis = insel ? 1000 : 0;
+  const [liste, weg, basis] = { insel: [WELT_INSEL.muenzen, s.im, 1000], bruecke: [WELT_BRUECKE.muenzen, s.bm, 2000], hof: [WELT_HOF.muenzen, s.hm, 3000] }[s.ab]
+    || [WELT.muenzen, s.mw, 0];
   if (typeof weg !== 'string' || !v.kannLaufen) return;
   for (let k = 0; k < liste.length; k++) {
     if (weg[k] === '1' || Gast.muenzVorhersage.has(basis + k)) continue;
@@ -3079,6 +3828,8 @@ function snapGueltig(s) {
     case 'strand': return typeof s.mw === 'string' && Array.isArray(s.kr) && Array.isArray(s.ba);
     case 'schiff': return Array.isArray(s.sh) && Array.isArray(s.fl) && Array.isArray(s.ku);
     case 'insel': return typeof s.im === 'string' && typeof s.sz === 'string' && typeof s.ts === 'string' && Array.isArray(s.ws);
+    case 'bruecke': return typeof s.bm === 'string' && Array.isArray(s.br) && Array.isArray(s.wi) && Array.isArray(s.kb) && Array.isArray(s.ka);
+    case 'hof': return typeof s.hm === 'string' && typeof s.wp === 'string' && Array.isArray(s.wa) && Array.isArray(s.st) && Array.isArray(s.ho);
     case 'krake': return Array.isArray(s.sh) && Array.isArray(s.kk) && Array.isArray(s.ta) && Array.isArray(s.ku) && Array.isArray(s.kf);
   }
   return false;
@@ -3103,9 +3854,10 @@ function abgleichen(s) {
   Gast.offeneSchuesse = Gast.offeneSchuesse.filter((q) => q > s.ack);
   if (zuFuss(s.ab)) {
     Gast.schiff = null;
-    const W = laufWelt(s.ab);
+    const W = laufWelt(s.ab, meineRolle(s));
     if (s.ab === 'strand') Weltschalter.tor = (s.to || 0) > 0.75;
-    const a = s.sp[1], partner = partnerAusSnap(s);
+    if (s.ab === 'bruecke') Weltschalter.bruecke = !!s.br[2];
+    const a = s.sp[1], partner = s.ab === 'hof' ? null : partnerAusSnap(s);
     const auth = { x: a[0], y: a[1], vx: a[2], vy: a[3], kannLaufen: !!a[4], schaufel: s.ab === 'insel' && meineRolle(s) === 'graeber' };
     const v = Gast.v;
     if (!v || a[10] !== Gast.tp) {
@@ -3152,13 +3904,14 @@ const timerLerp = (a, b, t) => (b > a + 0.05 ? b : lerp(a, b, t));
 function hostAnsicht(alpha) {
   const z = Host.z;
   const v = {
-    ab: z.ab, phase: z.phase, blende: z.blende, intro: z.intro,
+    ab: z.ab, we: z.welt || 'pirat', phase: z.phase, blende: z.blende, intro: z.intro, siegArt: z.siegArt || null,
     spieler: z.spieler.map((sp, i) => ({
       x: lerp(sp.px, sp.x, alpha), y: lerp(sp.py, sp.y, alpha), vx: sp.vx, vy: sp.vy,
       emote: sp.emote, emoteRest: sp.emoteRest, hand: sp.hand, hf: sp.hf, hfRichtung: sp.hfRichtung,
       mark: sp.mark ? { x: sp.mark.x, y: sp.mark.y, rest: sp.mark.rest, id: sp.mark.id } : null,
       herzen: sp.herzen, ko: sp.ko, wb: sp.wb, unv: sp.unv,
       sand: sp.sand > 0 ? Math.min(1, sp.sand / SAND_ZEIT) : 0, grab: sp.grab, karte: sp.karte, sandHilfe: sp.sandHilfe,
+      kurbelt: sp.kurbelt, versteckt: sp.versteckt, entdeckt: sp.entdeckt,
       profil: App.profile[i],
     })),
     tutorial: z.tutorial,
@@ -3176,6 +3929,15 @@ function hostAnsicht(alpha) {
   } else if (z.ab === 'insel') {
     const I = z.insel;
     v.insel = { muenzenWeg: I.muenzenWeg, schaetze: I.schaetze, sandEntdeckt: I.sandEntdeckt, loecher: I.loecher, fertig: I.fertig, krabben: I.krabben };
+  } else if (z.ab === 'bruecke') {
+    const B = z.br;
+    v.br = { muenzenWeg: B.muenzenWeg, fortschritt: B.fortschritt, rast: B.rast, unten: B.unten, cp: B.cp, aktiv: B.aktiv, kurbeln: B.kurbeln,
+      winden: B.winden, arme: B.arme, baelle: B.baelle.map((b) => ({ id: b.id, k: b.k, x1: b.x1, y1: b.y1, p: Math.min(1, (b.t + alpha * DT) / b.dauer) })) };
+  } else if (z.ab === 'hof') {
+    const H = z.hof;
+    v.hof = { muenzenWeg: H.muenzenWeg, wappen: H.wappen, wachen: H.wachen, steinCool: H.steinCool, fertig: H.fertig, tuer: H.tuer, cp: H.cp,
+      steine: H.steine.map((q) => ({ id: q.id, x0: q.x0, y0: q.y0, x1: q.x1, y1: q.y1, p: Math.min(1, (q.t + alpha * DT) / q.dauer) })) };
+    v.siegWerte = z.siegWerte;
   } else {
     const s = z.schiff;
     v.schiff = { ...s, x: lerp(s.px, s.x, alpha), y: lerp(s.py, s.y, alpha), w: winkelLerp(s.pw, s.w, alpha) };
@@ -3212,14 +3974,16 @@ function gastAnsicht() {
       emote: pb[8], emoteRest: timerLerp(pa[9], pb[9], t),
       herzen: pb[11], ko: !!pb[12], wb: lerp(pa[13], pb[13], t), unv: timerLerp(pa[14], pb[14], t),
       sand: pb[15] > 0 ? lerp(pa[15] || 0, pb[15], t) : 0, grab: pb[16] || 0, karte: !!pb[17], sandHilfe: pb[18] || 0,
+      kurbelt: !!pb[19], versteckt: !!pb[20], entdeckt: lerp(pa[21] || 0, pb[21] || 0, t),
       mark: mb ? { x: mb[0], y: mb[1], rest: ma && ma[3] === mb[3] ? lerp(ma[2], mb[2], t) : mb[2], id: mb[3] } : null,
       profil: App.profile[i],
     };
   });
   // vorhergesagte Münzen (Strand: Index, Schatzinsel: 1000 + Index), die der Host noch nicht bestätigt hat
-  const offen = [...Gast.muenzVorhersage.keys()].filter((k) => (k >= 1000 ? !neu.im || neu.im[k - 1000] !== '1' : !neu.mw || neu.mw[k] !== '1')).length;
+  const bestaetigt = (k) => { const q = k >= 3000 ? neu.hm : k >= 2000 ? neu.bm : k >= 1000 ? neu.im : neu.mw; return typeof q === 'string' && q[k % 1000] === '1'; };
+  const offen = [...Gast.muenzVorhersage.keys()].filter((k) => !bestaetigt(k)).length;
   const v = {
-    ab: b.ab, phase: b.ph, blende: timerLerp(a.bl, b.bl, t), intro: lerp(a.in, b.in, t),
+    ab: b.ab, we: b.we || 'pirat', phase: b.ph, blende: timerLerp(a.bl, b.bl, t), intro: lerp(a.in, b.in, t), siegArt: neu.sa || null,
     spieler,
     tutorial: tutorialAusKompakt(neu.tu),
     muenzenGesamt: Gast.muenzenGesamt + offen,
@@ -3248,6 +4012,29 @@ function gastAnsicht() {
         return { id: k[0], x: lerp(q[1], k[1], t), y: lerp(q[2], k[2], t), vx: k[3], vy: k[4], t: lerp(q[5], k[5], t), leben: k[6], zwick: k[7] };
       }),
     };
+  } else if (v.ab === 'bruecke') {
+    const ba = a.br, bb = b.br, vorher = new Map(a.kb.map((q) => [q[0], q]));
+    v.br = {
+      muenzenWeg: WELT_BRUECKE.muenzen.map((m, k) => b.bm[k] === '1' || Gast.muenzVorhersage.has(2000 + k)),
+      fortschritt: lerp(ba[0], bb[0], t), rast: bb[1], unten: !!bb[2], cp: RITTER_CP[bb[3]] || 'start', aktiv: !!bb[4], kurbeln: !!bb[5],
+      winden: b.wi.slice(0, 2),
+      baelle: b.kb.map((q) => { const qa = vorher.get(q[0]); return { id: q[0], k: q[1], x1: q[2], y1: q[3], p: qa ? lerp(qa[4], q[4], t) : q[4] }; }),
+      arme: b.ka.map((x, i) => timerLerp(a.ka[i] || 0, x, t)),
+    };
+  } else if (v.ab === 'hof') {
+    const ho = b.ho, vorher = new Map(a.st.map((q) => [q[0], q]));
+    v.hof = {
+      muenzenWeg: WELT_HOF.muenzen.map((m, k) => b.hm[k] === '1' || Gast.muenzVorhersage.has(3000 + k)),
+      wappen: WELT_HOF.wappen.map((w, k) => (b.wp[k] === '1' ? 1 : 0)),
+      wachen: b.wa.map((g, k) => {
+        const ga = a.wa[k] || g;
+        return { x: lerp(ga[0], g[0], t), y: lerp(ga[1], g[1], t), w: winkelLerp(ga[2], g[2], t), zustand: WACHE_ZUSTAND[g[3]] || 'gehen',
+          alarm: lerp(ga[4], g[4], t), sieht: !!g[5], stutzt: g[6] };
+      }),
+      steine: b.st.map((q) => { const qa = vorher.get(q[0]); return { id: q[0], x0: q[1], y0: q[2], x1: q[3], y1: q[4], p: qa ? lerp(qa[5], q[5], t) : q[5] }; }),
+      steinCool: ho[0], fertig: !!ho[1], tuer: lerp(a.ho[2], ho[2], t), cp: ho[3],
+    };
+    v.siegWerte = Array.isArray(neu.sw) ? { muenzen: neu.sw[0], zeit: neu.sw[1], highFives: neu.sw[2] } : null;
   } else {
     const ha = a.sh, hb = b.sh;
     v.schiff = { ...schiffAusSnap(hb), x: lerp(ha[0], hb[0], t), y: lerp(ha[1], hb[1], t), w: winkelLerp(ha[2], hb[2], t), v: lerp(ha[3], hb[3], t),
@@ -3453,6 +4240,62 @@ const Effekte = {
       case 'krakeBesiegt': Sound.spiele('krakeBesiegt'); Kamera.schuetteln(0.9); UI.toast('Geschafft! Die Riesenkrake gibt auf!', 'gold'); break;
       case 'schluesselAuf': { const [, x, y] = e; Partikel.funken(x, y - 30, 30, '#ffe680'); Sound.spiele('schluesselAuf'); UI.toast('Der goldene Schlüssel! Fahrt hin und holt ihn euch!', 'gold'); break; }
       case 'schluessel': { const [, x, y] = e; Partikel.konfetti(x, y - 40, 170); Partikel.funken(x, y - 40, 30, '#ffe680'); Sound.spiele('sieg'); Kamera.schuetteln(0.4); break; }
+      // ── Ritterburg ──
+      case 'm4': case 'm5': {
+        const [, k, i, kombo] = e, hof = e[0] === 'm5', m = (hof ? WELT_HOF : WELT_BRUECKE).muenzen[k], basis = hof ? 3000 : 2000;
+        if (!m) return;
+        if (gast && i === ich && Gast.muenzVorhersage.has(basis + k)) { Gast.muenzVorhersage.delete(basis + k); return; } // schon gezeigt
+        this.muenze(m.x, m.y, kombo | 0);
+        break;
+      }
+      case 'raste': {
+        const p = WELT_BRUECKE.brueckeMitte;
+        Sound.spiele('raste'); Kamera.schuetteln(0.12);
+        Partikel.text(p.x, p.y - 150, `Klack! ${e[1] | 0} von 4`, '#ffe27a', 1.15);
+        break;
+      }
+      case 'brueckeUnten': {
+        const p = WELT_BRUECKE.brueckeMitte;
+        Sound.spiele('brueckeUnten'); Kamera.schuetteln(0.7);
+        Partikel.spritzer(p.x - 60, p.y + 80, 20); Partikel.spritzer(p.x + 60, p.y + 80, 20);
+        UI.toast('Die Zugbrücke ist unten! Geht zusammen ins Torhaus.', 'gold');
+        break;
+      }
+      case 'wurf': Sound.spiele('katapult'); break;
+      case 'ballAuf': {
+        const [, x, y, treffer] = e;
+        Partikel.funken(x, y - 10, 12, SCHAUMFARBEN[Math.abs((x + y) | 0) % 4]); Partikel.rauch(x, y, 4);
+        Sound.spiele('ballAuf');
+        if (!treffer) Partikel.text(x, y - 46, 'Plopp!', '#ffffff', 0.9);
+        Kamera.schuetteln(treffer ? 0.3 : 0.1);
+        break;
+      }
+      case 'versteckt': if (e[2]) Sound.spiele('versteckt'); break;
+      case 'entdeckt': Sound.spiele('entdeckt'); break;
+      case 'erwischt': {
+        const [, x, y, i] = e, f = v && v.spieler[i];
+        Sound.spiele('erwischt'); Kamera.schuetteln(i === ich ? 0.45 : 0.15);
+        Partikel.text(x, y - 74, 'Erwischt!', '#ff8a7a', 1.3); Partikel.rauch(x, y, 6);
+        UI.toast(i === ich ? 'Erwischt! Zurück ins letzte Versteck – versuch es nochmal.' : `Erwischt! ${anzeigeName(f && f.profil, i)} muss zurück ins Versteck.`, 'warn');
+        break;
+      }
+      case 'stein': Sound.spiele('steinWurf'); break;
+      case 'steinAuf': {
+        const [, x, y, n] = e;
+        Sound.spiele('steinAuf'); Partikel.rauch(x, y, 4);
+        Partikel.text(x, y - 36, n ? 'Klack!' : 'Klack … (keine Wache in der Nähe)', '#ffffff', n ? 1 : 0.8);
+        break;
+      }
+      case 'wacheHoert': { const g = v && v.hof && v.hof.wachen[e[1]]; Sound.spiele('wacheHoert'); if (g) Partikel.text(g.x, g.y - 124, 'Was war das?', '#ffe27a', 0.95); break; }
+      case 'wappen': {
+        const [, k, n] = e, w = WELT_HOF.wappen[k];
+        if (w) { Partikel.konfetti(w.x, w.y - 30, 60); Partikel.funken(w.x, w.y - 30, 22, '#ffe680'); Partikel.text(w.x, w.y - 74, '+3', '#ffd84a', 1.4); }
+        Sound.spiele('wappen'); UI.muenzPlopp(); Kamera.schuetteln(0.2);
+        UI.toast(n >= 3 ? 'Das dritte Wappen! 🛡️' : `${w ? w.name : 'Wappen'} gefunden! (${n} von 3)`, 'gold');
+        break;
+      }
+      case 'alleWappen': Sound.spiele('tuerAuf'); UI.toast('Alle Wappen! Die Turmtür im Norden öffnet sich …', 'gold'); break;
+      case 'turmTuer': { const T = WELT_HOF.tuer; Partikel.konfetti(T.x + T.w / 2, T.y + 40, 120); Sound.spiele('sieg'); Kamera.schuetteln(0.35); break; }
       case 'fassNeu': Partikel.spritzer(e[1], e[2], 12); break;
       case 'fass2': {
         const [, x, y] = e;
@@ -3467,6 +4310,7 @@ const Effekte = {
     if (e[0] === 'hut') hutFreigeschaltet(e[1], true);
     if (e[0] === 'm' && App.rolle === 'gast' && e[2] === App.ich) Gast.muenzVorhersage.delete(e[1]);
     if (e[0] === 'm3' && App.rolle === 'gast' && e[2] === App.ich) Gast.muenzVorhersage.delete(1000 + e[1]);
+    if ((e[0] === 'm4' || e[0] === 'm5') && App.rolle === 'gast' && e[2] === App.ich) Gast.muenzVorhersage.delete((e[0] === 'm5' ? 3000 : 2000) + e[1]);
     if (e[0] === 'schuss' && App.rolle === 'gast' && e[4] === App.ich && Gast.schussEcho > 0) Gast.schussEcho--;
   },
   muenze(x, y, kombo) {
@@ -3514,8 +4358,10 @@ const Kamera = {
   // Kamera hält immer beide Figuren im Bild (Mitte zwischen beiden, Zoom passt sich an)
   folgen(v, dt) {
     const [a, b] = v.spieler;
-    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - 24;
-    const fit = Math.min(this.breite / (Math.abs(a.x - b.x) + 500), this.hoehe / (Math.abs(a.y - b.y) + 430));
+    // An der Zugbrücke schaut die Kamera etwas höher: Mauer und Katapulte sollen mit ins Bild
+    const oben = v.ab === 'bruecke' ? clamp((1350 - (a.y + b.y) / 2) / 450, 0, 1) * 170 : 0;
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - 24 - oben;
+    const fit = Math.min(this.breite / (Math.abs(a.x - b.x) + 500), this.hoehe / (Math.abs(a.y - b.y) + 430 + oben * 2));
     let ziel = Math.min(this.maxZoom(), fit);
     if (v.intro > 1.2) ziel = Math.min(ziel * 1.2, this.maxZoom() * 1.2);
     this.zoom = glatt(this.zoom, ziel, 3, dt);
@@ -3551,6 +4397,7 @@ const Grafik = {
     const pfad = (punkte) => { const p = new Path2D(); punkte.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); p.closePath(); return p; };
     this.inselPfad = pfad(WELT.insel);
     this.schatzinselPfad = pfad(WELT_INSEL.insel);
+    this.gras = grasMuster(); this.pflaster = pflasterMuster();
   },
   teppichMuster() {
     const c = document.createElement('canvas'); c.width = c.height = 512;
@@ -3804,6 +4651,20 @@ function zeichneBoden(s, t, liste = WELT.boden) {
         }
         break;
       }
+      case 'blume': {
+        ctx.scale(d.s, d.s);
+        ctx.strokeStyle = '#3f9a3c'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -8); ctx.stroke();
+        ctx.fillStyle = d.farbe;
+        for (let k = 0; k < 5; k++) { const w = (k / 5) * TAU + d.seed; kreis(ctx, Math.cos(w) * 3.6, -9 + Math.sin(w) * 3.6, 2.8); ctx.fill(); }
+        ctx.fillStyle = '#ffd84a'; kreis(ctx, 0, -9, 2); ctx.fill();
+        break;
+      }
+      case 'stroh': {
+        ctx.rotate(d.rot); ctx.scale(d.s, d.s);
+        ctx.strokeStyle = '#e8c25a'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+        for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(-8, k * 2); ctx.lineTo(8, k * 2 + (k % 2) * 2); ctx.stroke(); }
+        break;
+      }
       case 'handtuch': {
         ctx.rotate(d.rot);
         ctx.fillStyle = 'rgba(120,70,20,0.2)'; rundRechteck(ctx, -58, -31, 120, 66, 8); ctx.fill();
@@ -3927,6 +4788,8 @@ function animieren(a, sp, partner, dt, jetzt, i, intro, schiff) {
   // Schatzinsel: graben (Arme pumpen), Karte lesen (Arme vorne), im Treibsand zappeln
   if (sp.grab > 0 && !sp.ko) { const p = (t * 3.2) % 1; armL = armR = 0.55 + Math.sin(p * TAU) * 0.22; hoehe += Math.abs(Math.sin(p * Math.PI)) * 3; kipp += Math.sin(p * TAU) * 0.08; }
   else if (sp.karte && !sp.ko) { armL = armR = 0.5; }
+  // Ritterburg: an der Seilwinde kurbeln (die Arme drehen die Kurbel)
+  if (sp.kurbelt && !sp.ko) { const p = (t * 2.4) % 1; armL = 0.55 + Math.sin(p * TAU) * 0.28; armR = 0.55 - Math.sin(p * TAU) * 0.28; kipp += Math.sin(p * TAU) * 0.05; hoehe += Math.abs(Math.sin(p * Math.PI)) * 1.5; }
   if (sp.sand > 0) { kipp += Math.sin(t * 9) * 0.1; armL = 0.95 + Math.sin(t * 12) * 0.15; armR = 0.95 - Math.sin(t * 12) * 0.15; hoehe = 0; }
   if (sp.hf > 0) {
     const p = 1 - sp.hf / KONFIG.highFiveZeit;
@@ -5930,11 +6793,928 @@ function bildZeichnenKrake(v, jetzt, dt) {
   zeichneBlende(v);
 }
 
+/* ════ Welt 2: die Ritterburg ════ */
+const RIESEN_BURG = [
+  { typ: 'klotz', x: -330, y: 1320, g: 290, farbe: '#4d8ff0', buchstabe: 'R', r: 420 },
+  { typ: 'klotz', x: 2720, y: 560, g: 230, farbe: '#ef5a48', buchstabe: 'B', r: 330 },
+  { typ: 'murmel', x: 2690, y: 1660, g: 58, farbe: '#ffc928', r: 110 },
+  { typ: 'stift', x: 260, y: 2240, rot: 0.03, g: 1100, farbe: '#8d5bd8', r: 1150 },
+  { typ: 'murmel', x: -250, y: 380, g: 50, farbe: '#7ce391', r: 100 },
+];
+const RIESEN_HOF = [
+  { typ: 'klotz', x: -320, y: 620, g: 270, farbe: '#43be63', buchstabe: 'H', r: 400 },
+  { typ: 'murmel', x: -230, y: 1660, g: 60, farbe: '#ff6f9e', r: 110 },
+  { typ: 'stift', x: 2690, y: 240, rot: 1.52, g: 1000, farbe: '#f68b1f', r: 1050 },
+  { typ: 'klotz', x: 2700, y: 1500, g: 220, farbe: '#ffc928', buchstabe: 'O', r: 320 },
+];
+
+// ── Muster: Wiese und Kopfsteinpflaster ──
+function grasMuster() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'), r = zufallsGen(321);
+  g.fillStyle = '#62c457'; g.fillRect(0, 0, 256, 256);
+  g.lineCap = 'round';
+  for (let i = 0; i < 1600; i++) {
+    const x = r() * 256, y = r() * 256, l = 3 + r() * 5;
+    g.strokeStyle = r() < 0.5 ? 'rgba(36,112,44,0.32)' : 'rgba(190,245,150,0.3)';
+    g.lineWidth = 1 + r() * 1.2;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 3, y - l); g.stroke();
+  }
+  const m = ctx.createPattern(c, 'repeat');
+  if (m.setTransform) m.setTransform(new DOMMatrix([0.8, 0, 0, 0.8, 0, 0]));
+  return m;
+}
+function pflasterMuster() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = '#8f8478'; g.fillRect(0, 0, 128, 128);
+  for (let row = 0; row < 4; row++) for (let col = -1; col < 5; col++) {
+    const x = col * 32 + (row % 2) * 16, y = row * 32;
+    const h = 0.86 + ((((col + 4) % 4) * 7 + row * 13) % 10) / 45;        // gleichmäßig über die Kachelränder
+    g.fillStyle = `rgb(${Math.round(196 * h)},${Math.round(184 * h)},${Math.round(168 * h)})`;
+    rundRechteck(g, x + 2, y + 2, 28, 28, 8); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.22)'; rundRechteck(g, x + 5, y + 4, 20, 6, 3); g.fill();
+    g.fillStyle = 'rgba(40,30,60,0.12)'; rundRechteck(g, x + 4, y + 22, 24, 6, 3); g.fill();
+  }
+  const m = ctx.createPattern(c, 'repeat');
+  if (m.setTransform) m.setTransform(new DOMMatrix([0.9, 0, 0, 0.9, 0, 0]));
+  return m;
+}
+
+/* ── Die grüne Spielplatte (statt der Meeres-Wanne) ── */
+function zeichnePlatte(W) {
+  const P = W.platte, M = W.mitte;
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = 'rgba(14,6,34,0.09)';
+    rundRechteck(ctx, P.x - 42 + i * 5, P.y - 32 + i * 6, P.w + 116 + i * 8, P.h + 116 + i * 8, P.r + 58 + i * 8); ctx.fill();
+  }
+  ctx.fillStyle = verlauf(ctx, 'platte-rand-' + W.name, (c) => linVerlauf(c, 0, -60, 0, P.h + 60, [[0, '#a8e889'], [0.5, '#63c254'], [1, '#3e9a43']]));
+  rundRechteck(ctx, P.x - 56, P.y - 56, P.w + 112, P.h + 112, P.r + 56); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 7;
+  rundRechteck(ctx, P.x - 46, P.y - 48, P.w + 92, P.h + 94, P.r + 48); ctx.stroke();
+  ctx.fillStyle = '#3d8c3e'; rundRechteck(ctx, P.x - 10, P.y - 8, P.w + 20, P.h + 22, P.r + 10); ctx.fill();
+  ctx.fillStyle = verlauf(ctx, 'wiese-' + W.name, (c) => radVerlauf(c, M.x, M.y - 200, 200, M.x, M.y, 1700, [[0, '#93df74'], [0.55, '#6fcb5e'], [1, '#52b24c']]));
+  rundRechteck(ctx, P.x, P.y, P.w, P.h, P.r); ctx.fill();
+  ctx.save(); rundRechteck(ctx, P.x, P.y, P.w, P.h, P.r); ctx.clip();
+  ctx.globalAlpha = 0.5; ctx.fillStyle = Grafik.gras; ctx.fillRect(P.x, P.y, P.w, P.h); ctx.globalAlpha = 1;
+  ctx.fillStyle = 'rgba(255,255,255,0.07)';
+  ctx.beginPath(); ctx.moveTo(-100, 420); ctx.lineTo(420, -100); ctx.lineTo(620, -100); ctx.lineTo(-100, 620); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+// Fugen eines Mauerwerks (versetzte Steinreihen)
+function steinFugen(x, y, w, h, bw, bh, farbe = 'rgba(70,74,92,0.32)') {
+  ctx.strokeStyle = farbe; ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let yy = y + bh; yy < y + h; yy += bh) { ctx.moveTo(x, yy); ctx.lineTo(x + w, yy); }
+  for (let yy = y, r = 0; yy < y + h; yy += bh, r++) {
+    for (let xx = x + (r % 2 ? bw / 2 : 0); xx < x + w; xx += bw) { ctx.moveTo(xx, yy); ctx.lineTo(xx, Math.min(y + h, yy + bh)); }
+  }
+  ctx.stroke();
+}
+function zinne(c, x, y, w, h) {   // Mauerzinne: Vorderseite und Oberseite
+  c.fillStyle = '#a9afbc'; c.fillRect(x, y - h + 9, w, h - 9);
+  c.fillStyle = '#d6dae2'; c.fillRect(x, y - h, w, 10);
+  c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(x + 3, y - h + 2, w - 6, 3);
+}
+
+/* ════ Abschnitt 1: die Zugbrücke ════ */
+function zeichneGraben(W, t, s) {
+  const P = W.platte, G = W.graben;
+  ctx.save(); rundRechteck(ctx, P.x, P.y, P.w, P.h, P.r); ctx.clip();
+  ctx.fillStyle = '#7a5a34'; ctx.fillRect(P.x, G.y0 - 6, P.w, G.y1 - G.y0 + 40);                   // Uferböschung
+  ctx.fillStyle = '#a57d48'; ctx.fillRect(P.x, G.y1 + 6, P.w, 22);
+  ctx.fillStyle = 'rgba(255,235,200,0.25)'; ctx.fillRect(P.x, G.y1 + 6, P.w, 3);
+  ctx.fillStyle = verlauf(ctx, 'graben', (c) => linVerlauf(c, 0, G.y0, 0, G.y1, [[0, '#2a78c4'], [0.35, '#45ace6'], [1, '#2f86cf']]));
+  ctx.fillRect(P.x, G.y0, P.w, G.y1 - G.y0);
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.2;
+  for (const wl of W.wellen) {
+    if (wl.x < s.x0 - 40 || wl.x > s.x1 + 40) continue;
+    const ph = t * wl.v + wl.ph, a = 0.17 + 0.15 * Math.sin(ph * 1.3);
+    if (a < 0.03) continue;
+    ctx.globalAlpha = a;
+    ctx.beginPath(); ctx.arc(wl.x + Math.sin(ph) * 9, wl.y, wl.l, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.setLineDash([2, 16]); ctx.lineDashOffset = -t * 8;
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(P.x, G.y1 - 4); ctx.lineTo(P.x + P.w, G.y1 - 4); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+function zeichneTrampelpfad(W) {
+  const p = W.weg;
+  const spur = () => {
+    ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
+    for (let i = 1; i < p.length - 1; i++) ctx.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2);
+    ctx.lineTo(p[p.length - 1][0], p[p.length - 1][1]);
+  };
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  spur(); ctx.strokeStyle = 'rgba(110,80,40,0.3)'; ctx.lineWidth = 120; ctx.stroke();
+  spur(); ctx.strokeStyle = '#d8b479'; ctx.lineWidth = 104; ctx.stroke();
+  spur(); ctx.strokeStyle = 'rgba(255,240,205,0.3)'; ctx.lineWidth = 56; ctx.stroke();
+}
+function zeichneRundturm(cx, by, t) {
+  const r = 128, top = by - 450;
+  weicherSchatten(ctx, cx + 24, by + 6, r + 26, 30, 0.32);
+  ctx.save(); ctx.translate(cx, 0);
+  ctx.fillStyle = verlauf(ctx, 'rundturm', (c) => linVerlauf(c, -r, 0, r, 0, [[0, '#d6dae3'], [0.45, '#bcc2cd'], [1, '#858b9a']]));
+  ctx.beginPath(); ctx.moveTo(-r, top); ctx.lineTo(-r, by); ctx.ellipse(0, by, r, r * 0.28, 0, Math.PI, 0, true); ctx.lineTo(r, top); ctx.closePath(); ctx.fill();
+  ctx.save(); ctx.clip();
+  ctx.strokeStyle = 'rgba(70,74,92,0.3)'; ctx.lineWidth = 2;
+  for (let y = top + 26, row = 0; y < by + 30; y += 26, row++) {
+    ctx.beginPath(); ctx.ellipse(0, y, r, r * 0.28, 0, 0, Math.PI); ctx.stroke();
+    for (let k = 0; k < 7; k++) {
+      const w = ((k + (row % 2) * 0.5) / 7) * Math.PI, x = -Math.cos(w) * r;
+      ctx.beginPath(); ctx.moveTo(x, y - 26 + Math.sin(w) * r * 0.28); ctx.lineTo(x, y + Math.sin(w) * r * 0.28); ctx.stroke();
+    }
+  }
+  ctx.restore();
+  // Fenster (Bögen)
+  for (const [x, y] of [[-34, top + 170], [30, top + 300]]) {
+    ctx.fillStyle = '#2b1d3a'; ctx.beginPath(); ctx.moveTo(x - 13, y + 34); ctx.lineTo(x - 13, y); ctx.arc(x, y, 13, Math.PI, TAU); ctx.lineTo(x + 13, y + 34); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,200,90,0.55)'; ctx.fillRect(x - 9, y + 4, 18, 26);
+  }
+  // Zinnenkranz
+  ctx.fillStyle = '#cfd3dc'; ctx.beginPath(); ctx.ellipse(0, top, r + 6, (r + 6) * 0.28, 0, 0, TAU); ctx.fill();
+  for (let k = 0; k < 7; k++) { const w = ((k + 0.5) / 7) * Math.PI, x = -Math.cos(w) * (r - 8), y = top + Math.sin(w) * r * 0.26; zinne(ctx, x - 12, y + 6, 24, 34); }
+  // Kegeldach mit Wimpel
+  ctx.fillStyle = verlauf(ctx, 'turmdach', (c) => linVerlauf(c, -r, 0, r, 0, [[0, '#ff8a6a'], [0.5, '#e2462f'], [1, '#a82a1e']]));
+  ctx.beginPath(); ctx.moveTo(-r - 16, top - 22); ctx.lineTo(0, top - 260); ctx.lineTo(r + 16, top - 22); ctx.quadraticCurveTo(0, top + 18, -r - 16, top - 22); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(120,20,10,0.25)'; ctx.lineWidth = 2;
+  for (let k = 1; k < 6; k++) { const y = top - 22 - k * 40, b = (r + 16) * (1 - (k * 40) / 238); ctx.beginPath(); ctx.moveTo(-b, y + 10); ctx.quadraticCurveTo(0, y + 26, b, y + 10); ctx.stroke(); }
+  glanz(ctx, -40, top - 120, 10, 40, 0.35, 0.3);
+  ctx.strokeStyle = '#5c3a1e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, top - 256); ctx.lineTo(0, top - 310); ctx.stroke();
+  const wf = Math.sin(t * 3.5 + cx) * 5;
+  ctx.fillStyle = '#ffc928'; ctx.beginPath(); ctx.moveTo(0, top - 310); ctx.quadraticCurveTo(26, top - 306 + wf, 50, top - 300 + wf); ctx.lineTo(0, top - 286); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+// Torbogen (für Zeichnung und als Ausschnitt für Figuren im Torhaus)
+function torbogenPfad(c, T, unten = T.y + T.h) {
+  const r = T.w / 2, mx = T.x + r;
+  c.beginPath(); c.moveTo(T.x, unten); c.lineTo(T.x, T.y + r); c.arc(mx, T.y + r, r, Math.PI, TAU); c.lineTo(T.x + T.w, unten); c.closePath();
+}
+function zeichneTorhaus(W, t, fortschritt) {
+  const x0 = 1060, x1 = 1340, oben = 196, unten = 590, T = W.tor;
+  weicherSchatten(ctx, 1220, unten + 8, 170, 26, 0.3);
+  ctx.fillStyle = verlauf(ctx, 'torhaus', (c) => linVerlauf(c, x0, 0, x1, 0, [[0, '#c4c9d3'], [0.5, '#b1b7c3'], [1, '#8f95a4']]));
+  ctx.fillRect(x0, oben, x1 - x0, unten - oben);
+  steinFugen(x0, oben, x1 - x0, unten - oben, 40, 28);
+  ctx.fillStyle = '#d6dae2'; ctx.fillRect(x0 - 10, oben - 14, x1 - x0 + 20, 16);
+  for (let x = x0 - 8; x < x1; x += 56) zinne(ctx, x, oben - 12, 34, 40);
+  // Torbogen: dunkler Durchgang mit warmem Licht von innen
+  torbogenPfad(ctx, T);
+  ctx.fillStyle = verlauf(ctx, 'torinnen', (c) => linVerlauf(c, 0, T.y, 0, T.y + T.h, [[0, '#1d1230'], [0.7, '#3a2448'], [1, '#6a4a3a']]));
+  ctx.fill();
+  ctx.save(); torbogenPfad(ctx, T); ctx.clip();
+  ctx.fillStyle = 'rgba(255,190,90,0.18)'; ellipse(ctx, 1200, T.y + T.h - 20, 50, 30); ctx.fill();
+  // Fallgitter: geht hoch, während die Brücke herunterkommt
+  const hoch = easeOutCubic(clamp(fortschritt, 0, 1)) * (T.h - 18);
+  ctx.translate(0, -hoch);
+  ctx.strokeStyle = '#3d3846'; ctx.lineWidth = 6;
+  for (let x = T.x + 10; x < T.x + T.w; x += 17) { ctx.beginPath(); ctx.moveTo(x, T.y - 10); ctx.lineTo(x, T.y + T.h - 6); ctx.stroke(); }
+  for (let y = T.y + 20; y < T.y + T.h; y += 26) { ctx.beginPath(); ctx.moveTo(T.x, y); ctx.lineTo(T.x + T.w, y); ctx.stroke(); }
+  ctx.fillStyle = '#3d3846'; for (let x = T.x + 10; x < T.x + T.w; x += 17) { ctx.beginPath(); ctx.moveTo(x - 4, T.y + T.h - 8); ctx.lineTo(x, T.y + T.h + 4); ctx.lineTo(x + 4, T.y + T.h - 8); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  // Steinrand des Bogens
+  ctx.strokeStyle = '#d9dde6'; ctx.lineWidth = 10; torbogenPfad(ctx, T); ctx.stroke();
+  ctx.strokeStyle = 'rgba(70,74,92,0.35)'; ctx.lineWidth = 2; torbogenPfad(ctx, T); ctx.stroke();
+  // Wappenschild über dem Tor
+  ctx.save(); ctx.translate(1200, 330);
+  ctx.fillStyle = '#5c3a8c'; ctx.beginPath(); ctx.moveTo(-28, -34); ctx.lineTo(28, -34); ctx.lineTo(28, 0); ctx.quadraticCurveTo(24, 28, 0, 40); ctx.quadraticCurveTo(-24, 28, -28, 0); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = '#ffd84a'; sternPfad(ctx, 0, 0, 16, 7); ctx.fill();
+  glanz(ctx, -12, -24, 8, 3, -0.3, 0.45);
+  ctx.restore();
+  // Umlenkrollen für Ketten und Fäden
+  for (const x of [1150, 1250, 1086, 1314]) { ctx.fillStyle = '#4a4552'; kreis(ctx, x, x === 1086 || x === 1314 ? 380 : 360, 8); ctx.fill(); ctx.fillStyle = '#9aa0ad'; kreis(ctx, x, x === 1086 || x === 1314 ? 380 : 360, 3); ctx.fill(); }
+  // Fackeln neben dem Tor
+  for (const x of [1104, 1296]) { ctx.save(); ctx.translate(x, 500); zeichneFackel(ctx, t, { x }); ctx.restore(); }
+}
+function zeichneBurgmauer(W, t, fortschritt, arme) {
+  const P = W.platte, oben = 262, front = 330, unten = 590;
+  ctx.save(); rundRechteck(ctx, P.x, P.y, P.w, P.h, P.r); ctx.clip();
+  ctx.fillStyle = '#c9cdd6'; ctx.fillRect(P.x, oben, P.w, front - oben);                 // Wehrgang oben
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(P.x, oben, P.w, 5);
+  // Katapulte stehen auf dem Wehrgang – hinter den Zinnen
+  W.katapulte.forEach((k, i) => { ctx.save(); ctx.translate(k.x, k.y + 26); zeichneKatapult(ctx, arme[i] || 0, i ? -1 : 1); ctx.restore(); });
+  ctx.fillStyle = verlauf(ctx, 'mauerfront', (c) => linVerlauf(c, 0, front, 0, unten, [[0, '#b3b8c4'], [1, '#8d93a2']]));
+  ctx.fillRect(P.x, front, P.w, unten - front);
+  steinFugen(P.x, front, P.w, unten - front, 44, 26);
+  ctx.fillStyle = 'rgba(40,70,110,0.32)'; ctx.fillRect(P.x, unten - 16, P.w, 16);       // Wasserlinie
+  for (let x = P.x + 10; x < P.x + P.w; x += 76) zinne(ctx, x, front + 4, 46, 40);
+  ctx.restore();
+  for (const tx of [330, 2070]) zeichneRundturm(tx, unten + 10, t);
+  zeichneTorhaus(W, t, fortschritt);
+}
+// Die Zugbrücke: Gelenk unten am Tor; hochgeklappt sieht man die Unterseite, unten die Planken
+function zeichneZugbruecke(W, t, fortschritt) {
+  const B = W.bruecke, x0 = B.x, x1 = B.x + B.w, gy = B.y;
+  const e = easeOutCubic(clamp(fortschritt, 0, 1)), a = (1 - e) * (Math.PI / 2);
+  const endY = gy + B.l * Math.cos(a) - B.l * Math.sin(a) * 0.78;
+  // Ketten von den Umlenkrollen zum Brückenende
+  ctx.lineCap = 'round';
+  for (const [rx, ex] of [[1150, x0 + 8], [1250, x1 - 8]]) {
+    ctx.strokeStyle = '#3d3846'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(rx, 360); ctx.lineTo(ex, endY); ctx.stroke();
+    ctx.strokeStyle = '#9aa0ad'; ctx.lineWidth = 3; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(rx, 360); ctx.lineTo(ex, endY); ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (endY > gy + 2) {
+    // von oben: Planken (mit Schatten auf dem Wasser)
+    ctx.fillStyle = 'rgba(14,30,60,0.28)'; ctx.fillRect(x0 + 10, gy + 8, B.w, endY - gy);
+    ctx.fillStyle = '#7a4a22'; ctx.fillRect(x0 - 4, gy, B.w + 8, endY - gy + 6);
+    const n = Math.max(1, Math.round((endY - gy) / 15));
+    for (let k = 0; k < n; k++) {
+      const y = gy + ((endY - gy) * k) / n, h = (endY - gy) / n - 2;
+      ctx.fillStyle = k % 2 ? '#c98c52' : '#bf8048'; rundRechteck(ctx, x0, y, B.w, Math.max(1, h), 3); ctx.fill();
+      ctx.fillStyle = 'rgba(255,235,200,0.3)'; ctx.fillRect(x0 + 3, y + 1, B.w - 6, Math.min(2, h));
+    }
+    ctx.fillStyle = '#6b6f7a'; ctx.fillRect(x0 - 4, gy, 6, endY - gy + 6); ctx.fillRect(x1 - 2, gy, 6, endY - gy + 6);   // Eisenbeschläge
+  } else {
+    // hochgeklappt: Unterseite mit Balken
+    ctx.fillStyle = '#6b4020'; ctx.fillRect(x0 - 4, endY, B.w + 8, gy - endY);
+    ctx.fillStyle = '#8a5528'; ctx.fillRect(x0, endY + 4, B.w, gy - endY - 4);
+    ctx.fillStyle = '#5a3418'; for (const f of [0.3, 0.7]) ctx.fillRect(x0, endY + (gy - endY) * f - 5, B.w, 10);
+    ctx.fillStyle = '#6b6f7a'; ctx.fillRect(x0 - 4, endY, 6, gy - endY); ctx.fillRect(x1 - 2, endY, 6, gy - endY);
+  }
+  ctx.fillStyle = '#4a2f1e'; ctx.fillRect(x0 - 6, gy - 5, B.w + 12, 9);   // Gelenkbalken
+}
+// Fäden von den Garnrollen zu den Umlenkrollen am Torhaus
+function zeichneWindenFaeden(W, fortschritt) {
+  W.winden.forEach((w, k) => {
+    const rx = k ? 1314 : 1086, ry = 380, sx = w.x + (k ? -6 : 6), sy = w.y - 46 - (13 + 11 * fortschritt);
+    ctx.strokeStyle = dunkel(w.faden, 0.15); ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo((sx + rx) / 2, (sy + ry) / 2 + 40, rx, ry); ctx.stroke();
+    ctx.strokeStyle = rgba(hell(w.faden, 0.4), 0.7); ctx.lineWidth = 1.2; ctx.stroke();
+  });
+}
+function zeichneWinde(c, o, t, fortschritt, frei, wer, kurbelt) {
+  const f = WELT_BRUECKE.winden[o.k].faden, ay = -46;
+  c.fillStyle = '#8a5528'; rundRechteck(c, -46, -10, 92, 16, 6); c.fill();
+  for (const s of [-1, 1]) {
+    c.fillStyle = verlauf(c, 'windpfosten', (g) => linVerlauf(g, -5, 0, 5, 0, [[0, '#d39a5e'], [1, '#8a5528']]));
+    rundRechteck(c, s * 37 - 5, -70, 10, 66, 4); c.fill();
+  }
+  const kern = 13 + 11 * fortschritt;                         // der Fadenwickel wird beim Kurbeln dicker
+  c.fillStyle = verlauf(c, 'faden' + f, (g) => linVerlauf(g, 0, ay - 26, 0, ay + 26, [[0, hell(f, 0.35)], [0.5, f], [1, dunkel(f, 0.3)]]));
+  rundRechteck(c, -24, ay - kern, 48, kern * 2, 6); c.fill();
+  c.strokeStyle = rgba(dunkel(f, 0.4), 0.35); c.lineWidth = 1.2;
+  for (let y = ay - kern + 4; y < ay + kern - 2; y += 4) { c.beginPath(); c.moveTo(-23, y); c.lineTo(23, y + 1.5); c.stroke(); }
+  for (const s of [-1, 1]) {
+    c.fillStyle = '#e8bb84'; ellipse(c, s * 27, ay, 8, 29); c.fill();
+    c.strokeStyle = '#b07a44'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = '#b07a44'; ellipse(c, s * 27, ay, 3, 7); c.fill();
+  }
+  glanz(c, -10, ay - kern + 5, 9, 2.5, 0, 0.4);
+  // Kurbel: dreht sich mit dem Fortschritt der Brücke
+  const w = fortschritt * 46, ky = ay + Math.sin(w) * 17;
+  c.strokeStyle = '#6b6f7a'; c.lineWidth = 4; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(31, ay); c.lineTo(46, ay); c.lineTo(46, ky); c.stroke();
+  c.fillStyle = Math.cos(w) > 0 ? '#ef5a48' : '#c9473b'; rundRechteck(c, 42, ky - 9, 9, 18, 4); c.fill();
+  // Hinweis über der Winde: "E" (frei) bzw. Häkchen (wird gekurbelt)
+  if (frei) {
+    const y = -104 + Math.sin(t * 4 + o.k) * 3;
+    c.fillStyle = kurbelt ? '#43be63' : wer >= 0 ? '#ffc928' : 'rgba(255,255,255,0.92)';
+    rundRechteck(c, -15, y - 15, 30, 30, 8); c.fill();
+    c.strokeStyle = 'rgba(60,40,90,0.35)'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = kurbelt ? '#ffffff' : '#3b2a55'; c.font = `900 17px ${SCHRIFT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(kurbelt ? '✓' : 'E', 0, y + 1);
+  }
+}
+// Katapult auf der Mauer (Seitenansicht). arm: 1 = gerade geworfen, 0 = wieder geladen
+function zeichneKatapult(c, arm, seite) {
+  c.save(); c.scale(seite, 1);
+  weicherSchatten(c, 0, 0, 52, 10, 0.3);
+  for (const x of [-30, 30]) { c.fillStyle = '#5c3a1e'; kreis(c, x, -10, 11); c.fill(); c.fillStyle = '#c98c52'; kreis(c, x, -10, 4); c.fill(); }
+  c.fillStyle = '#a8693a'; rundRechteck(c, -46, -26, 92, 12, 4); c.fill();
+  c.strokeStyle = '#8a5528'; c.lineWidth = 7; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-20, -24); c.lineTo(0, -60); c.lineTo(20, -24); c.stroke();
+  const schwung = arm > 0.72 ? 1 : arm / 0.72, w = lerp(-2.5, -0.7, schwung);
+  const px = 0, py = -58, L = 76, ex = px + Math.cos(w) * L, ey = py + Math.sin(w) * L;
+  c.strokeStyle = '#d39a5e'; c.lineWidth = 8;
+  c.beginPath(); c.moveTo(px - Math.cos(w) * 16, py - Math.sin(w) * 16); c.lineTo(ex, ey); c.stroke();
+  c.fillStyle = '#8a5528'; ellipse(c, ex, ey, 14, 8, w); c.fill();
+  if (arm < 0.35) { c.fillStyle = '#ff6fae'; kreis(c, ex, ey - 9, 11); c.fill(); glanz(c, ex - 4, ey - 13, 3.5, 2, -0.5, 0.6); }
+  c.fillStyle = '#ffc928'; kreis(c, px, py, 5); c.fill();
+  c.restore();
+}
+const SCHAUMFARBEN = ['#ff6fae', '#ffd84a', '#7ce391', '#6fc3ff'];
+function zeichneBallSchatten(v, t) {
+  for (const b of v.br.baelle) {
+    const p = clamp(b.p, 0, 1), r = lerp(14, RITTER.ballR, p);
+    ctx.fillStyle = `rgba(30,12,50,${(0.16 + 0.32 * p).toFixed(3)})`; ellipse(ctx, b.x1, b.y1, r, r * 0.5); ctx.fill();
+    ctx.strokeStyle = `rgba(255,80,90,${(0.3 + 0.45 * p * (0.6 + 0.4 * Math.sin(t * 18))).toFixed(3)})`; ctx.lineWidth = 3;
+    ellipse(ctx, b.x1, b.y1, RITTER.ballR, RITTER.ballR * 0.5); ctx.stroke();
+  }
+}
+function zeichneSchaumbaelle(v, t) {
+  for (const b of v.br.baelle) {
+    const kat = WELT_BRUECKE.katapulte[b.k], p = clamp(b.p, 0, 1);
+    const x = lerp(kat.x, b.x1, p), y = lerp(kat.y - 60, b.y1, p) - Math.sin(p * Math.PI) * 420 - 16;
+    const f = SCHAUMFARBEN[b.id % 4];
+    ctx.save(); ctx.translate(x, y); ctx.rotate(t * 5 + b.id);
+    ctx.fillStyle = verlauf(ctx, 'schaumball' + f, (c) => radVerlauf(c, -5, -6, 2, 0, 0, 17, [[0, hell(f, 0.6)], [0.6, f], [1, dunkel(f, 0.2)]]));
+    kreis(ctx, 0, 0, 16); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    for (let k = 0; k < 6; k++) { const w = k * 1.05; kreis(ctx, Math.cos(w) * 9, Math.sin(w) * 9, 1.7); ctx.fill(); }
+    ctx.restore();
+  }
+}
+function zeichneBaum(c, d, t, durch) {
+  const f = d.farbe, wipp = Math.sin(t * 1.3 + d.seed) * 0.03;
+  c.save(); c.scale(d.s, d.s); if (durch) c.globalAlpha = 0.5;
+  c.fillStyle = '#8a5528'; rundRechteck(c, -7, -72, 14, 72, 6); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(-4, -68, 3, 62);
+  c.rotate(wipp);
+  c.fillStyle = verlauf(c, 'baumkrone' + f, (g) => radVerlauf(g, -16, -128, 6, 0, -104, 52, [[0, hell(f, 0.35)], [0.7, f], [1, dunkel(f, 0.25)]]));
+  kreis(c, 0, -104, 50); c.fill();
+  const r = zufallsGen(d.seed);
+  c.fillStyle = '#ef5a48'; for (let k = 0; k < 5; k++) { kreis(c, (r() - 0.5) * 64, -104 + (r() - 0.5) * 58, 4.2); c.fill(); }
+  glanz(c, -18, -128, 14, 7, -0.5, 0.45);
+  c.restore();
+}
+function zeichneZelt(c, d, t) {
+  const f = d.farbe, B = 74;
+  c.save();
+  c.beginPath(); c.moveTo(-B, 0); c.lineTo(-B + 6, -84); c.lineTo(B - 6, -84); c.lineTo(B, 0); c.closePath();
+  c.save(); c.clip();
+  for (let k = -5; k < 5; k++) { c.fillStyle = k % 2 ? '#fff6ea' : f; c.fillRect(k * 16, -90, 16, 92); }
+  c.fillStyle = 'rgba(40,20,60,0.12)'; c.fillRect(B * 0.35, -90, B, 92);
+  c.restore();
+  c.fillStyle = '#3a2350'; c.beginPath(); c.moveTo(-18, 0); c.lineTo(0, -58); c.lineTo(18, 0); c.closePath(); c.fill();
+  c.fillStyle = verlauf(c, 'zeltdach' + f, (g) => linVerlauf(g, -B, 0, B, 0, [[0, hell(f, 0.25)], [0.6, f], [1, dunkel(f, 0.3)]]));
+  c.beginPath(); c.moveTo(-B - 10, -80); c.lineTo(0, -150); c.lineTo(B + 10, -80); c.quadraticCurveTo(0, -70, -B - 10, -80); c.closePath(); c.fill();
+  c.fillStyle = '#fff6ea';
+  for (let x = -B - 6; x < B + 4; x += 18) { c.beginPath(); c.moveTo(x, -79); c.lineTo(x + 9, -66); c.lineTo(x + 18, -79); c.closePath(); c.fill(); }
+  c.strokeStyle = '#5c3a1e'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -148); c.lineTo(0, -186); c.stroke();
+  const wf = Math.sin(t * 4 + d.x) * 4;
+  c.fillStyle = '#ffc928'; c.beginPath(); c.moveTo(0, -186); c.quadraticCurveTo(14, -182 + wf, 30, -178 + wf); c.lineTo(0, -170); c.closePath(); c.fill();
+  glanz(c, -40, -110, 14, 4, -0.6, 0.35);
+  c.restore();
+}
+function zeichneHeuballen(c) {
+  c.fillStyle = verlauf(c, 'heuballen', (g) => linVerlauf(g, -38, 0, 38, 0, [[0, '#f7d77a'], [0.6, '#e8b94a'], [1, '#c48f2a']]));
+  rundRechteck(c, -38, -62, 76, 60, 14); c.fill();
+  c.fillStyle = '#f3cf6a'; ellipse(c, 0, -62, 38, 12); c.fill();
+  c.strokeStyle = 'rgba(150,100,20,0.45)'; c.lineWidth = 1.5;
+  for (let k = 0; k < 4; k++) { c.beginPath(); c.ellipse(0, -62, 32 - k * 8, 10 - k * 2.4, 0, 0, TAU); c.stroke(); }
+  c.strokeStyle = '#b55a2a'; c.lineWidth = 3; for (const x of [-16, 16]) { c.beginPath(); c.moveTo(x, -70); c.lineTo(x, -4); c.stroke(); }
+  glanz(c, -22, -46, 4, 14, 0, 0.3);
+}
+function zeichneFahnenmast(c, d, t) {
+  c.fillStyle = '#d9dde6'; rundRechteck(c, -3, -150, 6, 150, 3); c.fill();
+  c.fillStyle = '#ffc928'; kreis(c, 0, -153, 5); c.fill();
+  c.fillStyle = d.farbe; c.beginPath(); c.moveTo(3, -146);
+  for (let k = 0; k <= 8; k++) c.lineTo(3 + k * 8, -146 + Math.sin(t * 4 + k * 0.7 + d.x) * 4 + k * 1.2);
+  for (let k = 8; k >= 0; k--) c.lineTo(3 + k * 8, -112 + Math.sin(t * 4 + k * 0.7 + d.x) * 4 - k * 1.8);
+  c.closePath(); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.25)'; c.fillRect(4, -144, 60, 4);
+}
+function zeichneSchattenBruecke(v, t, s) {
+  for (const d of WELT_BRUECKE.deko) {
+    if (!imBild(d, s)) continue;
+    switch (d.typ) {
+      case 'baum': weicherSchatten(ctx, d.x + 30 * d.s, d.y + 2, 54 * d.s, 18 * d.s, 0.26); break;
+      case 'zelt': weicherSchatten(ctx, d.x + 14, d.y - 4, 96, 26, 0.3); break;
+      case 'heuballen': weicherSchatten(ctx, d.x + 8, d.y - 2, 44, 14, 0.3); break;
+      case 'busch': weicherSchatten(ctx, d.x + 4, d.y, 28 * d.s, 10 * d.s, 0.28); break;
+      case 'winde': weicherSchatten(ctx, d.x + 6, d.y + 2, 52, 14, 0.3); break;
+      case 'fahnenmast': case 'schild': weicherSchatten(ctx, d.x + 4, d.y + 1, 11, 4.5, 0.3); break;
+    }
+  }
+  WELT_BRUECKE.muenzen.forEach((m, k) => { if (!v.br.muenzenWeg[k]) weicherSchatten(ctx, m.x, m.y + 1, 8.5, 3.6, 0.22); });
+  v.spieler.forEach((sp, i) => { const h = Anim[i].hoehe; weicherSchatten(ctx, sp.x, sp.y + 1, (sp.ko ? 24 : 16) - h * 0.35, 6.5 - h * 0.12, 0.34 - h * 0.008); });
+}
+function zeichneObjekteBruecke(v, t, s) {
+  const liste = Grafik.liste, W = WELT_BRUECKE, B = v.br;
+  liste.length = 0;
+  for (const d of W.deko) if (imBild(d, s)) liste.push(d);
+  W.muenzen.forEach((m, k) => { if (!B.muenzenWeg[k] && imBild(m, s)) liste.push({ typ: 'muenze', x: m.x, y: m.y, k }); });
+  v.spieler.forEach((sp, i) => liste.push({ typ: 'figur', x: sp.x, y: sp.y + 0.5, i, sp }));
+  liste.sort((a, b) => a.y - b.y);
+  for (const o of liste) {
+    ctx.save(); ctx.translate(o.x, o.y);
+    switch (o.typ) {
+      case 'figur': {
+        if (Anim[o.i].flackern) ctx.globalAlpha = 0.45;
+        const imTor = o.sp.y < W.graben.y0 + 12;      // im Torhaus: nur im Torbogen sichtbar
+        if (imTor) { ctx.translate(-o.x, -o.y); torbogenPfad(ctx, W.tor, 900); ctx.clip(); ctx.translate(o.x, o.y); }
+        Figur.zeichnen(ctx, o.sp.profil || standardProfil(o.i), Anim[o.i]);
+        break;
+      }
+      case 'muenze': zeichneMuenze(ctx, t, o.k + 80); break;
+      case 'winde': zeichneWinde(ctx, o, t, B.fortschritt, !B.unten, B.winden[o.k], B.kurbeln || (B.winden[o.k] >= 0 && v.spieler[B.winden[o.k]].kurbelt)); break;
+      case 'baum': zeichneBaum(ctx, o, t, v.spieler.some((sp) => sp.y < o.y - 4 && sp.y > o.y - 170 * o.s && Math.abs(sp.x - o.x) < 62 * o.s)); break;
+      case 'zelt': if (v.spieler.some((sp) => sp.y < o.y - 4 && sp.y > o.y - 170 && Math.abs(sp.x - o.x) < 90)) ctx.globalAlpha = 0.5; zeichneZelt(ctx, o, t); break;
+      case 'heuballen': zeichneHeuballen(ctx); break;
+      case 'busch': zeichneBusch(ctx, o); break;
+      case 'fahnenmast': zeichneFahnenmast(ctx, o, t); break;
+      case 'schild': zeichneSchild(ctx, o); break;
+    }
+    ctx.restore();
+  }
+}
+function bildZeichnenBruecke(v, jetzt, dt) {
+  const W = Kamera.breite, H = Kamera.hoehe, z = Kamera.zoom, t = jetzt / 1000, R = WELT_BRUECKE, B = v.br;
+  ctx.setTransform(z * dpr, 0, 0, z * dpr, (W / 2 - Kamera.x * z + Kamera.sx) * dpr, (H / 2 - Kamera.y * z + Kamera.sy) * dpr);
+  const s = { x0: Kamera.x - (W / 2 + 40) / z, y0: Kamera.y - (H / 2 + 40) / z, x1: Kamera.x + (W / 2 + 40) / z, y1: Kamera.y + (H / 2 + 40) / z };
+  zeichneTeppich(s);
+  zeichneRiesenListe(RIESEN_BURG, s);
+  zeichnePlatte(R);
+  zeichneTrampelpfad(R);
+  zeichneBoden(s, t, R.boden);
+  zeichneGraben(R, t, s);
+  zeichneBurgmauer(R, t, B.fortschritt, B.arme);
+  zeichneZugbruecke(R, t, B.fortschritt);
+  zeichneWindenFaeden(R, B.fortschritt);
+  zeichneLichter(t, R.lichter);
+  zeichneBallSchatten(v, t);
+  zeichneSchattenBruecke(v, t, s);
+  zeichneMarkierungenBoden(v, t);
+  Partikel.zeichnenUnten(ctx);
+  zeichneObjekteBruecke(v, t, s);
+  zeichneSchaumbaelle(v, t);
+  Partikel.zeichnen(ctx);
+  zeichneMarkierungsNadeln(v, t);
+  zeichneGluehwuermchen(t, 200, 900, 2000, 900, 14);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  zeichneVignette();
+  zeichneSchilderInfo(v, dt, R.schilder);
+  zeichneNamenUndBlasen(v, t);
+  zeichneMarkierungsPfeile(v);
+  Partikel.zeichneTexte(ctx);
+  zeichneBlende(v);
+}
+// Ratschen beim Kurbeln (rein optisch, jeder PC für sich)
+let kurbelTon = 0;
+function ritterEffekteLokal(v, dt) {
+  kurbelTon -= dt;
+  if (v.ab === 'bruecke' && v.br.kurbeln && kurbelTon <= 0) { kurbelTon = 0.13; Sound.spiele('kurbel'); }
+}
+
+/* ════ Abschnitt 2: der Burghof ════ */
+function zeichneHofBoden(H) {
+  const R = H.hofRect;
+  ctx.fillStyle = '#9c9183'; ctx.fillRect(R.x - 6, R.y - 6, R.w + 12, R.h + 12);
+  ctx.fillStyle = Grafik.pflaster; ctx.fillRect(R.x, R.y, R.w, R.h);
+  ctx.fillStyle = verlauf(ctx, 'hof-licht', (c) => radVerlauf(c, H.mitte.x, H.mitte.y, 200, H.mitte.x, H.mitte.y, 1150, [[0, 'rgba(255,240,210,0.12)'], [1, 'rgba(30,20,60,0.3)']]));
+  ctx.fillRect(R.x, R.y, R.w, R.h);
+}
+function zeichneTurmtuer(H, t, offen) {
+  const T = H.tuer, o = clamp(offen, 0, 1), r = T.w / 2, mx = T.x + r, unten = T.y + T.h;
+  const bogen = () => { ctx.beginPath(); ctx.moveTo(T.x, unten); ctx.lineTo(T.x, T.y + r * 0.55); ctx.quadraticCurveTo(mx, T.y - r * 0.35, T.x + T.w, T.y + r * 0.55); ctx.lineTo(T.x + T.w, unten); ctx.closePath(); };
+  bogen(); ctx.fillStyle = '#24152f'; ctx.fill();
+  if (o > 0) {   // warmes Licht aus dem Turm
+    ctx.save(); bogen(); ctx.clip();
+    ctx.fillStyle = `rgba(255,190,90,${(0.5 * o).toFixed(3)})`; ctx.fillRect(T.x, T.y - 20, T.w, T.h + 20);
+    ctx.restore();
+  }
+  ctx.save(); bogen(); ctx.clip();
+  for (const s of [-1, 1]) {   // zwei Türflügel klappen nach innen auf
+    const breite = r * (1 - o * 0.85), x0 = s < 0 ? T.x : T.x + T.w - breite;
+    ctx.fillStyle = '#8a5528'; ctx.fillRect(x0, T.y - 30, breite, T.h + 30);
+    ctx.fillStyle = 'rgba(255,220,170,0.18)'; for (let x = x0 + 8; x < x0 + breite - 4; x += 14) ctx.fillRect(x, T.y - 30, 3, T.h + 30);
+    ctx.fillStyle = '#4a4552'; ctx.fillRect(x0, T.y + 14, breite, 6); ctx.fillRect(x0, unten - 20, breite, 6);
+  }
+  ctx.restore();
+  ctx.strokeStyle = '#d9dde6'; ctx.lineWidth = 7; bogen(); ctx.stroke();
+  if (o < 0.2) { ctx.fillStyle = '#ffc928'; kreis(ctx, mx, T.y + T.h * 0.55, 6); ctx.fill(); ctx.fillStyle = '#5a3a00'; ctx.fillRect(mx - 1.5, T.y + T.h * 0.55, 3, 8); }
+  // drei Halterungen für die Wappen über der Tür
+  const sw = WELT_HOF.wappen;
+  sw.forEach((w, k) => {
+    const x = mx + (k - 1) * 34, y = T.y - 18;
+    ctx.fillStyle = 'rgba(30,20,50,0.4)'; ellipse(ctx, x, y, 11, 13); ctx.fill();
+  });
+}
+function zeichneMauerRing(H, t, offen, wappen) {
+  const R = H.ring, b = R.b, nf = H.nordFront;
+  // Außenfront der Südmauer (zur Kamera hin)
+  ctx.fillStyle = verlauf(ctx, 'ringfront', (c) => linVerlauf(c, 0, R.y + R.h, 0, R.y + R.h + 60, [[0, '#a7adba'], [1, '#7f8596']]));
+  ctx.fillRect(R.x, R.y + R.h, R.w, 60);
+  steinFugen(R.x, R.y + R.h, R.w, 60, 44, 20);
+  ctx.fillStyle = '#24152f'; ctx.beginPath(); ctx.moveTo(H.tor.x, R.y + R.h + 60); ctx.lineTo(H.tor.x, R.y + R.h + 20); ctx.quadraticCurveTo(H.tor.x + H.tor.w / 2, R.y + R.h - 6, H.tor.x + H.tor.w, R.y + R.h + 20); ctx.lineTo(H.tor.x + H.tor.w, R.y + R.h + 60); ctx.closePath(); ctx.fill();
+  // Innenseite der Nordmauer (mit der Turmtür)
+  ctx.fillStyle = verlauf(ctx, 'nordfront', (c) => linVerlauf(c, 0, R.y + b, 0, R.y + b + nf, [[0, '#9aa0ad'], [1, '#7c8295']]));
+  ctx.fillRect(R.x + b, R.y + b, R.w - 2 * b, nf);
+  steinFugen(R.x + b, R.y + b, R.w - 2 * b, nf, 44, 20);
+  zeichneTurmtuer(H, t, offen);
+  // Wappen an der Tür, die schon gefunden wurden
+  wappen.forEach((g, k) => {
+    if (!g) return;
+    ctx.save(); ctx.translate(H.tuer.x + H.tuer.w / 2 + (k - 1) * 34, H.tuer.y - 4); ctx.scale(0.62, 0.62);
+    zeichneWappenSchild(ctx, WELT_HOF.wappen[k]);
+    ctx.restore();
+  });
+  // Wehrgang: die vier Mauerkronen
+  ctx.fillStyle = '#c9cdd6';
+  ctx.fillRect(R.x, R.y, R.w, b); ctx.fillRect(R.x, R.y + R.h - b, R.w, b); ctx.fillRect(R.x, R.y, b, R.h); ctx.fillRect(R.x + R.w - b, R.y, b, R.h);
+  ctx.strokeStyle = 'rgba(90,94,112,0.25)'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let x = R.x + 60; x < R.x + R.w; x += 60) { ctx.moveTo(x, R.y + 6); ctx.lineTo(x, R.y + b - 6); ctx.moveTo(x, R.y + R.h - b + 6); ctx.lineTo(x, R.y + R.h - 6); }
+  for (let y = R.y + 60; y < R.y + R.h; y += 60) { ctx.moveTo(R.x + 6, y); ctx.lineTo(R.x + b - 6, y); ctx.moveTo(R.x + R.w - b + 6, y); ctx.lineTo(R.x + R.w - 6, y); }
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(60,64,84,0.45)'; ctx.lineWidth = 4; ctx.strokeRect(R.x + b, R.y + b, R.w - 2 * b, R.h - 2 * b);
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 3; ctx.strokeRect(R.x + 2, R.y + 2, R.w - 4, R.h - 4);
+  // Zinnen an der Außenkante
+  ctx.fillStyle = '#d6dae2';
+  for (let x = R.x + 10; x < R.x + R.w - 20; x += 52) { ctx.fillRect(x, R.y + 2, 24, 16); ctx.fillRect(x, R.y + R.h - 18, 24, 16); }
+  for (let y = R.y + 30; y < R.y + R.h - 30; y += 52) { ctx.fillRect(R.x + 2, y, 16, 24); ctx.fillRect(R.x + R.w - 18, y, 16, 24); }
+  ctx.fillStyle = 'rgba(90,94,112,0.35)';
+  for (let x = R.x + 10; x < R.x + R.w - 20; x += 52) { ctx.fillRect(x, R.y + 15, 24, 3); ctx.fillRect(x, R.y + R.h - 5, 24, 3); }
+  // Ecktürme: runde Plattformen mit Zinnenkranz
+  for (const [cx, cy] of [[R.x + 60, R.y + 60], [R.x + R.w - 60, R.y + 60], [R.x + 60, R.y + R.h - 60], [R.x + R.w - 60, R.y + R.h - 60]]) {
+    weicherSchatten(ctx, cx + 8, cy + 10, 104, 50, 0.25);
+    ctx.fillStyle = '#b8bdc8'; kreis(ctx, cx, cy, 100); ctx.fill();
+    ctx.fillStyle = '#cfd3dc'; kreis(ctx, cx, cy, 86); ctx.fill();
+    ctx.strokeStyle = 'rgba(90,94,112,0.3)'; ctx.lineWidth = 2; kreis(ctx, cx, cy, 58); ctx.stroke();
+    ctx.fillStyle = '#e0e3ea';
+    for (let k = 0; k < 12; k++) { const w = (k / 12) * TAU; ctx.save(); ctx.translate(cx + Math.cos(w) * 92, cy + Math.sin(w) * 92); ctx.rotate(w); ctx.fillRect(-7, -11, 14, 22); ctx.restore(); }
+  }
+}
+function zeichneStall(c, d) {
+  const b = d.b, B = b.w / 2, h = 86, tief = b.h * 0.72;
+  c.fillStyle = verlauf(c, 'stallwand', (g) => linVerlauf(g, -B, 0, B, 0, [[0, '#d19a5c'], [1, '#a46a36']]));
+  c.fillRect(-B, -h, b.w, h);
+  c.strokeStyle = 'rgba(90,50,20,0.35)'; c.lineWidth = 2;
+  for (let x = -B + 16; x < B; x += 16) { c.beginPath(); c.moveTo(x, -h); c.lineTo(x, 0); c.stroke(); }
+  for (let k = 0; k < 3; k++) {             // drei Boxen mit halbhohen Türen und Heu
+    const x = -B + 24 + k * ((b.w - 48) / 3), w = (b.w - 48) / 3 - 16;
+    c.fillStyle = '#3a2350'; c.fillRect(x, -h + 16, w, h - 16);
+    c.fillStyle = '#f0c95a'; ellipse(c, x + w / 2, -34, w * 0.42, 12); c.fill();
+    c.fillStyle = '#8a5528'; c.fillRect(x, -36, w, 36);
+    c.strokeStyle = '#5c3a1e'; c.lineWidth = 3; c.beginPath(); c.moveTo(x + 3, -33); c.lineTo(x + w - 3, -3); c.moveTo(x + w - 3, -33); c.lineTo(x + 3, -3); c.stroke();
+  }
+  // Strohdach
+  c.fillStyle = verlauf(c, 'strohdach', (g) => linVerlauf(g, 0, -h - tief, 0, -h, [[0, '#f7d77a'], [1, '#d9a23c']]));
+  c.beginPath(); c.moveTo(-B - 16, -h + 6); c.lineTo(-B + 10, -h - tief); c.lineTo(B - 10, -h - tief); c.lineTo(B + 16, -h + 6); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(150,100,20,0.4)'; c.lineWidth = 1.6;
+  for (let x = -B; x < B; x += 9) { c.beginPath(); c.moveTo(x, -h + 4); c.lineTo(x + 6, -h - tief + 6); c.stroke(); }
+  c.fillStyle = '#c48f2a'; c.fillRect(-B - 16, -h + 2, b.w + 32, 7);
+  // Hufeisen über der Mitte
+  c.strokeStyle = '#d9dde6'; c.lineWidth = 5; c.beginPath(); c.arc(0, -h + 26, 9, 0.2, Math.PI - 0.2, true); c.stroke();
+  glanz(c, -B + 40, -h - tief + 20, 30, 5, 0, 0.3);
+}
+function zeichneWachstube(c, d, t) {
+  const b = d.b, B = b.w / 2, h = 100, tief = b.h * 0.72;
+  c.fillStyle = verlauf(c, 'wachwand', (g) => linVerlauf(g, -B, 0, B, 0, [[0, '#c4c9d3'], [1, '#8f95a4']]));
+  c.fillRect(-B, -h, b.w, h);
+  steinFugen(-B, -h, b.w, h, 36, 22);
+  c.fillStyle = '#5c3a1e'; c.beginPath(); c.moveTo(-26, 0); c.lineTo(-26, -54); c.quadraticCurveTo(0, -72, 26, -54); c.lineTo(26, 0); c.closePath(); c.fill();
+  c.fillStyle = '#ffc928'; kreis(c, 14, -28, 3.4); c.fill();
+  const flackern = 0.75 + 0.25 * Math.sin(t * 7) * Math.sin(t * 3.1);
+  for (const x of [-B + 40, B - 70]) {
+    c.fillStyle = '#2b1d3a'; rundRechteck(c, x, -76, 34, 34, 6); c.fill();
+    c.fillStyle = `rgba(255,200,90,${(0.85 * flackern).toFixed(3)})`; rundRechteck(c, x + 4, -72, 26, 26, 4); c.fill();
+    c.strokeStyle = '#5c3a1e'; c.lineWidth = 3; c.beginPath(); c.moveTo(x + 17, -76); c.lineTo(x + 17, -42); c.moveTo(x, -59); c.lineTo(x + 34, -59); c.stroke();
+  }
+  c.fillStyle = verlauf(c, 'ziegeldach', (g) => linVerlauf(g, 0, -h - tief, 0, -h, [[0, '#ff8a6a'], [1, '#b8321f']]));
+  c.beginPath(); c.moveTo(-B - 14, -h + 6); c.lineTo(-B + 14, -h - tief); c.lineTo(B - 14, -h - tief); c.lineTo(B + 14, -h + 6); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(120,20,10,0.3)'; c.lineWidth = 2;
+  for (let y = -h - tief + 18; y < -h + 4; y += 18) { c.beginPath(); c.moveTo(-B - 10, y); c.lineTo(B + 10, y); c.stroke(); }
+  c.fillStyle = '#4d8ff0'; c.beginPath(); c.moveTo(-B + 12, -h - 4); c.lineTo(-B + 40, -h - 4); c.lineTo(-B + 40, -h + 46); c.lineTo(-B + 26, -h + 36); c.lineTo(-B + 12, -h + 46); c.closePath(); c.fill();
+  c.fillStyle = '#ffd84a'; sternPfad(c, -B + 26, -h + 14, 7, 3); c.fill();
+  glanz(c, -B + 60, -h - tief + 22, 34, 5, 0, 0.3);
+}
+function zeichneMarktstand(c, d) {
+  const b = d.b, B = b.w / 2;
+  c.fillStyle = '#a8693a'; c.fillRect(-B, -40, b.w, 40);
+  c.fillStyle = '#c98c52'; c.fillRect(-B - 4, -46, b.w + 8, 9);
+  for (const x of [-B + 4, B - 10]) { c.fillStyle = '#8a5528'; c.fillRect(x, -118, 6, 118); }
+  for (let k = 0; k < 4; k++) {           // Körbe mit Äpfeln und Birnen
+    const x = -B + 26 + k * ((b.w - 52) / 3);
+    c.fillStyle = '#8a5528'; rundRechteck(c, x - 18, -62, 36, 18, 5); c.fill();
+    c.fillStyle = k % 2 ? '#9be37f' : '#ef5a48';
+    for (let a = 0; a < 5; a++) { kreis(c, x - 12 + a * 6, -64 - (a % 2) * 4, 5); c.fill(); }
+  }
+  c.beginPath(); c.moveTo(-B - 18, -110); c.lineTo(B + 18, -110); c.lineTo(B + 10, -150); c.lineTo(-B - 10, -150); c.closePath();
+  c.save(); c.clip();
+  for (let x = -B - 20; x < B + 20; x += 20) { c.fillStyle = ((x + B + 20) / 20) % 2 ? '#fff6ea' : '#ef5a48'; c.fillRect(x, -152, 20, 44); }
+  c.restore();
+  c.fillStyle = '#fff6ea'; for (let x = -B - 18; x < B + 18; x += 20) { c.beginPath(); c.arc(x + 10, -110, 10, 0, Math.PI); c.fill(); }
+}
+function zeichneWagen(c, d) {
+  const b = d.b, B = b.w / 2;
+  c.fillStyle = '#8a5528'; c.fillRect(-B + 10, -44, b.w - 20, 22);
+  c.fillStyle = '#a8693a'; c.fillRect(-B + 10, -50, b.w - 20, 8);
+  c.fillStyle = verlauf(c, 'plane', (g) => linVerlauf(g, 0, -140, 0, -48, [[0, '#fffdf6'], [1, '#e8dcc6']]));
+  c.beginPath(); c.moveTo(-B + 14, -48); c.quadraticCurveTo(-B + 4, -150, 0, -150); c.quadraticCurveTo(B - 4, -150, B - 14, -48); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(150,120,80,0.5)'; c.lineWidth = 3;
+  for (const f of [-0.5, 0, 0.5]) { c.beginPath(); c.moveTo(f * (B - 14), -48); c.quadraticCurveTo(f * (B - 14) * 1.05, -150, f * (B - 14) * 0.6, -146); c.stroke(); }
+  for (const x of [-B + 40, B - 40]) {
+    c.fillStyle = '#5c3a1e'; kreis(c, x, -20, 22); c.fill();
+    c.fillStyle = '#c98c52'; kreis(c, x, -20, 16); c.fill();
+    c.strokeStyle = '#5c3a1e'; c.lineWidth = 3; for (let k = 0; k < 4; k++) { const w = (k / 4) * Math.PI; c.beginPath(); c.moveTo(x - Math.cos(w) * 15, -20 - Math.sin(w) * 15); c.lineTo(x + Math.cos(w) * 15, -20 + Math.sin(w) * 15); c.stroke(); }
+    c.fillStyle = '#5c3a1e'; kreis(c, x, -20, 5); c.fill();
+  }
+  c.strokeStyle = '#5c3a1e'; c.lineWidth = 5; c.beginPath(); c.moveTo(B - 10, -30); c.lineTo(B + 26, -12); c.stroke();
+  glanz(c, -B + 40, -128, 16, 5, -0.3, 0.45);
+}
+function zeichneKistenstapel(c) {
+  c.save(); c.translate(-23, 0); zeichneKiste(c); c.restore();
+  c.save(); c.translate(23, 0); zeichneKiste(c); c.restore();
+  c.save(); c.translate(0, -36); zeichneKiste(c); c.restore();
+}
+function zeichneBrunnen(c, t) {
+  const r = 62;
+  c.fillStyle = '#8d93a2'; c.beginPath(); c.moveTo(-r, -40); c.lineTo(-r, 0); c.ellipse(0, 0, r, r * 0.34, 0, Math.PI, 0, true); c.lineTo(r, -40); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(60,64,84,0.35)'; c.lineWidth = 2;
+  for (const y of [-26, -12]) { c.beginPath(); c.ellipse(0, y, r, r * 0.34, 0, 0, Math.PI); c.stroke(); }
+  c.fillStyle = '#c9cdd6'; ellipse(c, 0, -40, r, r * 0.34); c.fill();
+  c.fillStyle = '#2a5f9e'; ellipse(c, 0, -38, r - 12, r * 0.34 - 6); c.fill();
+  c.fillStyle = `rgba(255,255,255,${(0.25 + 0.1 * Math.sin(t * 2)).toFixed(3)})`; ellipse(c, -12, -42, 16, 4); c.fill();
+  for (const x of [-r + 6, r - 12]) { c.fillStyle = '#8a5528'; c.fillRect(x, -132, 7, 96); }
+  c.fillStyle = verlauf(c, 'brunnendach', (g) => linVerlauf(g, 0, -176, 0, -126, [[0, '#ff8a6a'], [1, '#b8321f']]));
+  c.beginPath(); c.moveTo(-r - 14, -126); c.lineTo(0, -176); c.lineTo(r + 14, -126); c.closePath(); c.fill();
+  c.strokeStyle = '#5c3a1e'; c.lineWidth = 4; c.beginPath(); c.moveTo(-r + 10, -112); c.lineTo(r - 10, -112); c.stroke();
+  c.strokeStyle = '#d9c39a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(6, -112); c.lineTo(6, -70); c.stroke();
+  c.fillStyle = '#8a5528'; rundRechteck(c, -4, -72, 20, 16, 4); c.fill();
+}
+function zeichneHeu(c, t, wackeln) {
+  const w = wackeln ? Math.sin(t * 22) * 1.5 : 0;
+  c.save(); c.translate(w, 0);
+  c.fillStyle = verlauf(c, 'heuhaufen', (g) => radVerlauf(g, -14, -40, 4, 0, -20, 56, [[0, '#ffe38a'], [0.6, '#f0c254'], [1, '#c99430']]));
+  c.beginPath(); c.moveTo(-48, 0); c.bezierCurveTo(-52, -28, -28, -41, 0, -41); c.bezierCurveTo(28, -41, 52, -28, 48, 0); c.quadraticCurveTo(0, 8, -48, 0); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(150,100,20,0.45)'; c.lineWidth = 1.6; c.lineCap = 'round';
+  const r = zufallsGen(17);
+  for (let k = 0; k < 16; k++) { const x = (r() - 0.5) * 78, y = -5 - r() * 30; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (r() - 0.5) * 16, y - 5 - r() * 7); c.stroke(); }
+  glanz(c, -16, -30, 10, 5, -0.4, 0.4);
+  c.restore();
+}
+// Aufzieh-Wache: hoher Hut, Laterne, Schlüssel auf dem Rücken
+function zeichneWache(c, g, t, k) {
+  const rechts = Math.cos(g.w) >= 0, laeuft = (g.zustand === 'gehen' || g.zustand === 'pruefen' || g.zustand === 'zurueck') && !(g.stutzt > 0);
+  const hops = laeuft ? Math.abs(Math.sin(t * 7 + k)) * 3 : 0;
+  c.save(); c.translate(0, -hops); c.scale(0.84, 0.84);
+  if (!rechts) c.scale(-1, 1);
+  const sk = Math.cos(t * 3 + k);
+  c.save(); c.translate(-19, -36); c.scale(0.25 + Math.abs(sk) * 0.75, 1);
+  c.fillStyle = '#e0a514'; c.fillRect(-2, -3, 8, 6);
+  c.strokeStyle = '#ffc928'; c.lineWidth = 3.5; c.beginPath(); c.ellipse(-8, -6, 5, 6, 0, 0, TAU); c.stroke(); c.beginPath(); c.ellipse(-8, 6, 5, 6, 0, 0, TAU); c.stroke();
+  c.restore();
+  c.fillStyle = '#2b2733'; rundRechteck(c, -12, -7, 9, 9, 3); c.fill(); rundRechteck(c, 3, -7, 9, 9, 3); c.fill();
+  c.fillStyle = verlauf(c, 'wache-rock', (q) => linVerlauf(q, -15, 0, 15, 0, [[0, '#6b9cf5'], [0.6, '#3a68cf'], [1, '#2a4ea6']]));
+  rundRechteck(c, -15, -52, 30, 48, 10); c.fill();
+  c.fillStyle = '#fff6ea'; c.fillRect(-15, -27, 30, 5);
+  c.strokeStyle = '#fff6ea'; c.lineWidth = 3; c.beginPath(); c.moveTo(-12, -50); c.lineTo(10, -28); c.stroke();
+  c.fillStyle = '#ffc928'; for (const y of [-44, -36, -14]) { kreis(c, 3, y, 2); c.fill(); }
+  glanz(c, -8, -40, 2.4, 8, 0.1, 0.35);
+  c.fillStyle = '#f5cfa8'; kreis(c, 0, -62, 12.5); c.fill();
+  c.fillStyle = 'rgba(255,120,120,0.55)'; kreis(c, 7, -58, 3.2); c.fill();
+  c.fillStyle = '#2b1a2e'; kreis(c, 5.5, -65, 1.9); c.fill();
+  c.fillStyle = '#4a2f1e'; c.beginPath(); c.ellipse(4, -56, 7.5, 2.6, 0.1, 0, TAU); c.fill();
+  c.fillStyle = '#e2462f'; rundRechteck(c, -11.5, -100, 23, 32, 5); c.fill();
+  c.fillStyle = '#ffc928'; c.fillRect(-11.5, -76, 23, 5);
+  c.fillStyle = '#fff6ea'; kreis(c, 0, -102, 4.8); c.fill();
+  glanz(c, -5, -92, 2.5, 8, 0, 0.35);
+  c.strokeStyle = '#3a68cf'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(8, -42); c.lineTo(21, -38); c.stroke();
+  c.strokeStyle = '#6b6f7a'; c.lineWidth = 2; c.beginPath(); c.moveTo(23, -38); c.lineTo(23, -31); c.stroke();
+  c.fillStyle = '#4a4552'; rundRechteck(c, 16, -32, 14, 19, 3); c.fill();
+  c.fillStyle = '#ffe9a0'; rundRechteck(c, 18, -30, 10, 14, 2); c.fill();
+  c.fillStyle = '#4a4552'; c.beginPath(); c.moveTo(15, -32); c.lineTo(23, -38); c.lineTo(31, -32); c.closePath(); c.fill();
+  c.restore();
+  // Ausrufezeichen (gesehen!) bzw. Fragezeichen (hat etwas gehört)
+  if (g.alarm > 0.02 || g.zustand === 'pfeifen') {
+    const a = g.zustand === 'pfeifen' ? 1 : g.alarm, y = -112 - hops;
+    c.fillStyle = 'rgba(255,255,255,0.95)'; rundRechteck(c, -11, y - 30, 22, 30, 8); c.fill();
+    c.save(); rundRechteck(c, -11, y - 30, 22, 30, 8); c.clip();
+    c.fillStyle = '#ef3b2c'; c.fillRect(-11, y - 30 * a, 22, 30 * a);
+    c.restore();
+    c.fillStyle = a > 0.55 ? '#ffffff' : '#ef3b2c'; c.font = `900 22px ${SCHRIFT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', 0, y - 14);
+  } else if (g.zustand === 'pruefen' || g.zustand === 'umsehen') {
+    const y = -112 - hops + Math.sin(t * 5) * 2;
+    c.fillStyle = 'rgba(255,255,255,0.92)'; kreis(c, 0, y - 14, 13); c.fill();
+    c.fillStyle = '#e0a514'; c.font = `900 20px ${SCHRIFT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, y - 13);
+  }
+}
+// Lichtkegel einer Laterne – endet an Gebäuden, Fässern und Heuhaufen (wie die Sicht der Wache)
+function lichtkegelPunkte(g) {
+  const W = WELT_HOF.hof, pts = [[g.x + Math.cos(g.w) * 16, g.y + Math.sin(g.w) * 8]], n = 22;
+  for (let k = 0; k <= n; k++) {
+    const a = g.w - RITTER.kegelW + (2 * RITTER.kegelW * k) / n, cx = Math.cos(a), cy = Math.sin(a);
+    let d = 20;
+    while (d < RITTER.kegelL) {
+      const x = g.x + cx * d, y = g.y + cy * d;
+      if (W.sichtBoxen.some((b) => x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h) || W.sichtKreise.some((q) => Math.hypot(x - q.x, y - q.y) < q.r)) break;
+      d += 14;
+    }
+    pts.push([g.x + cx * Math.min(d, RITTER.kegelL), g.y + cy * Math.min(d, RITTER.kegelL)]);
+  }
+  return pts;
+}
+function zeichneLichtkegel(g, t) {
+  const pts = lichtkegelPunkte(g), rot = g.sieht || g.alarm > 0.05;
+  ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
+  const grad = ctx.createRadialGradient(g.x, g.y, 10, g.x, g.y, RITTER.kegelL);
+  grad.addColorStop(0, rot ? 'rgba(255,110,80,0.55)' : 'rgba(255,226,130,0.45)');
+  grad.addColorStop(1, rot ? 'rgba(255,90,60,0.06)' : 'rgba(255,220,120,0.05)');
+  ctx.fillStyle = grad; ctx.fill();
+  ctx.strokeStyle = rot ? 'rgba(255,120,90,0.55)' : 'rgba(255,230,150,0.32)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.setLineDash([4, 8]); ctx.strokeStyle = 'rgba(255,230,150,0.28)'; ctx.lineWidth = 2;
+  ellipse(ctx, g.x, g.y, RITTER.nahR, RITTER.nahR * 0.6); ctx.stroke(); ctx.setLineDash([]);
+}
+function zeichneWappenSchild(c, w) {
+  const schild = () => { c.beginPath(); c.moveTo(-17, -22); c.lineTo(17, -22); c.lineTo(17, 0); c.quadraticCurveTo(15, 18, 0, 26); c.quadraticCurveTo(-15, 18, -17, 0); c.closePath(); };
+  c.fillStyle = '#b97a04'; c.save(); c.translate(0, 3); schild(); c.fill(); c.restore();
+  const feld = verlauf(c, 'wappen' + w.farbe, (g) => linVerlauf(g, -17, -22, 17, 26, [[0, hell(w.farbe, 0.3)], [1, dunkel(w.farbe, 0.2)]]));
+  c.fillStyle = feld; schild(); c.fill();
+  c.strokeStyle = '#ffd84a'; c.lineWidth = 3; c.stroke();
+  c.fillStyle = '#ffe9a0';
+  if (w.zeichen === 'stern') { sternPfad(c, 0, 1, 10.5, 4.4); c.fill(); }
+  else if (w.zeichen === 'mond') { kreis(c, 0, 1, 10); c.fill(); c.fillStyle = feld; kreis(c, 5, -2, 8.5); c.fill(); }
+  else {
+    c.beginPath(); c.moveTo(-10, 8); c.lineTo(-10, -5); c.lineTo(-5, 1); c.lineTo(0, -8); c.lineTo(5, 1); c.lineTo(10, -5); c.lineTo(10, 8); c.closePath(); c.fill();
+    c.fillStyle = '#ef5a48'; kreis(c, 0, 3, 2); c.fill();
+  }
+  glanz(c, -8, -15, 5, 2.5, -0.4, 0.5);
+}
+function zeichneWappen(c, w, t, k) {
+  const hoch = 24 + Math.sin(t * 2.2 + k) * 4;
+  c.save(); c.globalCompositeOperation = 'lighter';
+  c.fillStyle = rgba(w.farbe, 0.25 + 0.1 * Math.sin(t * 4 + k)); ellipse(c, 0, 0, 28, 11); c.fill();
+  c.restore();
+  c.save(); c.translate(0, -hoch); zeichneWappenSchild(c, w); c.restore();
+  const f = (t * 0.6 + k * 0.3) % 1;
+  if (f < 0.18) { const g = Math.sin((f / 0.18) * Math.PI) * 8; c.fillStyle = '#fff'; sternPfad(c, 14, -hoch - 20, g, g * 0.25, 0, 4); c.fill(); }
+}
+function zeichneSchattenHof(v, t, s) {
+  for (const d of WELT_HOF.deko) {
+    if (!imBild(d, s)) continue;
+    switch (d.typ) {
+      case 'stall': case 'wachstube': case 'marktstand': case 'wagen': weicherSchatten(ctx, d.x + 20, d.y + 4, d.b.w * 0.55, 26, 0.28); break;
+      case 'kistenstapel': weicherSchatten(ctx, d.x + 8, d.y - 4, 56, 20, 0.3); break;
+      case 'brunnen': weicherSchatten(ctx, d.x + 10, d.y + 2, 74, 24, 0.3); break;
+      case 'heu': weicherSchatten(ctx, d.x + 6, d.y - 2, 52, 14, 0.28); break;
+      case 'fass': weicherSchatten(ctx, d.x + 4, d.y - 3, 22, 9, 0.32); break;
+      case 'fackel': case 'schild': weicherSchatten(ctx, d.x + 4, d.y + 1, 11, 4.5, 0.3); break;
+    }
+  }
+  WELT_HOF.muenzen.forEach((m, k) => { if (!v.hof.muenzenWeg[k]) weicherSchatten(ctx, m.x, m.y + 1, 8.5, 3.6, 0.22); });
+  for (const g of v.hof.wachen) weicherSchatten(ctx, g.x, g.y + 1, 18, 7, 0.32);
+  v.spieler.forEach((sp, i) => { if (sp.versteckt) return; const h = Anim[i].hoehe; weicherSchatten(ctx, sp.x, sp.y + 1, 16 - h * 0.35, 6.5 - h * 0.12, 0.34 - h * 0.008); });
+}
+function zeichneObjekteHof(v, t, s) {
+  const liste = Grafik.liste, W = WELT_HOF, Hv = v.hof;
+  liste.length = 0;
+  for (const d of W.deko) if (imBild(d, s)) liste.push(d);
+  W.muenzen.forEach((m, k) => { if (!Hv.muenzenWeg[k] && imBild(m, s)) liste.push({ typ: 'muenze', x: m.x, y: m.y, k }); });
+  W.wappen.forEach((w, k) => { if (!Hv.wappen[k]) liste.push({ typ: 'wappen', x: w.x, y: w.y, w, k }); });
+  Hv.wachen.forEach((g, k) => liste.push({ typ: 'wache', x: g.x, y: g.y, g, k }));
+  v.spieler.forEach((sp, i) => {
+    // Im Heuhaufen wird die Figur VOR dem Heu gezeichnet: nur der Kopf schaut heraus
+    const heu = sp.versteckt ? W.heu.find((h) => Math.hypot(sp.x - h.x, sp.y - h.y) < RITTER.versteckR + 6) : null;
+    liste.push({ typ: 'figur', x: sp.x, y: heu ? Math.min(sp.y, heu.y + 6) : sp.y + 0.5, i, sp });
+  });
+  liste.sort((a, b) => a.y - b.y);
+  const versteckt = v.spieler.find((sp) => sp.versteckt);
+  for (const o of liste) {
+    ctx.save(); ctx.translate(o.x, o.y);
+    switch (o.typ) {
+      case 'figur': {
+        const sp = o.sp;
+        if (Anim[o.i].flackern) ctx.globalAlpha = 0.45;
+        if (sp.versteckt) { ctx.beginPath(); ctx.rect(-60, -150, 120, 154); ctx.clip(); }
+        ctx.translate(sp.x - o.x, sp.y - o.y);
+        Figur.zeichnen(ctx, sp.profil || standardProfil(o.i), Anim[o.i]);
+        break;
+      }
+      case 'muenze': zeichneMuenze(ctx, t, o.k + 120); break;
+      case 'wappen': zeichneWappen(ctx, o.w, t, o.k); break;
+      case 'wache': zeichneWache(ctx, o.g, t, o.k); break;
+      case 'stall': zeichneStall(ctx, o); break;
+      case 'wachstube': zeichneWachstube(ctx, o, t); break;
+      case 'marktstand': zeichneMarktstand(ctx, o); break;
+      case 'wagen': zeichneWagen(ctx, o); break;
+      case 'kistenstapel': zeichneKistenstapel(ctx); break;
+      case 'brunnen': zeichneBrunnen(ctx, t); break;
+      case 'heu': zeichneHeu(ctx, t, versteckt && Math.hypot(versteckt.x - o.x, versteckt.y - (o.y - 8)) < RITTER.versteckR + 4 && Math.hypot(versteckt.vx, versteckt.vy) > 20); break;
+      case 'fass': zeichneFass(ctx); break;
+      case 'fackel': zeichneFackel(ctx, t, o); break;
+      case 'schild': zeichneSchild(ctx, o); break;
+    }
+    ctx.restore();
+  }
+}
+function zeichneSteine(v) {
+  for (const q of v.hof.steine) {
+    const p = clamp(q.p, 0, 1), x = lerp(q.x0, q.x1, p), y = lerp(q.y0, q.y1, p) - Math.sin(p * Math.PI) * 170;
+    weicherSchatten(ctx, lerp(q.x0, q.x1, p), lerp(q.y0, q.y1, p), 7, 3, 0.3 * p);
+    ctx.fillStyle = '#8d93a2'; kreis(ctx, x, y, 6); ctx.fill();
+    glanz(ctx, x - 2, y - 2, 2, 1.2, 0, 0.6);
+  }
+}
+// Späher: Zielkreis an der Maus – so weit hören die Wachen das Steinchen
+function zeichneSteinZiel(v, t) {
+  if (meineRolleInAnsicht(v) !== 'spaeher' || Eingabe.gesperrt || v.phase !== 'spiel') return;
+  const m = Kamera.bildZuWelt(Eingabe.maus.x, Eingabe.maus.y), R = WELT_HOF.hofRect;
+  if (m.x < R.x || m.x > R.x + R.w || m.y < R.y || m.y > R.y + R.h) return;
+  const bereit = !(v.hof.steinCool > 0);
+  ctx.save();
+  ctx.setLineDash([6, 8]); ctx.lineDashOffset = -t * 20;
+  ctx.strokeStyle = bereit ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.18)'; ctx.lineWidth = 3;
+  ellipse(ctx, m.x, m.y, RITTER.steinLaerm, RITTER.steinLaerm * 0.62); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = bereit ? '#ffd84a' : 'rgba(255,216,74,0.35)'; ctx.lineWidth = 3;
+  kreis(ctx, m.x, m.y, 14); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(m.x - 22, m.y); ctx.lineTo(m.x - 8, m.y); ctx.moveTo(m.x + 8, m.y); ctx.lineTo(m.x + 22, m.y); ctx.moveTo(m.x, m.y - 22); ctx.lineTo(m.x, m.y - 8); ctx.moveTo(m.x, m.y + 8); ctx.lineTo(m.x, m.y + 22); ctx.stroke();
+  ctx.restore();
+}
+// Schleicher: Dunkelheit rundherum – nur die nahe Umgebung und die Laternen der Wachen sind zu sehen
+function zeichneNebel(v) {
+  const ich = v.spieler[App.ich], p = Kamera.weltZuBild(ich.x, ich.y - 24), z = Kamera.zoom, W = Kamera.breite, H = Kamera.hoehe;
+  const r = RITTER.sichtR * z;
+  const g = ctx.createRadialGradient(p.x, p.y, r * 0.42, p.x, p.y, r);
+  g.addColorStop(0, 'rgba(12,8,34,0)'); g.addColorStop(0.65, 'rgba(12,8,34,0.6)'); g.addColorStop(1, 'rgba(12,8,34,0.95)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const w of v.hof.wachen) {
+    const q = Kamera.weltZuBild(w.x + Math.cos(w.w) * 19, w.y - 22), lr = 34 * z;
+    const lg = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, lr);
+    lg.addColorStop(0, w.alarm > 0.05 ? 'rgba(255,140,110,0.95)' : 'rgba(255,225,130,0.95)'); lg.addColorStop(0.25, 'rgba(255,180,70,0.4)'); lg.addColorStop(1, 'rgba(255,160,60,0)');
+    ctx.fillStyle = lg; ctx.fillRect(q.x - lr, q.y - lr, lr * 2, lr * 2);
+  }
+  if (v.hof.tuer > 0) {                    // die offene Turmtür leuchtet warm durch die Nacht
+    const T = WELT_HOF.tuer, q = Kamera.weltZuBild(T.x + T.w / 2, T.y + T.h * 0.55), lr = (90 + Math.sin(performance.now() / 300) * 8) * z;
+    const lg = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, lr);
+    lg.addColorStop(0, `rgba(255,200,100,${(0.85 * v.hof.tuer).toFixed(3)})`); lg.addColorStop(0.4, 'rgba(255,170,70,0.3)'); lg.addColorStop(1, 'rgba(255,150,60,0)');
+    ctx.fillStyle = lg; ctx.fillRect(q.x - lr, q.y - lr, lr * 2, lr * 2);
+  }
+  for (const l of WELT_HOF.lichter) {      // Fackeln flackern in der Ferne
+    const q = Kamera.weltZuBild(l.x, l.y + 4), lr = 22 * z;
+    const lg = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, lr);
+    lg.addColorStop(0, 'rgba(255,170,80,0.7)'); lg.addColorStop(1, 'rgba(255,150,60,0)');
+    ctx.fillStyle = lg; ctx.fillRect(q.x - lr, q.y - lr, lr * 2, lr * 2);
+  }
+  ctx.restore();
+  // Ausrufezeichen über Wachen, die einen gerade sehen – auch im Dunkeln
+  for (const w of v.hof.wachen) {
+    if (!(w.alarm > 0.02)) continue;
+    const q = Kamera.weltZuBild(w.x, w.y - 118);
+    ctx.save(); ctx.translate(q.x, q.y); ctx.scale(z, z);
+    ctx.fillStyle = '#ef3b2c'; ctx.font = `900 30px ${SCHRIFT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', 0, 0);
+    ctx.restore();
+  }
+}
+function bildZeichnenHof(v, jetzt, dt) {
+  const W = Kamera.breite, H = Kamera.hoehe, z = Kamera.zoom, t = jetzt / 1000, R = WELT_HOF, rolle = meineRolleInAnsicht(v);
+  ctx.setTransform(z * dpr, 0, 0, z * dpr, (W / 2 - Kamera.x * z + Kamera.sx) * dpr, (H / 2 - Kamera.y * z + Kamera.sy) * dpr);
+  const s = { x0: Kamera.x - (W / 2 + 40) / z, y0: Kamera.y - (H / 2 + 40) / z, x1: Kamera.x + (W / 2 + 40) / z, y1: Kamera.y + (H / 2 + 40) / z };
+  zeichneTeppich(s);
+  zeichneRiesenListe(RIESEN_HOF, s);
+  zeichnePlatte(R);
+  zeichneHofBoden(R);
+  zeichneBoden(s, t, R.boden);
+  for (const g of v.hof.wachen) zeichneLichtkegel(g, t);
+  zeichneMauerRing(R, t, v.hof.tuer, v.hof.wappen);
+  if (v.hof.fertig) zeichneEinstiegLeuchten(R.tuerZone, t);
+  zeichneLichter(t, R.lichter);
+  zeichneSchattenHof(v, t, s);
+  zeichneMarkierungenBoden(v, t);
+  // Der Späher sieht, wie weit der Schleicher im Dunkeln schauen kann
+  if (rolle === 'spaeher' && v.rollenFest) {
+    const sch = v.spieler[v.rollenFest.schleicher];
+    ctx.setLineDash([10, 10]); ctx.strokeStyle = 'rgba(160,200,255,0.4)'; ctx.lineWidth = 3;
+    ellipse(ctx, sch.x, sch.y - 10, RITTER.sichtR, RITTER.sichtR * 0.8); ctx.stroke(); ctx.setLineDash([]);
+  }
+  Partikel.zeichnenUnten(ctx);
+  zeichneObjekteHof(v, t, s);
+  Partikel.zeichnen(ctx);
+  zeichneSteinZiel(v, t);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = 'rgba(24,14,70,0.2)'; ctx.fillRect(0, 0, W, H);          // Nacht
+  if (rolle !== 'spaeher') zeichneNebel(v);
+  ctx.setTransform(z * dpr, 0, 0, z * dpr, (W / 2 - Kamera.x * z + Kamera.sx) * dpr, (H / 2 - Kamera.y * z + Kamera.sy) * dpr);
+  zeichneSteine(v);
+  zeichneMarkierungsNadeln(v, t);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  zeichneVignette();
+  zeichneSchilderInfo(v, dt, R.schilder);
+  zeichneNamenUndBlasen(v, t);
+  zeichneMarkierungsPfeile(v);
+  Partikel.zeichneTexte(ctx);
+  zeichneBlende(v);
+}
+// Kamera im Burghof: der Späher überblickt den ganzen Hof, der Schleicher sieht nur seine Umgebung
+Kamera.folgenHof = function (v, dt, sofort) {
+  const W = WELT_HOF, rolle = meineRolleInAnsicht(v);
+  let zx, zy, ziel;
+  if (rolle === 'spaeher') {
+    zx = W.mitte.x; zy = W.mitte.y + 10;
+    ziel = Math.min(this.maxZoom(), this.breite / W.ueberblick.w, this.hoehe / W.ueberblick.h);
+  } else {
+    const ich = v.spieler[App.ich];
+    zx = ich.x; zy = ich.y - 30;
+    ziel = this.maxZoom() * 0.95;
+  }
+  if (sofort) { this.zoom = ziel; this.x = zx; this.y = zy; return; }
+  this.zoom = glatt(this.zoom, ziel, 3, dt);
+  this.x = glatt(this.x, zx, 4.5, dt); this.y = glatt(this.y, zy, 4.5, dt);
+};
+
 /* ── Ein komplettes Bild zeichnen ── */
 function bildZeichnen(v, jetzt, dt) {
   if (v.ab === 'schiff') { bildZeichnenSee(v, jetzt, dt); return; }
   if (v.ab === 'insel') { bildZeichnenInsel(v, jetzt, dt); return; }
   if (v.ab === 'krake') { bildZeichnenKrake(v, jetzt, dt); return; }
+  if (v.ab === 'bruecke') { bildZeichnenBruecke(v, jetzt, dt); return; }
+  if (v.ab === 'hof') { bildZeichnenHof(v, jetzt, dt); return; }
   const W = Kamera.breite, H = Kamera.hoehe, z = Kamera.zoom, t = jetzt / 1000;
   ctx.setTransform(z * dpr, 0, 0, z * dpr, (W / 2 - Kamera.x * z + Kamera.sx) * dpr, (H / 2 - Kamera.y * z + Kamera.sy) * dpr);
   const s = { x0: Kamera.x - (W / 2 + 40) / z, y0: Kamera.y - (H / 2 + 40) / z, x1: Kamera.x + (W / 2 + 40) / z, y1: Kamera.y + (H / 2 + 40) / z };
@@ -6260,10 +8040,12 @@ const HUD = {
       const team = v.spieler.map((sp, i) => `${anzeigeName(sp.profil, i)}|${sp.herzen}|${sp.ko}|${outfitFarbe(sp.profil)}`).join(';');
       if (team !== this.team) { this.team = team; $('hud-team').innerHTML = v.spieler.map(teamZeile).join(''); }
       if (v.ab === 'strand') return;
+      if (v.ab === 'bruecke' || v.ab === 'hof') { this.ritter(v, rolle, partnerName); return; }
       // Schatzinsel: gefundene Schätze und die eigene Rolle
       const I = v.insel, n = I.schaetze.filter(Boolean).length;
       if (String(n) !== this.schatz) {
         this.schatz = String(n);
+        $('hud-schatz-name').textContent = '💰 Schätze';
         $('hud-schatz-zahl').textContent = `${n} von 3`;
         $('hud-schatz-symbole').innerHTML = I.schaetze.map((g) => `<b class="${g ? 'ja' : ''}"></b>`).join('');
       }
@@ -6318,6 +8100,39 @@ const HUD = {
     }
     if (html !== this.rolle) { this.rolle = html; $('hud-rolle').innerHTML = html; }
   },
+  // Ritterburg: Zugbrücke (eingerastete Viertel) bzw. Burghof (Wappen und die eigene Rolle)
+  ritter(v, rolle, partnerName) {
+    let html = '';
+    if (v.ab === 'bruecke') {
+      const B = v.br, voll = Math.round(B.rast * 4), teil = clamp((B.fortschritt - B.rast) / 0.25, 0, 1);
+      if (B.unten) html = '<span class="rollen-name">⚙️ Die Zugbrücke ist unten!</span><span class="tasten-info">Geht zusammen ins Torhaus</span>';
+      else {
+        const balken = [0, 1, 2, 3].map((k) => (k < voll ? '<b class="voll"></b>'
+          : k === voll && teil > 0.04 ? `<b style="background:linear-gradient(90deg,#ffd84a ${Math.round(teil * 10) * 10}%,#eadff5 0)"></b>` : '<b></b>')).join('');
+        html = `<span class="rollen-name">⚙️ Zugbrücke</span><span class="raste-balken">${balken}</span>`
+          + '<span class="tasten-info">Beide an eine Winde: <span class="taste">E</span> halten</span>';
+      }
+    } else {
+      const Hv = v.hof, n = Hv.wappen.filter(Boolean).length;
+      if (String(n) !== this.schatz) {
+        this.schatz = String(n);
+        $('hud-schatz-name').textContent = '🛡️ Wappen';
+        $('hud-schatz-zahl').textContent = `${n} von 3`;
+        $('hud-schatz-symbole').innerHTML = Hv.wappen.map((g) => `<b class="${g ? 'ja' : ''}"></b>`).join('');
+      }
+      const ich = v.spieler[App.ich];
+      if (rolle === 'spaeher') {
+        const cool = Hv.steinCool > 0 ? `<span class="ladebalken"><i style="width:${Math.round((1 - Hv.steinCool / RITTER.steinCool) * 10) * 10}%"></i></span>` : '<span class="bereit-info">bereit</span>';
+        html = `<span class="rollen-name">🔭 Späher</span><span class="tasten-info"><span class="taste">Klick</span>Steinchen</span>${cool}`
+          + `<span class="tasten-info"><span class="taste">Q</span>zeigen</span><span class="partner-info">${partnerName}: Schleicher</span>`;
+      } else if (rolle === 'schleicher') {
+        const zustand = ich.versteckt ? '<span class="versteckt-info">🌾 versteckt</span>'
+          : ich.entdeckt > 0.03 ? `<span class="entdeckt-balken"><i style="width:${Math.round(ich.entdeckt * 10) * 10}%"></i></span><span class="warn-info">gesehen!</span>` : '';
+        html = `<span class="rollen-name">🤫 Schleicher</span>${zustand}<span class="tasten-info">Heuhaufen = Versteck</span><span class="partner-info">${partnerName}: Späher</span>`;
+      }
+    }
+    if (html !== this.rolle) { this.rolle = html; $('hud-rolle').innerHTML = html; }
+  },
 };
 function teamZeile(sp, i) {
   const herzen = sp.ko ? '<em>umgefallen!</em>'
@@ -6340,6 +8155,35 @@ function hinweisText(v) {
     if (seit < 18) return 'Steuer: weicht den <b>dunklen Schatten</b> aus! Kanone: trefft die <b>leuchtenden Stellen</b> an den Tentakeln!';
     if (v.schiff.hp <= 30) return 'Das Schiff ist schwer beschädigt! Fahrt über ein Fass mit Herz.';
     return `Riesenkrake, Phase <b>${K.phase} von 3</b>: noch <b>${KRAKE.treffer - K.treffer}</b> Treffer auf leuchtende Stellen!`;
+  }
+  if (v.ab === 'bruecke') {
+    const B = v.br, ko = v.spieler.findIndex((sp) => sp.ko);
+    if (ko >= 0 && !v.spieler[1 - ko].ko) return `<b>${n[ko]}</b> ist umgefallen! ${n[1 - ko]}: hinlaufen und <b>E</b> 2 Sekunden halten.`;
+    if (B.unten) {
+      const drin = v.spieler.map((sp) => imRechteck(sp, WELT_BRUECKE.torhaus));
+      if (drin[0] !== drin[1]) return `Im Torhaus wartet ${n[drin[0] ? 0 : 1]} auf ${n[drin[0] ? 1 : 0]} …`;
+      return 'Die Zugbrücke ist unten! Geht zusammen über die Brücke ins <b>Torhaus</b>.';
+    }
+    if (B.kurbeln) return 'Kurbelt weiter! Und weicht den <b>dunklen Schatten</b> der Schaumbälle aus!';
+    const allein = v.spieler.findIndex((sp) => sp.kurbelt);
+    if (allein >= 0) return `${n[allein]} kurbelt – ${n[1 - allein]}: schnell an die <b>andere Winde</b> und <b>E</b> halten!`;
+    if (B.winden.every((i) => i >= 0) && B.winden[0] !== B.winden[1]) return 'Ihr steht beide an einer Winde – jetzt <b>gleichzeitig E</b> halten!';
+    if (B.aktiv && seit < 30) return 'Achtung, Katapulte! Ein dunkler Schatten am Boden heißt: Dort landet gleich ein Schaumball.';
+    if (B.cp === 'start' && seit < 14) return 'Willkommen in der Ritterburg! Lauft nach Norden zum Burggraben.';
+    return 'Die Zugbrücke ist oben. Stellt euch an die zwei <b>Garnrollen-Winden</b> und haltet <b>gleichzeitig E</b>!';
+  }
+  if (v.ab === 'hof') {
+    const Hv = v.hof, rf = v.rollenFest || {}, sp = n[rf.spaeher] || 'Späher', sch = n[rf.schleicher] || 'Schleicher';
+    if (Hv.fertig) {
+      const S = v.spieler[rf.schleicher], P = v.spieler[rf.spaeher];
+      const a = !!S && imRechteck(S, WELT_HOF.tuerZone), b = !!P && imRechteck(P, WELT_HOF.mauerZiel);
+      if (a && !b) return `${sch} wartet an der Tür – ${sp}: lauf oben auf der Mauer <b>direkt über die Turmtür</b>!`;
+      if (b && !a) return `${sp} steht über der Tür – ${sch}: komm zur <b>Turmtür im Norden</b>!`;
+      return `Alle Wappen! Die Turmtür ist offen: ${sch} zur <b>Tür im Norden</b>, ${sp} oben auf der Mauer <b>direkt darüber</b>.`;
+    }
+    if (Hv.wachen.some((g) => g.alarm > 0.05)) return `Achtung – eine Wache sieht ${sch}! Schnell raus aus dem Licht oder in einen <b>Heuhaufen</b>!`;
+    if (seit < 22) return `${sp} sieht von der Mauer alle Wachen und lotst ${sch} durch den dunklen Hof. <b>Klick</b> wirft ein Steinchen und lenkt Wachen ab!`;
+    return `Holt die drei Wappen (<b>${Hv.wappen.filter(Boolean).length} von 3</b>)! In <b>Heuhaufen</b> ist ${sch} unsichtbar.`;
   }
   if (v.ab === 'insel') {
     const I = v.insel, rf = v.rollenFest || {}, kl = n[rf.karte] || 'Kartenleser', gr = n[rf.graeber] || 'Gräber';
@@ -6485,6 +8329,24 @@ function rollenBild(cv, id) {
     c.beginPath(); c.moveTo(-18, 18); c.lineTo(18, 18); c.lineTo(16, 46); c.quadraticCurveTo(0, 60, -16, 46); c.closePath(); c.fill();
     glanz(c, -6, 30, 4, 10, 0, 0.6);
     c.restore();
+  } else if (id === 'spaeher') {           // Fernrohr auf einem Dreibein
+    c.strokeStyle = '#8a5528'; c.lineWidth = 5; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-4, 8); c.lineTo(-26, 46); c.moveTo(-4, 8); c.lineTo(18, 46); c.moveTo(-4, 8); c.lineTo(-4, 48); c.stroke();
+    c.save(); c.translate(-4, 2); c.rotate(-0.42);
+    c.fillStyle = verlauf(c, 'fernrohr', (g) => linVerlauf(g, 0, -12, 0, 12, [[0, '#ffe27a'], [1, '#c4860f']]));
+    rundRechteck(c, -52, -9, 48, 18, 6); c.fill();
+    rundRechteck(c, -8, -12, 42, 24, 7); c.fill();
+    c.fillStyle = '#5c3a1e'; c.fillRect(-14, -12, 7, 24); c.fillRect(30, -13, 6, 26);
+    c.fillStyle = '#6fc3ff'; ellipse(c, 37, 0, 4, 10); c.fill();
+    glanz(c, 10, -6, 14, 3, 0, 0.6);
+    c.restore();
+  } else if (id === 'schleicher') {        // Heuhaufen, aus dem zwei Augen schauen
+    c.fillStyle = verlauf(c, 'heu-gross', (g) => radVerlauf(g, -14, -10, 4, 0, 10, 60, [[0, '#ffe38a'], [0.6, '#f0c254'], [1, '#c99430']]));
+    c.beginPath(); c.moveTo(-58, 46); c.bezierCurveTo(-62, 0, -30, -22, 0, -22); c.bezierCurveTo(30, -22, 62, 0, 58, 46); c.closePath(); c.fill();
+    c.fillStyle = '#ffffff'; ellipse(c, -12, 6, 8, 10); c.fill(); ellipse(c, 12, 6, 8, 10); c.fill();
+    c.fillStyle = '#2b1a2e'; kreis(c, -10, 8, 4); c.fill(); kreis(c, 14, 8, 4); c.fill();
+    c.strokeStyle = 'rgba(150,100,20,0.5)'; c.lineWidth = 2; c.lineCap = 'round';
+    for (const [x, y] of [[-40, 30], [-28, -6], [30, -4], [42, 28], [0, 30], [-18, 36], [20, 38]]) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + 6, y - 10); c.stroke(); }
   }
 }
 
@@ -6497,7 +8359,23 @@ function pirateninselStarten() {
   spielBeginnen(frisch);
 }
 
-/* ── Siegerbildschirm (nach dem goldenen Schlüssel) ── */
+// ── Host: die Ritterburg starten bzw. am letzten Checkpoint fortsetzen ──
+const TURM_BALD = 'Der Uhrwerk-Turm wird gerade noch gebaut – kommt im nächsten Update! (↺ Ritterburg von vorn geht schon.)';
+function ritterburgStarten() {
+  if (App.rolle !== 'host') return;
+  if (!(Spielstand.d.schluessel >= 1) && !App.testOffen) { UI.toast('Dieses Fach ist noch verschlossen.'); return; }
+  if (Spielstand.d.welt2.abschnitt === 'turm') { UI.toast(TURM_BALD, 'gold'); return; }
+  Host.z = neuerSpielzustandRitter(); Host.queue = []; Host.puffern = true; Host.ausgehend = [];
+  Netz.senden({ t: 'start', profile: App.profile, frisch: false });
+  spielBeginnen(false);
+}
+// „Nochmal“ auf dem Siegerbildschirm: dieselbe Welt von vorn
+function nochmalSpielen() {
+  if (Host.z && Host.z.welt === 'ritter') { Spielstand.weltNeu('ritter'); ritterburgStarten(); }
+  else pirateninselStarten();
+}
+
+/* ── Siegerbildschirm (nach dem goldenen Schlüssel – oder vorerst an der Turmtür der Ritterburg) ── */
 const SiegAnzeige = {
   offen: false, cv: null,
   zeigen(v) {
@@ -6512,12 +8390,19 @@ const SiegAnzeige = {
   fuellen(v) {
     const w = v.siegWerte || { muenzen: v.muenzenGesamt, zeit: 0, highFives: 0 };
     const min = Math.floor(w.zeit / 60), sek = w.zeit % 60;
-    $('sieg-werte').innerHTML = [[w.muenzen, 'Münzen im Team-Schatz'], ['3 / 3', 'Schätze gefunden'], [w.highFives, 'High-Fives'], [`${min}:${String(sek).padStart(2, '0')}`, 'Spielzeit']]
+    this.art = v.siegArt || 'schluessel';
+    const ritter = this.art === 'fortsetzung';
+    $('sieg-titel').textContent = ritter ? 'Fortsetzung folgt! 🏰' : 'Geschafft! 🎉';
+    $('sieg-text').innerHTML = ritter
+      ? 'Ihr habt alle drei <b>Wappen</b> geholt und die Turmtür geöffnet. Der <b>Uhrwerk-Turm</b> und der <b>Spielzeugdrache</b> werden gerade noch gebaut – euer Fortschritt ist gespeichert.'
+      : 'Ihr habt die Riesenkrake besiegt und den <b>goldenen Schlüssel</b> der Pirateninsel gefunden. Damit lässt sich das nächste Fach der Spielkiste öffnen!';
+    $('k-sieg-nochmal').textContent = ritter ? 'Ritterburg von vorn' : 'Pirateninsel nochmal';
+    $('sieg-werte').innerHTML = [[w.muenzen, 'Münzen im Team-Schatz'], ['3 / 3', ritter ? 'Wappen gefunden' : 'Schätze gefunden'], [w.highFives, 'High-Fives'], [`${min}:${String(sek).padStart(2, '0')}`, 'Spielzeit']]
       .map(([zahl, text]) => `<div><b>${esc(zahl)}</b><span>${esc(text)}</span></div>`).join('');
     const pi = 1 - App.ich;
     $('sieg-info').textContent = `Was für ein Team – du und ${anzeigeName(App.profile[pi], pi)}! Ihr könnt beide weiterklicken.`;
     if (!this.cv) { this.cv = $('sieg-schluessel'); canvasGroesse(this.cv, 240, 130); }
-    Sound.musik('strand');
+    Sound.musik(ritter ? 'burg' : 'strand');
   },
   schluesselZeichnen() {
     const c = this.cv.getContext('2d'), d = this.cv.width / 240, t = performance.now() / 1000;
@@ -6526,6 +8411,10 @@ const SiegAnzeige = {
     c.save(); c.rotate(t * 0.3); c.fillStyle = 'rgba(255,210,63,0.25)';           // Strahlenkranz
     for (let k = 0; k < 12; k++) { c.rotate(TAU / 12); c.beginPath(); c.moveTo(0, 0); c.lineTo(-12, -80); c.lineTo(12, -80); c.closePath(); c.fill(); }
     c.restore();
+    if (this.art === 'fortsetzung') {     // drei Wappen statt des Schlüssels
+      WELT_HOF.wappen.forEach((w, k) => { c.save(); c.translate((k - 1) * 62, 4 + Math.sin(t * 2.2 + k) * 4); c.rotate(Math.sin(t * 1.4 + k) * 0.08); c.scale(1.35, 1.35); zeichneWappenSchild(c, w); c.restore(); });
+      return;
+    }
     c.save(); c.rotate(Math.sin(t * 1.6) * 0.12); c.translate(-6, Math.sin(t * 2.2) * 4); zeichneSchluessel(c, 1.9); c.restore();
     const f = (t * 0.7) % 1;
     if (f < 0.3) { const g = Math.sin((f / 0.3) * Math.PI) * 12; c.fillStyle = '#fff'; sternPfad(c, 44, -22, g, g * 0.25, 0, 4); c.fill(); }
@@ -6534,7 +8423,7 @@ const SiegAnzeige = {
 // Knöpfe auf dem Siegerbildschirm – der Gast fragt den Host, der entscheidet
 function siegWunsch(w) {
   Sound.spiele('klick');
-  if (App.rolle === 'host') { if (w === 'kiste') kisteOeffnen(Host.z && Host.z.neuerSchluessel); else pirateninselStarten(); }
+  if (App.rolle === 'host') { if (w === 'kiste') kisteOeffnen(Host.z && Host.z.neuerSchluessel); else nochmalSpielen(); }
   else Netz.senden({ t: 'wunsch', w });
 }
 
@@ -6551,16 +8440,25 @@ function fortschrittText(ab, cp, schaetze) {
   if (ab === 'krake') return `Riesenkrake (Phase ${String(cp).replace('krake', '')})`;
   return cp === 'nord' ? 'Strand, hinter dem Tor' : 'Strand';
 }
+function fortschrittTextRitter(ab, cp, wappen) {
+  if (ab === 'hof') return `Burghof (${wappen} von 3 Wappen)`;
+  if (ab === 'turm') return 'Uhrwerk-Turm – kommt bald!';
+  return cp === 'unten' ? 'Zugbrücke (ist schon unten)' : 'Zugbrücke';
+}
 // Was die Spielkiste über den Spielstand (beim Host) wissen muss
 function kistenInfo() {
   const d = Spielstand.d, w = d.welt1;
-  return { schluessel: d.schluessel | 0, pirat: { ab: w.abschnitt, cp: w.checkpoint, schaetze: w.schaetze.length, geschafft: d.geschafft.includes('pirat'),
-    begonnen: w.muenzen.length > 0 || w.abschnitt !== 'strand' || w.checkpoint !== 'start' } };
+  return { schluessel: App.testOffen ? Math.max(1, d.schluessel | 0) : d.schluessel | 0, pirat: { ab: w.abschnitt, cp: w.checkpoint, schaetze: w.schaetze.length, geschafft: d.geschafft.includes('pirat'),
+    begonnen: w.muenzen.length > 0 || w.abschnitt !== 'strand' || w.checkpoint !== 'start' },
+    ritter: { ab: d.welt2.abschnitt, cp: d.welt2.checkpoint, wappen: d.welt2.wappen.length, geschafft: d.geschafft.includes('ritter'),
+      begonnen: d.welt2.muenzen.length > 0 || d.welt2.abschnitt !== 'bruecke' || d.welt2.checkpoint !== 'start' || d.welt2.rast > 0 } };
 }
 function kistenInfoPruefen(i) {
-  const p = (i && i.pirat) || {};
+  const p = (i && i.pirat) || {}, r = (i && i.ritter) || {};
   return { schluessel: Math.max(0, (i && i.schluessel) | 0), pirat: { ab: ['strand', 'schiff', 'insel', 'krake'].includes(p.ab) ? p.ab : 'strand',
-    cp: String(p.cp || '').slice(0, 10), schaetze: clamp(p.schaetze | 0, 0, 3), geschafft: !!p.geschafft, begonnen: !!p.begonnen } };
+    cp: String(p.cp || '').slice(0, 10), schaetze: clamp(p.schaetze | 0, 0, 3), geschafft: !!p.geschafft, begonnen: !!p.begonnen },
+    ritter: { ab: ['bruecke', 'hof', 'turm'].includes(r.ab) ? r.ab : 'bruecke', cp: String(r.cp || '').slice(0, 10), wappen: clamp(r.wappen | 0, 0, 3),
+      geschafft: !!r.geschafft, begonnen: !!r.begonnen } };
 }
 const Kiste = {
   gebaut: false, faecher: {}, info: null, vollInfo: null,
@@ -6583,27 +8481,34 @@ const Kiste = {
     this.info = info;
     for (const w of WELTEN) {
       const f = this.faecher[w.id], offen = w.id === 'pirat' || (w.id === 'ritter' && info.schluessel >= 1);
-      f.b.classList.toggle('zu', w.id !== 'pirat');
+      f.b.classList.toggle('zu', !offen);
       miniaturZeichnen(f.cv, w.id, offen);
       if (w.id === 'pirat') {
         const p = info.pirat;
         f.info.innerHTML = (p.geschafft ? '<span class="abzeichen">🔑 Geschafft!</span> ' : '')
           + (p.begonnen ? `Weiter: <b>${esc(fortschrittText(p.ab, p.cp, p.schaetze))}</b>` : p.geschafft ? 'Nochmal spielen?' : 'Strand · Schiff · Schatzinsel · Krake');
-      } else f.info.innerHTML = offen ? '<span class="abzeichen offen">Schloss offen</span> Kommt bald!' : '<span class="bald">Bald!</span>';
+      } else if (w.id === 'ritter' && offen) {
+        const r = info.ritter;
+        f.info.innerHTML = (r.geschafft ? '<span class="abzeichen">🔑 Geschafft!</span> ' : '')
+          + (r.begonnen ? `Weiter: <b>${esc(fortschrittTextRitter(r.ab, r.cp, r.wappen))}</b>` : '<span class="abzeichen offen">Neu!</span> Zugbrücke · Burghof · …');
+      } else f.info.innerHTML = '<span class="bald">Bald!</span>';
     }
     $('k-kiste-neu').hidden = !(App.rolle === 'host' && info.pirat.begonnen);
-    $('kiste-status').textContent = 'Klickt auf ein Fach – dann geht’s los!';
+    $('k-kiste-neu2').hidden = !(App.rolle === 'host' && info.schluessel >= 1 && info.ritter.begonnen);
+    $('kiste-status').textContent = 'Klickt auf ein Fach – dann geht’s los!' + (App.testOffen && App.rolle === 'host' ? ' (Testmodus: Ritterburg offen)' : '');
   },
   klick(id, b) {
-    if (id !== 'pirat') {
+    const ritterOffen = id === 'ritter' && this.info && this.info.schluessel >= 1;
+    if (id !== 'pirat' && !ritterOffen) {
       b.classList.remove('wackeln'); void b.offsetWidth; b.classList.add('wackeln');
       Sound.spiele('schlossZu');
-      UI.toast(id === 'ritter' && this.info && this.info.schluessel >= 1 ? 'Die Ritterburg ist aufgeschlossen – diese Welt kommt bald!' : 'Dieses Fach ist noch verschlossen. Bald!');
+      UI.toast('Dieses Fach ist noch verschlossen. Bald!');
       return;
     }
+    if (ritterOffen && this.info.ritter.ab === 'turm') { Sound.spiele('schlossZu'); UI.toast(TURM_BALD, 'gold'); return; }
     Sound.spiele('klick');
-    if (App.rolle === 'host') pirateninselStarten();
-    else { Netz.senden({ t: 'wunsch', w: 'pirat' }); $('kiste-status').textContent = 'Gleich geht’s los …'; }
+    if (App.rolle === 'host') { if (id === 'ritter') ritterburgStarten(); else pirateninselStarten(); }
+    else { Netz.senden({ t: 'wunsch', w: id }); $('kiste-status').textContent = 'Gleich geht’s los …'; }
   },
   // Nach dem Sieg fliegt der goldene Schlüssel zum nächsten Fach und schließt es auf
   schluesselFliegen() {
@@ -6626,7 +8531,7 @@ const Kiste = {
       f.classList.remove('aufgeschlossen'); void f.offsetWidth; f.classList.add('aufgeschlossen');
       Sound.spiele('schlossAuf');
       Partikel.konfetti(Kamera.x, Kamera.y, 60);
-      UI.toast('Das Fach „Ritterburg“ ist jetzt aufgeschlossen – diese Welt kommt bald!', 'gold');
+      UI.toast('Das Fach „Ritterburg“ ist jetzt aufgeschlossen – klickt drauf und los geht’s!', 'gold');
     }, 1350);
   },
 };
@@ -6743,7 +8648,7 @@ function miniaturZeichnen(cv, id, offen) {
     }
   }
   if (!offen) { c.fillStyle = 'rgba(30,18,60,0.55)'; c.fillRect(0, 0, 220, 140); zeichneVorhaengeschloss(c, 110, 76, false); }
-  else if (id !== 'pirat') { c.fillStyle = 'rgba(30,18,60,0.28)'; c.fillRect(0, 0, 220, 140); zeichneVorhaengeschloss(c, 110, 76, true); }
+  else if (id !== 'pirat' && id !== 'ritter') { c.fillStyle = 'rgba(30,18,60,0.28)'; c.fillRect(0, 0, 220, 140); zeichneVorhaengeschloss(c, 110, 76, true); }
   c.restore();
 }
 function zeichneVorhaengeschloss(c, x, y, offen) {
@@ -6777,9 +8682,11 @@ const App = {
   menueOffen: false, figurOffen: false,
   wiederTimer: null, wiederVersuch: 0,
   spielStart: 0,
-  abschnitt: null, abschnittSeit: 0,   // zuletzt gezeigter Abschnitt ('strand' | 'schiff' | 'insel' | 'krake')
+  abschnitt: null, abschnittSeit: 0,   // zuletzt gezeigter Abschnitt ('strand' | 'schiff' | 'insel' | 'krake' | 'bruecke' | 'hof')
   introLaeuft: false,
   karteOffen: false,                   // Schatzkarte (nur beim Kartenleser, Taste K)
+  // Testmodus (Adresse mit ?test): die Ritterburg ist beim Host auch ohne goldenen Schlüssel offen – der Spielstand bleibt unverändert
+  testOffen: new URLSearchParams(location.search).has('test'),
 };
 // Einladungslink "…/#CODE" → Beitreten-Bildschirm mit vorausgefülltem Code
 const hashCode = (() => { const c = Netz.codeSaeubern(decodeURIComponent(location.hash.slice(1))); return c && !Netz.codeFehler(c) ? c : null; })();
@@ -6881,9 +8788,10 @@ function hostNachricht(d) {
     case 'wunsch': {         // der Gast hat in der Spielkiste oder auf dem Siegerbildschirm geklickt
       const sieg = App.phase === 'spiel' && Host.z && Host.z.phase === 'sieg';
       if (d.w === 'pirat' && App.phase === 'kiste') pirateninselStarten();
+      else if (d.w === 'ritter' && App.phase === 'kiste') ritterburgStarten();
       else if (d.w === 'lobby' && App.phase === 'kiste') zurLobbyAusKiste();
       else if (d.w === 'kiste' && sieg) kisteOeffnen(Host.z.neuerSchluessel);
-      else if (d.w === 'nochmal' && sieg) pirateninselStarten();
+      else if (d.w === 'nochmal' && sieg) nochmalSpielen();
       break;
     }
     case 'in':
@@ -7054,8 +8962,9 @@ function introAbspielen() {
   setTimeout(() => { ov.classList.remove('aktiv'); App.introLaeuft = false; if (App.modus === 'spiel') titelkarteZeigen(App.abschnitt || 'strand'); }, 3800);
 }
 function titelkarteZeigen(ab) {
-  $('titelkarte-band').textContent = 'Fach 1 · Die Pirateninsel';
-  $('titelkarte-unter').textContent = ROLLEN[ab] ? ROLLEN[ab].titel : 'Abschnitt 1: Der Strand';
+  const ritter = ab === 'bruecke' || ab === 'hof';
+  $('titelkarte-band').textContent = ritter ? 'Fach 2 · Die Ritterburg' : 'Fach 1 · Die Pirateninsel';
+  $('titelkarte-unter').textContent = ROLLEN[ab] ? ROLLEN[ab].titel : ab === 'bruecke' ? 'Abschnitt 1: Die Zugbrücke' : 'Abschnitt 1: Der Strand';
   const k = $('titelkarte');
   k.classList.add('an');
   clearTimeout(k._t);
@@ -7136,6 +9045,9 @@ function oberflaecheVerdrahten() {
   $('k-kiste-lobby').onclick = () => { Sound.spiele('klick'); if (App.rolle === 'host') zurLobbyAusKiste(); else Netz.senden({ t: 'wunsch', w: 'lobby' }); };
   zweiKlick($('k-kiste-neu'), 'Wirklich? (Münzen, Hüte & Schlüssel bleiben)', () => {
     Spielstand.weltNeu(); kisteOeffnen(false); UI.toast('Die Pirateninsel beginnt wieder am Strand.');
+  });
+  zweiKlick($('k-kiste-neu2'), 'Wirklich? (Münzen, Hüte & Schlüssel bleiben)', () => {
+    Spielstand.weltNeu('ritter'); kisteOeffnen(false); UI.toast('Die Ritterburg beginnt wieder an der Zugbrücke.');
   });
   // lokale Tasten
   Eingabe.beiTaste('Escape', () => {
@@ -7238,6 +9150,7 @@ function bild() {
   if (App.modus !== 'spiel') Kamera.titelFahrt(t, dt);
   else if (v.ab === 'schiff') Kamera.folgenSchiff(v, dt);
   else if (v.ab === 'krake') Kamera.folgenKrake(v, dt);
+  else if (v.ab === 'hof') Kamera.folgenHof(v, dt);
   else Kamera.folgen(v, dt);
   Kamera.wackeln(t, dt);
   const schiff = mitSchiff(v.ab) ? v.schiff : null;
@@ -7245,14 +9158,17 @@ function bild() {
     const sp = v.spieler[i];
     animieren(Anim[i], sp, v.spieler[1 - i], dt, jetzt, i, v.intro, schiff);
     if (Anim[i].gelandet && !schiff && !(sp.sand > 0)) {
-      spurSetzen(sp.x + (Math.random() - 0.5) * 6, sp.y, laufWelt(v.ab));
-      if (Math.random() < 0.7) Partikel.sand(sp.x, sp.y, 2);
-      if (App.modus === 'spiel') Sound.spiele('hopser');
+      if (v.ab === 'strand' || v.ab === 'insel') {      // im Sand: Fußspuren und ein paar Körner
+        spurSetzen(sp.x + (Math.random() - 0.5) * 6, sp.y, laufWelt(v.ab));
+        if (Math.random() < 0.7) Partikel.sand(sp.x, sp.y, 2);
+      }
+      if (App.modus === 'spiel' && !sp.versteckt) Sound.spiele('hopser');
     }
     if (v.intro > 0.8 && Math.random() < dt * 1.2) Partikel.zzz(sp.x + 8, sp.y - 18);
   }
   if (schiff) schiffEffekteLokal(v, dt);
   else if (v.ab === 'insel') inselEffekteLokal(v, dt);
+  else if (v.ab === 'bruecke' || v.ab === 'hof') ritterEffekteLokal(v, dt);
   else if (Math.random() < dt * 5) Partikel.glut(1060, 1200);
   // Siegesfeier: Konfetti regnet von oben ins Bild
   if (v.phase === 'sieg' && Math.random() < dt * 2.5) { const p = Kamera.bildZuWelt(Math.random() * Kamera.breite, Kamera.hoehe * 0.15); Partikel.konfetti(p.x, p.y, 24); }
@@ -7277,13 +9193,14 @@ function bild() {
 function abschnittGewechselt(v) {
   const erster = App.abschnitt === null;
   App.abschnitt = v.ab; App.abschnittSeit = performance.now(); App.karteOffen = false;
-  Sound.musik({ strand: 'strand', schiff: 'schiff', insel: 'insel', krake: 'krake' }[v.ab] || 'strand');
+  Sound.musik({ strand: 'strand', schiff: 'schiff', insel: 'insel', krake: 'krake', bruecke: 'burg', hof: 'hof' }[v.ab] || 'strand');
   for (const a of Anim) Object.assign(a, neueAnim());
   Spuren.length = 0;
   if (!erster) Partikel.leeren();
   if (v.ab === 'schiff') Kamera.folgenSchiff(v, 0, true);
   else if (v.ab === 'krake') Kamera.folgenKrake(v, 0, true);
-  else if (!erster || v.ab === 'insel') { Kamera.x = (v.spieler[0].x + v.spieler[1].x) / 2; Kamera.y = (v.spieler[0].y + v.spieler[1].y) / 2; }
+  else if (v.ab === 'hof') Kamera.folgenHof(v, 0, true);
+  else if (!erster || v.ab === 'insel' || v.ab === 'bruecke') { Kamera.x = (v.spieler[0].x + v.spieler[1].x) / 2; Kamera.y = (v.spieler[0].y + v.spieler[1].y) / 2; }
   if (!App.introLaeuft) titelkarteZeigen(v.ab);
 }
 
@@ -7312,7 +9229,7 @@ function starten() {
   if (hashCode) { $('code-eingabe').value = hashCode; beitretenZeigen(); }
 }
 // Kleiner Zugang für die Fehlersuche in der Browser-Konsole
-window.Spielkiste = { App, Host, Gast, Netz, Spielstand, WELT, WELT_SEE, WELT_INSEL, WELT_KRAKE, Kamera, KONFIG, Sound };
+window.Spielkiste = { App, Host, Gast, Netz, Spielstand, WELT, WELT_SEE, WELT_INSEL, WELT_KRAKE, WELT_BRUECKE, WELT_HOF, Kamera, KONFIG, Sound };
 starten();
 </script>
 </body>

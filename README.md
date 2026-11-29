@@ -2,7 +2,7 @@
 
 Ein kleines Online-Koop-Abenteuer für genau zwei Spieler im Browser.
 
-Nachts wachen zwei Spielzeugfiguren in einer Spielkiste auf. Jedes Fach der Kiste ist eine eigene Themenwelt, und wer dort den goldenen Schlüssel findet, schließt das nächste Fach auf. Spielbar ist bisher **Welt 1: die Pirateninsel** (etwa 15–20 Minuten) mit Strand, Schiffsfahrt, Schatzinsel und dem Kampf gegen die Riesenkrake.
+Nachts wachen zwei Spielzeugfiguren in einer Spielkiste auf. Jedes Fach der Kiste ist eine eigene Themenwelt, und wer dort den goldenen Schlüssel findet, schließt das nächste Fach auf. Spielbar ist **Welt 1: die Pirateninsel** (etwa 15–20 Minuten) mit Strand, Schiffsfahrt, Schatzinsel und dem Kampf gegen die Riesenkrake. Ihr goldener Schlüssel öffnet **Welt 2: die Ritterburg**. Davon sind die Zugbrücke und der Burghof schon fertig, der Uhrwerk-Turm und der Spielzeugdrache folgen.
 
 **▶ Jetzt spielen: https://suicidealone.github.io/deluxe_Spiel/**
 
@@ -27,6 +27,10 @@ Der Spielstand (Checkpoints, Münzen, Hüte, Schlüssel) wird im Browser der Per
 | Esc | Menü |
 
 Auf dem Schiff gibt es zwei Rollen: Am **Steuer** regeln W/S das Tempo und A/D die Richtung. An der **Kanone** zielt man mit der Maus und schießt per Klick, E lädt nach. Auf der Schatzinsel öffnet nur der **Kartenleser** mit K die Schatzkarte, und nur der **Gräber** hat die Schaufel (E halten).
+
+In der Ritterburg senkt sich die Zugbrücke nur, wenn beide gleichzeitig an je einer Seilwinde E halten. Im Burghof sieht der **Späher** oben von der Mauer alle Wachen und lenkt sie per Klick mit Steinchen ab. Der **Schleicher** unten im dunklen Hof sieht nur seine Umgebung und versteckt sich in Heuhaufen.
+
+Zum Ausprobieren ohne Schlüssel hängt die Person, die den Raum erstellt, `?test` an die Adresse (zum Beispiel https://suicidealone.github.io/deluxe_Spiel/?test). Dann ist die Ritterburg offen, und der Spielstand bleibt unverändert.
 
 ## Technik
 
