@@ -154,6 +154,17 @@ body.im-spiel #leinwand{cursor:crosshair}
 .bolzen{display:flex;gap:3px}
 .bolzen b{width:6px;height:17px;border-radius:3px;background:linear-gradient(#ffe27a,#c98a0a);box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
 .bolzen b.leer{background:#eadff5;box-shadow:inset 0 1px 2px rgba(0,0,0,.15)}
+/* Zoo */
+#hud-bestellungen{display:none}
+#hud[data-ab="streichel"] #hud-schatz,#hud[data-ab="kueche"] #hud-schatz,#hud[data-ab="kueche"] #hud-bestellungen{display:block}
+#hud[data-ab="kueche"] #hud-tasten{display:none}
+#hud[data-ab="kueche"] #hud-rolle:not(:empty){display:flex}
+#hud[data-ab="streichel"] .schatz-symbole b,#hud[data-ab="kueche"] .schatz-symbole b{width:15px}
+.bestell-titel{font-size:12px;font-weight:800;color:#7a6a92;margin-bottom:3px}
+.bestellung{display:flex;align-items:center;gap:6px;font-size:18px;line-height:1.1;padding:2px 0}
+.bestellung.leer{font-size:12px;font-weight:700;color:#7a6a92}
+.bestellung .geduld{width:58px;height:8px;border-radius:5px;background:#eadff5;overflow:hidden}
+.bestellung .geduld i{display:block;height:100%}
 /* Siegerbildschirm */
 .sieg-karte{width:min(580px,94vw)}
 .sieg-schluessel{width:240px;height:130px;display:block;margin:-8px auto 0}
@@ -333,6 +344,7 @@ body.im-spiel #leinwand{cursor:crosshair}
         <span class="kiste-status" id="kiste-status"></span>
         <button class="textknopf kiste-neu" id="k-kiste-neu" hidden>↺ Pirateninsel von vorn</button>
         <button class="textknopf kiste-neu" id="k-kiste-neu2" hidden>↺ Ritterburg von vorn</button>
+        <button class="textknopf kiste-neu" id="k-kiste-neu3" hidden>↺ Zoo von vorn</button>
       </div>
     </div>
   </section>
@@ -353,6 +365,7 @@ body.im-spiel #leinwand{cursor:crosshair}
         <div class="schatz-zeile"><span id="hud-schatz-name">💰 Schätze</span><span id="hud-schatz-zahl">0 von 3</span></div>
         <div class="schatz-symbole" id="hud-schatz-symbole"></div>
       </div>
+      <div class="hud-box" id="hud-bestellungen"></div>
       <div class="hud-box" id="hud-boss">
         <div class="boss-name"><span id="hud-boss-name">🐙 Riesenkrake</span><span id="hud-boss-phase">Phase 1 von 3</span></div>
         <div class="boss-balken" id="hud-boss-balken"></div>
@@ -478,7 +491,7 @@ body.im-spiel #leinwand{cursor:crosshair}
    1. KONFIGURATION & SPIELDATEN
    ════════════════════════════════════════════════════════════════════ */
 const KONFIG = Object.freeze({
-  version: 'm5.0',                      // muss bei Host und Gast gleich sein
+  version: 'm6.0',                      // muss bei Host und Gast gleich sein
   peerPraefix: 'spielkiste-dsk-7q2w-',  // eindeutiges Präfix: PeerJS-ID = Präfix + Raumcode
   codeZeichen: '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', // ohne verwechselbare Zeichen (0/O, 1/I)
   codeLaenge: 5,
@@ -684,6 +697,12 @@ function neueWelt1() {
 function neueWelt2() {
   return { abschnitt: 'bruecke', checkpoint: 'start', rast: 0, muenzen: [], hofMuenzen: [], turmMuenzen: [], wappen: [], teile: [], zeit: 0 };
 }
+// Fortschritt in Welt 3 (Zoo):
+//   abschnitt: 'streichel' | 'kueche' | 'eis' (Pinguin-Eisbahn und Affenkönig kommen im nächsten Meilenstein)
+//   checkpoint: 'start' | 'kueche' | 'eis'; Münzen (ids), Tiere zu Hause (Index), satte Tiere (Anzahl), Spielzeit (s)
+function neueWelt3() {
+  return { abschnitt: 'streichel', checkpoint: 'start', muenzen: [], kuecheMuenzen: [], tiere: [], geliefert: 0, zeit: 0 };
+}
 function neuerSpielstand() {
   return {
     v: 1,
@@ -694,6 +713,7 @@ function neuerSpielstand() {
     geschafft: [],             // geschaffte Welten, z. B. ['pirat']
     welt1: neueWelt1(),
     welt2: neueWelt2(),
+    welt3: neueWelt3(),
   };
 }
 // Spielstand des Hosts (Checkpoints, Münzen, Hüte) – wird in localStorage gesichert
@@ -707,7 +727,7 @@ const Spielstand = {
       if (Array.isArray(roh.huete)) n.huete = [...new Set([...START_HUETE, ...roh.huete.filter((h) => HUT_NACH_ID[h])])];
       n.highFives = roh.highFives | 0;
       n.schluessel = Math.max(0, roh.schluessel | 0);
-      n.geschafft = Array.isArray(roh.geschafft) ? [...new Set(roh.geschafft.filter((x) => x === 'pirat' || x === 'ritter'))] : [];
+      n.geschafft = Array.isArray(roh.geschafft) ? [...new Set(roh.geschafft.filter((x) => x === 'pirat' || x === 'ritter' || x === 'zoo'))] : [];
       const w = roh.welt1 || {};
       const MUSTER = { strand: /^(start|nord)$/, schiff: /^see[0-3]$/, insel: /^insel$/, krake: /^krake[1-3]$/ };
       const STANDARD = { strand: 'start', schiff: 'see0', insel: 'insel', krake: 'krake1' };
@@ -741,6 +761,18 @@ const Spielstand = {
       n.welt2.wappen = zahlen(r.wappen, 3);
       n.welt2.turmMuenzen = zahlen(r.turmMuenzen, 999);
       n.welt2.teile = zahlen(r.teile, 3);
+      // Welt 3: der Zoo
+      const zo = roh.welt3 || {};
+      const MUSTER3 = { streichel: /^start$/, kueche: /^kueche$/, eis: /^eis$/ };
+      const STANDARD3 = { streichel: 'start', kueche: 'kueche', eis: 'eis' };
+      const ab3 = Object.keys(MUSTER3).includes(zo.abschnitt) ? zo.abschnitt : 'streichel';
+      n.welt3.abschnitt = ab3;
+      n.welt3.checkpoint = MUSTER3[ab3].test(zo.checkpoint) ? zo.checkpoint : STANDARD3[ab3];
+      n.welt3.muenzen = zahlen(zo.muenzen, 999);
+      n.welt3.kuecheMuenzen = zahlen(zo.kuecheMuenzen, 999);
+      n.welt3.tiere = zahlen(zo.tiere, 8);
+      n.welt3.geliefert = clamp(zo.geliefert | 0, 0, 8);
+      n.welt3.zeit = Number.isFinite(zo.zeit) ? Math.max(0, zo.zeit) : 0;
       n.welt2.zeit = Number.isFinite(r.zeit) ? Math.max(0, r.zeit) : 0;
     }
     this.d = n;
@@ -748,7 +780,10 @@ const Spielstand = {
   },
   speichern() { Speicher.schreib(SPIELSTAND_SCHLUESSEL, this.d); },
   bald() { clearTimeout(this._t); this._t = setTimeout(() => this.speichern(), 300); },
-  weltNeu(welt = 'pirat') { if (welt === 'ritter') this.d.welt2 = neueWelt2(); else this.d.welt1 = neueWelt1(); this.speichern(); },
+  weltNeu(welt = 'pirat') {
+    if (welt === 'ritter') this.d.welt2 = neueWelt2(); else if (welt === 'zoo') this.d.welt3 = neueWelt3(); else this.d.welt1 = neueWelt1();
+    this.speichern();
+  },
   // neue Hüte freischalten, sobald genug Münzen gesammelt sind → Liste der neuen
   huetePruefen() {
     const neu = [];
@@ -1016,6 +1051,31 @@ const Sound = (() => {
     },
     feuerballWurf() { rauschen({ filterTyp: 'bandpass', f: 700, fEnde: 1600, q: 1.5, dauer: 0.35, laut: 0.12 }); },
     feuerballAuf() { rauschen({ filterTyp: 'lowpass', f: 1200, fEnde: 200, dauer: 0.35, laut: 0.32 }); ton({ f: 120, fEnde: 45, gleiten: 0.3, dauer: 0.35, laut: 0.25 }); },
+    // ── Meilenstein 6: der Zoo ──
+    quiek() { ton({ typ: 'square', f: 900, fEnde: 1500, gleiten: 0.08, dauer: 0.12, laut: 0.045, filter: 3000 }); ton({ typ: 'square', f: 1400, fEnde: 1000, start: 0.1, dauer: 0.1, laut: 0.035, filter: 3000 }); },
+    quak() { ton({ typ: 'sawtooth', f: 420, fEnde: 300, dauer: 0.14, laut: 0.05, filter: 1400 }); ton({ typ: 'sawtooth', f: 400, fEnde: 280, start: 0.16, dauer: 0.12, laut: 0.045, filter: 1400 }); },
+    piep() { ton({ f: 2400, fEnde: 2900, gleiten: 0.05, dauer: 0.07, laut: 0.03 }); ton({ f: 2600, fEnde: 3100, start: 0.09, dauer: 0.06, laut: 0.025 }); },
+    maeh() { for (let i = 0; i < 4; i++) ton({ typ: 'sawtooth', f: 520 + (i % 2) * 30, start: i * 0.07, dauer: 0.09, laut: 0.04, filter: 1800 }); },
+    tierDrin() { [72, 76, 79, 84].forEach((m, i) => ton({ typ: 'triangle', f: N(m), start: i * 0.06, dauer: 0.25, laut: 0.09 })); },
+    nehmen() { ton({ f: 600, fEnde: 900, gleiten: 0.05, dauer: 0.08, laut: 0.1 }); },
+    ablegen() { ton({ typ: 'triangle', f: 300, fEnde: 220, dauer: 0.1, laut: 0.14 }); rauschen({ filterTyp: 'bandpass', f: 1200, q: 3, dauer: 0.04, laut: 0.12 }); },
+    wegwerfen() { rauschen({ filterTyp: 'lowpass', f: 900, fEnde: 300, dauer: 0.2, laut: 0.2 }); ton({ typ: 'triangle', f: 200, fEnde: 120, dauer: 0.15, laut: 0.1 }); },
+    hacken() { rauschen({ filterTyp: 'bandpass', f: 2500, q: 4, dauer: 0.03, laut: 0.16 }); ton({ typ: 'triangle', f: 320, dauer: 0.04, laut: 0.06 }); },
+    geschnitten() { [79, 84].forEach((m, i) => ton({ f: N(m), start: i * 0.07, dauer: 0.2, laut: 0.08 })); },
+    bestellung() { ton({ f: N(88), dauer: 0.5, laut: 0.07 }); ton({ f: N(93), start: 0.12, dauer: 0.6, laut: 0.06 }); },
+    mampf() {
+      for (let i = 0; i < 3; i++) rauschen({ filterTyp: 'bandpass', f: 700 + i * 120, q: 2, start: i * 0.12, dauer: 0.07, laut: 0.16 });
+      [76, 79, 84, 88].forEach((m, i) => ton({ typ: 'triangle', f: N(m), start: 0.38 + i * 0.06, dauer: 0.22, laut: 0.08 }));
+    },
+    falsch() { ton({ typ: 'square', f: 180, dauer: 0.12, laut: 0.06, filter: 900 }); ton({ typ: 'square', f: 150, start: 0.14, dauer: 0.18, laut: 0.06, filter: 900 }); },
+    hmpf() { ton({ typ: 'sawtooth', f: 160, fEnde: 110, gleiten: 0.3, dauer: 0.35, laut: 0.06, filter: 700 }); },
+    waschbaer() { for (let i = 0; i < 5; i++) ton({ typ: 'square', f: 1400 + Math.random() * 600, start: i * 0.05, dauer: 0.03, laut: 0.025, filter: 3500 }); },
+    geklaut() { rauschen({ filterTyp: 'bandpass', f: 1500, fEnde: 600, q: 2, dauer: 0.25, laut: 0.12 }); ton({ typ: 'triangle', f: N(76), fEnde: N(64), gleiten: 0.3, dauer: 0.35, laut: 0.07 }); },
+    husch() { rauschen({ filterTyp: 'highpass', f: 2500, fEnde: 5000, dauer: 0.2, laut: 0.1 }); },
+    gong() {                                  // Messinggong: tiefer Grundton mit Obertönen
+      for (const [f, l] of [[220, 0.2], [331, 0.1], [442, 0.07], [663, 0.04]]) ton({ f, dauer: 1.6, laut: l });
+      rauschen({ filterTyp: 'bandpass', f: 1800, q: 1, dauer: 0.1, laut: 0.2 });
+    },
     // Siegesmelodie: kleine Fanfare mit Akkorden (eigene Komposition)
     sieg() {
       const melodie = [[72, 0, 0.15], [72, 0.16, 0.15], [72, 0.32, 0.15], [76, 0.48, 0.45], [74, 0.96, 0.15], [76, 1.12, 0.15], [79, 1.28, 0.7], [84, 2.0, 1.3]];
@@ -1150,6 +1210,36 @@ const Sound = (() => {
         [['G5', 1], ['D5', 1], ['Bb4', 1], ['G4', 2], ['Bb4', 1]], [['A4', 2], ['F#4', 1], ['D4', 2], ['F#4', 1]],
         [['G4', 1], ['Bb4', 1], ['Eb5', 1], ['D5', 2], ['Bb4', 1]], [['C5', 1], ['Eb5', 1], ['G5', 1], ['Eb5', 2], ['C5', 1]],
         [['D5', 2], ['A4', 1], ['F#4', 2], ['A4', 1]], [['D5', 3], ['D4', 3]],
+      ],
+    },
+    // Eigene Komposition: ein fröhlicher Zoo-Marsch in C-Dur mit Marimba
+    zoo: {
+      achtel: 0.2, instrument: 'marimba',
+      akkorde: ['C', 'C', 'F', 'G', 'C', 'Am', 'F', 'G', 'C', 'C', 'F', 'G', 'Am', 'F', 'G', 'C'],
+      melodie: [
+        [['C5', 1], ['E5', 1], ['G5', 1], ['E5', 2], ['C5', 1]], [['D5', 1], ['E5', 1], ['F5', 1], ['E5', 2], ['D5', 1]],
+        [['C5', 1], ['F5', 1], ['A5', 1], ['F5', 2], ['C5', 1]], [['B4', 2], ['D5', 1], ['G4', 3]],
+        [['E5', 1], ['G5', 1], ['C6', 1], ['G5', 2], ['E5', 1]], [['A4', 1], ['C5', 1], ['E5', 1], ['A5', 2], ['E5', 1]],
+        [['F5', 1], ['E5', 1], ['D5', 1], ['C5', 2], ['A4', 1]], [['G4', 2], ['B4', 1], ['D5', 3]],
+        [['G5', 1], ['E5', 1], ['C5', 1], ['E5', 1], ['G5', 1], ['C6', 1]], [['B5', 1], ['A5', 1], ['G5', 1], ['E5', 3]],
+        [['A5', 1], ['G5', 1], ['F5', 1], ['C5', 2], ['F5', 1]], [['D5', 2], ['G5', 1], ['B4', 3]],
+        [['C5', 1], ['E5', 1], ['A5', 1], ['G5', 2], ['E5', 1]], [['F5', 1], ['A5', 1], ['C6', 1], ['A5', 2], ['F5', 1]],
+        [['G5', 2], ['F5', 1], ['D5', 2], ['B4', 1]], [['C5', 5], [null, 1]],
+      ],
+    },
+    // Eigene Komposition: eine flotte Küchen-Polka in G-Dur mit Akkordeon
+    kueche: {
+      achtel: 0.17, instrument: 'akkordeon',
+      akkorde: ['G', 'G', 'D', 'D', 'G', 'C', 'D', 'G', 'Em', 'C', 'G', 'D', 'C', 'G', 'D', 'G'],
+      melodie: [
+        [['D5', 1], ['G5', 1], ['B5', 1], ['G5', 1], ['D5', 2]], [['B4', 1], ['D5', 1], ['G5', 1], ['F#5', 1], ['G5', 2]],
+        [['A5', 1], ['F#5', 1], ['D5', 1], ['F#5', 1], ['A5', 2]], [['C6', 1], ['B5', 1], ['A5', 1], ['F#5', 1], ['D5', 2]],
+        [['G5', 1], ['B5', 1], ['D6', 1], ['B5', 1], ['G5', 2]], [['E5', 1], ['G5', 1], ['C6', 1], ['G5', 1], ['E5', 2]],
+        [['F#5', 1], ['A5', 1], ['D5', 1], ['E5', 1], ['F#5', 2]], [['G5', 3], ['D5', 3]],
+        [['E5', 1], ['G5', 1], ['B5', 1], ['G5', 1], ['E5', 2]], [['C5', 1], ['E5', 1], ['G5', 1], ['E5', 1], ['C5', 2]],
+        [['D5', 1], ['G5', 1], ['B5', 1], ['A5', 1], ['G5', 2]], [['F#5', 1], ['E5', 1], ['D5', 1], ['E5', 1], ['F#5', 2]],
+        [['E5', 1], ['C5', 1], ['E5', 1], ['G5', 1], ['C6', 2]], [['B5', 1], ['G5', 1], ['D5', 1], ['G5', 1], ['B5', 2]],
+        [['A5', 1], ['F#5', 1], ['A5', 1], ['C6', 1], ['A5', 2]], [['G5', 4], [null, 2]],
       ],
     },
   };
@@ -1570,7 +1660,7 @@ function boxAbstand(b, px, py) {
 
 // Schalter der Welt (z. B. offenes Tor) – beim Host aus dem Spielzustand,
 // beim Gast aus dem letzten Snapshot. Die Vorhersage nutzt dieselbe Kollision.
-const Weltschalter = { tor: false, bruecke: false, turmWinkel: 0 };
+const Weltschalter = { tor: false, bruecke: false, turmWinkel: 0, zooTor: false };
 
 // Kreis (x, y, r) in der begehbaren Fläche halten: Insel ODER Steg (ohne Insel: nur die Rechtecke, z. B. der Wehrgang)
 function begehbarKorrigieren(w, x, y, r) {
@@ -2187,6 +2277,206 @@ const WELT_DRACHE = (() => {
   return D;
 })();
 
+// ════ Welt 3: der Zoo ════
+// ── Abschnitt 1: der Streichelzoo ──
+// Die Spielzeugtiere sind ausgebüxt: zwei Ferkel, zwei Lämmer und eine Entenmama mit drei Küken.
+// Sie laufen vor den Figuren weg – zu zweit treibt man sie von zwei Seiten in ihre Gehege.
+const ZOO_TIERE = ['ferkel', 'ente', 'kueken', 'lamm'];
+const WELT_STREICHEL = (() => {
+  const W = {
+    name: 'Streichelzoo',
+    platte: { x: 0, y: 0, w: 2400, h: 2000, r: 150 },
+    insel: rundPolygon(70, 110, 2260, 1820, 100),
+    begehbar: [],
+    mitte: { x: 1200, y: 1050 },
+    start: [{ x: 1140, y: 1700 }, { x: 1260, y: 1700 }],      // gleich hinter dem Eingangsbogen
+    // Gehege: Zaun-Rechteck mit einer Öffnung (Seite: 'o'sten, 's'üden, 'w'esten) – nur das passende Tier darf hinein
+    gehege: [
+      { typ: 'ferkel', x: 150, y: 620, w: 450, h: 460, seite: 'o', von: 770, bis: 930, farbe: '#ff8fb3', name: 'Ferkel' },
+      { typ: 'ente', x: 950, y: 150, w: 500, h: 390, seite: 's', von: 1120, bis: 1280, farbe: '#ffd23f', name: 'Enten' },
+      { typ: 'lamm', x: 1800, y: 620, w: 450, h: 460, seite: 'w', von: 770, bis: 930, farbe: '#9fd3ff', name: 'Lämmer' },
+    ],
+    // Ausgang zur Futterküche: Zaun mit Tor im Nordosten (öffnet sich, wenn alle Tiere zu Hause sind)
+    zaunY: 330, zaunX0: 1450, zaunX1: 2330, tor: { x: 1840, w: 120 },
+    ausgang: { x: 1560, y: 140, w: 680, h: 170 },
+    tiere: [
+      { typ: 'ferkel', x: 1450, y: 1450 }, { typ: 'ferkel', x: 850, y: 1360 },
+      { typ: 'ente', x: 1650, y: 1240 },
+      { typ: 'kueken', x: 1690, y: 1280 }, { typ: 'kueken', x: 1720, y: 1310 }, { typ: 'kueken', x: 1750, y: 1340 },
+      { typ: 'lamm', x: 700, y: 1640 }, { typ: 'lamm', x: 1720, y: 1660 },
+    ],
+    wege: [
+      [[1200, 1960], [1200, 1300], [1200, 1060]],
+      [[1200, 1060], [900, 920], [640, 850]],
+      [[1200, 1060], [1200, 580]],
+      [[1200, 1060], [1500, 920], [1760, 850]],
+      [[1500, 920], [1700, 620], [1900, 360], [1900, 200]],
+    ],
+    kreise: [], boxen: [], deko: [], boden: [], lichter: [], schilder: [], muenzen: [],
+  };
+  const { deko, kreise, boxen } = W, D = 16;
+  // Zäune der Gehege (für alle) und die Öffnungen (Sperren für fremde Tiere)
+  W.sperren = [];
+  W.gehege.forEach((g, k) => {
+    const x1 = g.x + g.w, y1 = g.y + g.h;
+    const seiten = {
+      n: [{ x: g.x, y: g.y, w: g.w, h: D }], s: [{ x: g.x, y: y1 - D, w: g.w, h: D }],
+      w: [{ x: g.x, y: g.y, w: D, h: g.h }], o: [{ x: x1 - D, y: g.y, w: D, h: g.h }],
+    };
+    if (g.seite === 's') { seiten.s = [{ x: g.x, y: y1 - D, w: g.von - g.x, h: D }, { x: g.bis, y: y1 - D, w: x1 - g.bis, h: D }]; g.oeffnung = { x: g.von, y: y1 - D - 4, w: g.bis - g.von, h: D + 8 }; }
+    if (g.seite === 'o') { seiten.o = [{ x: x1 - D, y: g.y, w: D, h: g.von - g.y }, { x: x1 - D, y: g.bis, w: D, h: y1 - g.bis }]; g.oeffnung = { x: x1 - D - 4, y: g.von, w: D + 8, h: g.bis - g.von }; }
+    if (g.seite === 'w') { seiten.w = [{ x: g.x, y: g.y, w: D, h: g.von - g.y }, { x: g.x, y: g.bis, w: D, h: y1 - g.bis }]; g.oeffnung = { x: g.x - 4, y: g.von, w: D + 8, h: g.bis - g.von }; }
+    for (const s of ['n', 's', 'w', 'o']) for (const b of seiten[s]) boxen.push(b);
+    g.innen = { x: g.x + D + 10, y: g.y + D + 10, w: g.w - 2 * D - 20, h: g.h - 2 * D - 20 };
+    g.eingang = g.seite === 's' ? { x: (g.von + g.bis) / 2, y: y1 + 40 } : g.seite === 'o' ? { x: x1 + 40, y: (g.von + g.bis) / 2 } : { x: g.x - 40, y: (g.von + g.bis) / 2 };
+    g.k = k;
+    W.sperren.push(g.oeffnung);
+  });
+  // Hinter dem Entengehege bleibt nur ein schmaler Streifen bis zum Rand – kein Schlupfloch am Tor vorbei
+  boxen.push({ x: 950, y: 40, w: 500, h: 116 });
+  // Zaun mit Tor zur Futterküche – das Tor sperrt, bis alle Tiere zu Hause sind (Schalter "zooTor")
+  boxen.push({ x: W.zaunX0, y: W.zaunY - 8, w: W.tor.x - W.zaunX0, h: 16 }, { x: W.tor.x + W.tor.w, y: W.zaunY - 8, w: W.zaunX1 - W.tor.x - W.tor.w, h: 16 });
+  boxen.push({ x: W.tor.x, y: W.zaunY - 8, w: W.tor.w, h: 16, schalter: 'zooTor' });
+  const torZu = { x: W.tor.x, y: W.zaunY - 8, w: W.tor.w, h: 16 };     // für Tiere bleibt das Tor immer zu
+  // Kollisionswelten der Tiere: draußen kommen sie nur in ihr eigenes Gehege, drinnen nicht mehr heraus
+  // (die Boxen-Listen entstehen unten, wenn alle Hindernisse feststehen)
+  W.tierWelt = {}; W.tierWeltDrin = { insel: W.insel, begehbar: [], kreise, boxen: [] };
+  const tierWeltenBauen = () => {
+    W.tierWeltDrin.boxen = boxen.concat(W.sperren, [torZu]);
+    for (const typ of ZOO_TIERE) {
+      const eigen = typ === 'kueken' ? 'ente' : typ;
+      W.tierWelt[typ] = { insel: W.insel, begehbar: [], kreise, boxen: boxen.concat(W.gehege.filter((g) => g.typ !== eigen).map((g) => g.oeffnung), [torZu]) };
+    }
+  };
+  // Deko: Brunnen, Bäume, Büsche, Bänke, Luftballons
+  deko.push({ typ: 'brunnen', x: 1200, y: 1060 }); kreise.push({ x: 1200, y: 1054, r: 62 });
+  const baum = (x, y, s, farbe) => { deko.push({ typ: 'baum', x, y, s, farbe, seed: (x * 7 + y * 3) % 977 }); kreise.push({ x, y: y - 4, r: 14 * s }); };
+  const busch = (x, y, s) => { deko.push({ typ: 'busch', x, y, s, seed: (x * 5 + y * 3) % 983 }); kreise.push({ x, y: y - 6, r: 16 * s }); };
+  const bank = (x, y) => { deko.push({ typ: 'bank', x, y }); boxen.push({ x: x - 46, y: y - 22, w: 92, h: 24 }); };
+  const ballons = (x, y, seed) => { deko.push({ typ: 'ballons', x, y, seed }); kreise.push({ x, y, r: 8 }); };
+  baum(260, 1300, 1.05, '#4cc15c'); baum(520, 1820, 0.95, '#6fd16a'); baum(2140, 1300, 1.0, '#4cc15c'); baum(1900, 1820, 1.05, '#6fd16a');
+  baum(700, 300, 1.0, '#6fd16a'); baum(300, 380, 0.9, '#4cc15c'); baum(2180, 1700, 0.9, '#4cc15c'); baum(160, 1700, 0.95, '#6fd16a');
+  busch(820, 1180, 1); busch(1580, 1180, 1); busch(950, 1620, 0.95); busch(1460, 1640, 1.05); busch(560, 1480, 0.9); busch(1840, 1460, 0.95);
+  busch(760, 560, 0.9); busch(1620, 520, 0.9);
+  bank(1000, 1250); bank(1400, 1250);
+  ballons(1040, 1880, 1); ballons(1360, 1880, 2);
+  const schild = (x, y, tasten, text) => { const s = { typ: 'schild', x, y, tasten, text, id: 100 + W.schilder.length }; deko.push(s); W.schilder.push(s); kreise.push({ x, y, r: 9 }); };
+  schild(1070, 1660, [], 'Die Tiere sind ausgebüxt! Treibt sie zurück in ihre Gehege – sie laufen vor euch weg. Zu zweit von zwei Seiten klappt es am besten.');
+  schild(1060, 650, [], 'Die Küken laufen immer ihrer Mama hinterher – treibt die Entenmama ins Gehege!');
+  schild(1760, 400, [], 'Zur Futterküche: Das Tor geht auf, sobald alle Tiere wieder zu Hause sind.');
+  // ── Münzen (18) ──
+  const m = [
+    [1200, 1660], [1200, 1520], [1200, 1380], [1060, 980], [1340, 980],
+    [380, 760], [380, 960], [1100, 300], [1300, 300], [2020, 760], [2020, 960],
+    [300, 1560], [2100, 1560], [640, 1080], [1760, 1080], [1700, 760], [2000, 220], [1800, 220],
+  ];
+  m.forEach(([x, y], i) => W.muenzen.push({ id: i, x, y }));
+  tierWeltenBauen();
+  // ── Blumen & Grasbüschel ──
+  const rnd = zufallsGen(3030);
+  const frei = (x, y, abstand) => kreise.every((k) => Math.hypot(k.x - x, k.y - y) > k.r + abstand)
+    && boxen.every((b) => boxAbstand(b, x, y).d < -abstand) && W.muenzen.every((mm) => Math.hypot(mm.x - x, mm.y - y) > 26)
+    && W.gehege.every((g) => boxAbstand(g, x, y).d < -10);
+  let n = 0, versuche = 0;
+  while (n < 80 && versuche++ < 6000) {
+    const x = 120 + rnd() * 2160, y = 160 + rnd() * 1760;
+    if (polygonAbstand(W.insel, x, y).d < 20 || !frei(x, y, 18)) continue;
+    W.boden.push(rnd() < 0.55
+      ? { typ: 'blume', x, y, s: 0.8 + rnd() * 0.5, farbe: ['#ff6fae', '#ffd84a', '#ffffff', '#8d5bd8', '#ef5a48'][(rnd() * 5) | 0], seed: (rnd() * 1000) | 0 }
+      : { typ: 'gras', x, y, s: 0.8 + rnd() * 0.6, seed: (rnd() * 1000) | 0 });
+    n++;
+  }
+  return W;
+})();
+
+// ── Abschnitt 2: die Futterküche ──
+// Der Koch bleibt in der Küche (Kisten, Schneidebrett, Mülleimer, Gong), der Lieferant draußen.
+// Über die Durchreiche wandert das Futter zu Affe, Elefant, Pinguin und Hase.
+const FUTTER = [null,
+  { id: 'banane', name: 'Banane', farbe: '#ffd23f' }, { id: 'fisch', name: 'Fisch', farbe: '#6fb6ff' },
+  { id: 'moehre', name: 'Möhre', farbe: '#ff8a2a' }, { id: 'moehre2', name: 'Möhrenstücke', farbe: '#ff8a2a', geschnitten: true },
+  { id: 'apfel', name: 'Apfel', farbe: '#ef3b2c' }, { id: 'apfel2', name: 'Apfelschnitze', farbe: '#ef3b2c', geschnitten: true },
+];
+const FUTTER_EMOJI = ['', '🍌', '🐟', '🥕', '🥕✂️', '🍎', '🍎✂️'];
+const ZOO_EMOJI = { affe: '🐵', elefant: '🐘', pinguin: '🐧', hase: '🐰' };
+const WELT_KUECHE = (() => {
+  const K = {
+    name: 'Futterküche',
+    platte: { x: 0, y: 0, w: 2400, h: 1900, r: 150 },
+    mitte: { x: 1200, y: 960 },
+    haus: { x: 240, y: 1100, w: 800, h: 600 },           // Küchengebäude (Außenmauern)
+    innen: { x: 260, y: 1120, w: 760, h: 560 },          // Küche (hier läuft der Koch)
+    theke: { x: 520, y: 1100, w: 360, h: 34 },           // Durchreiche in der Nordwand
+    plaetze: [{ x: 580, y: 1117 }, { x: 700, y: 1117 }, { x: 820, y: 1117 }],
+    kisten: [
+      { futter: 1, x: 360, y: 1610 }, { futter: 2, x: 540, y: 1640 }, { futter: 3, x: 740, y: 1640 }, { futter: 5, x: 920, y: 1610 },
+    ],
+    brett: { x: 945, y: 1300 },                          // Schneidebrett auf einem Tisch an der Ostwand
+    muell: { x: 300, y: 1260 },
+    gong: { x: 440, y: 1150 },
+    kochStart: { x: 700, y: 1330 }, lieferStart: { x: 700, y: 980 },
+    // Gehege mit Futterluke: welches Futter das Tier möchte
+    tiere: [
+      { id: 'affe', name: 'Affe', futter: 1, b: { x: 150, y: 200, w: 520, h: 420 }, luke: { x: 410, y: 636 } },
+      { id: 'elefant', name: 'Elefant', futter: 6, b: { x: 900, y: 150, w: 600, h: 420 }, luke: { x: 1200, y: 586 } },
+      { id: 'pinguin', name: 'Pinguin', futter: 2, b: { x: 1750, y: 200, w: 520, h: 420 }, luke: { x: 2010, y: 636 } },
+      { id: 'hase', name: 'Hase', futter: 4, b: { x: 1820, y: 1050, w: 450, h: 450 }, luke: { x: 1804, y: 1275 } },
+    ],
+    verstecke: [{ x: 1380, y: 1660 }, { x: 170, y: 900 }, { x: 2230, y: 860 }],   // Büsche des Waschbären
+    wege: [
+      [[700, 1070], [900, 920], [1200, 860]],
+      [[1200, 860], [700, 760], [410, 690]],
+      [[1200, 860], [1200, 640]],
+      [[1200, 860], [1700, 760], [2010, 690]],
+      [[1200, 860], [1500, 1100], [1740, 1275]],
+      [[1200, 860], [1300, 1300], [1380, 1600]],
+    ],
+    muenzen: [], deko: [], boden: [], lichter: [], schilder: [],
+  };
+  const HS = K.haus, IN = K.innen;
+  // Welt des Lieferanten: die Wiese draußen – Küche und Gehege sind Hindernisse
+  const draussen = { insel: rundPolygon(70, 110, 2260, 1720, 100), begehbar: [], kreise: [], boxen: [{ ...HS }] };
+  for (const t of K.tiere) draussen.boxen.push(t.b);
+  // Welt des Kochs: nur die Küche – Kisten und Tisch sind Hindernisse
+  const koch = { insel: [[IN.x, IN.y], [IN.x + IN.w, IN.y], [IN.x + IN.w, IN.y + IN.h], [IN.x, IN.y + IN.h]], begehbar: [], kreise: [], boxen: [] };
+  for (const k of K.kisten) koch.boxen.push({ x: k.x - 48, y: k.y - 30, w: 96, h: 56 });
+  koch.boxen.push({ x: K.brett.x - 45, y: K.brett.y - 50, w: IN.x + IN.w - (K.brett.x - 45), h: 100 });   // Tisch bis an die Wand
+  koch.kreise.push({ x: K.muell.x, y: K.muell.y - 4, r: 22 });
+  K.draussen = draussen; K.koch = koch;
+  const { deko } = K;
+  const baum = (x, y, s, farbe) => { deko.push({ typ: 'baum', x, y, s, farbe, seed: (x * 7 + y * 3) % 977 }); draussen.kreise.push({ x, y: y - 4, r: 14 * s }); };
+  const busch = (x, y, s) => { deko.push({ typ: 'busch', x, y, s, seed: (x * 5 + y * 3) % 983 }); draussen.kreise.push({ x, y: y - 6, r: 16 * s }); };
+  baum(1500, 1720, 1.0, '#4cc15c'); baum(2160, 1700, 0.95, '#6fd16a'); baum(1650, 1450, 0.9, '#6fd16a'); baum(160, 1020, 0.85, '#4cc15c');
+  baum(820, 700, 0.9, '#6fd16a'); baum(1580, 700, 0.9, '#4cc15c');
+  for (const v of K.verstecke) { deko.push({ typ: 'busch', x: v.x, y: v.y + 14, s: 1.35, seed: (v.x * 3) % 991 }); }
+  busch(1100, 1400, 0.95); busch(1960, 1640, 1); busch(600, 900, 0.9); busch(1800, 900, 0.9);
+  const schild = (welt, x, y, tasten, text) => { const s = { typ: 'schild', x, y, tasten, text, id: 120 + K.schilder.length }; deko.push(s); K.schilder.push(s); welt.kreise.push({ x, y, r: 9 }); };
+  schild(koch, 860, 1450, ['E'], 'Koch: E an einer Kiste nimmt Futter, E an der Durchreiche legt es ab. Möhren und Äpfel erst am Brett kleinschneiden: E halten!');
+  schild(draussen, 980, 1010, ['E'], 'Lieferant: Futter an der Durchreiche nehmen und zur richtigen Futterluke bringen – E füttert. Vorsicht, Waschbär!');
+  // ── Münzen (14, draußen) ──
+  const m = [
+    [900, 920], [1050, 880], [1350, 860], [700, 760], [520, 710], [1200, 720], [1700, 770], [1880, 720],
+    [1500, 1100], [1640, 1220], [1300, 1300], [1340, 1500], [300, 800], [2140, 980],
+  ];
+  m.forEach(([x, y], i) => K.muenzen.push({ id: i, x, y }));
+  // Licht aus den Küchenfenstern
+  K.lichter.push({ x: 640, y: 1400, r: 420, staerke: 0.18 });
+  // ── Blumen & Gras draußen ──
+  const rnd = zufallsGen(4141);
+  let n = 0, versuche = 0;
+  while (n < 70 && versuche++ < 6000) {
+    const x = 120 + rnd() * 2160, y = 160 + rnd() * 1640;
+    if (polygonAbstand(draussen.insel, x, y).d < 20 || draussen.boxen.some((b) => boxAbstand(b, x, y).d > -24)
+      || draussen.kreise.some((k) => Math.hypot(k.x - x, k.y - y) < k.r + 18) || K.muenzen.some((mm) => Math.hypot(mm.x - x, mm.y - y) < 26)
+      || K.verstecke.some((v) => Math.hypot(v.x - x, v.y - y) < 60)) continue;
+    K.boden.push(rnd() < 0.5
+      ? { typ: 'blume', x, y, s: 0.8 + rnd() * 0.5, farbe: ['#ff6fae', '#ffd84a', '#ffffff', '#8d5bd8'][(rnd() * 4) | 0], seed: (rnd() * 1000) | 0 }
+      : { typ: 'gras', x, y, s: 0.8 + rnd() * 0.6, seed: (rnd() * 1000) | 0 });
+    n++;
+  }
+  return K;
+})();
+
 /* ════════════════════════════════════════════════════════════════════
    9. LOGIK – die Spielsimulation. Läuft NUR beim Host (feste Tickrate).
    Ausnahmen: bewegeSpieler() und bewegeSchiff() benutzt auch der Gast, um
@@ -2243,6 +2533,13 @@ const ROLLEN = {
     liste: [
       { id: 'schild', name: 'Schild', zeilen: ['Maus: Schild ausrichten', 'Hinter dir ist es feuerfest', 'Beschütze die Armbrust!'] },
       { id: 'armbrust', name: 'Armbrust', zeilen: ['Maus: zielen · Klick: schießen', 'E: nachladen', 'Trefft die leuchtende Brust!'] },
+    ],
+  },
+  kueche: {
+    titel: 'Abschnitt 2: Die Futterküche',
+    liste: [
+      { id: 'koch', name: 'Koch', zeilen: ['Du bleibst in der Küche', 'E: nehmen · ablegen', 'Möhren & Äpfel: am Brett E halten'] },
+      { id: 'lieferant', name: 'Lieferant', zeilen: ['Du bringst das Futter', 'E an der Durchreiche: nehmen', 'E an der Futterluke: füttern'] },
     ],
   },
 };
@@ -2363,7 +2660,9 @@ function neuerSpieler(i, pos) {
     // Ritterburg: kurbelt an einer Seilwinde, steckt im Heuhaufen, wird gerade gesehen (0 … 1)
     kurbelt: false, versteckt: false, entdeckt: 0,
     // Turmspitze: Richtung von Schild bzw. Armbrust (zeigt zur eigenen Maus)
-    schildW: -Math.PI / 2 };
+    schildW: -Math.PI / 2,
+    // Zoo: Futter in der Hand (Nummer in FUTTER) und Schneide-Fortschritt am Brett
+    hat: 0, schneiden: 0 };
 }
 const neueRollenwahl = (fuer) => ({ fuer, wahl: [null, null], countdown: -1 });
 function neuerSpielzustand() {
@@ -2449,6 +2748,8 @@ function hostTick() {
   else if (z.ab === 'hof') hofTick(z, eigene, gast);
   else if (z.ab === 'turm') turmTick(z, eigene, gast);
   else if (z.ab === 'drache') dracheTick(z, eigene, gast);
+  else if (z.ab === 'streichel') streichelTick(z, eigene, gast);
+  else if (z.ab === 'kueche') kuecheTick(z, eigene, gast);
   else krakeTick(z, eigene, gast);
   if (z.phase === 'rollen') rollenTick(z);
   blendeTick(z);
@@ -2458,7 +2759,7 @@ function hostTick() {
 // Spielzeit der aktuellen Welt (für den Siegerbildschirm)
 function spielzeitZaehlen(z) {
   if ((z.phase !== 'spiel' && z.phase !== 'rollen') || z.siegZeit > 0) return;   // nach dem Schlüssel zählt nichts mehr
-  (z.welt === 'ritter' ? Spielstand.d.welt2 : Spielstand.d.welt1).zeit += DT;
+  (z.welt === 'ritter' ? Spielstand.d.welt2 : z.welt === 'zoo' ? Spielstand.d.welt3 : Spielstand.d.welt1).zeit += DT;
   if (z.tick % 600 === 0) Spielstand.bald();
 }
 
@@ -2506,6 +2807,7 @@ function blendeTick(z) {
     else if (a === 'zumTurm') turmStarten(z);
     else if (a === 'zumDrachen') dracheStarten(z, 1);
     else if (a === 'cpDrache') dracheCheckpointLaden(z);
+    else if (a === 'zurKueche') kuecheStarten(z);
   }
 }
 
@@ -2759,13 +3061,14 @@ function rollenFertig(z) {
     if (z.ab === 'hof') hofFigurenSetzen(z);
     if (z.ab === 'turm') turmFigurenSetzen(z);
     if (z.ab === 'drache') dracheFigurenSetzen(z);
+    if (z.ab === 'kueche') kuecheFigurenSetzen(z);
     ereignis(['los']);
     if (z.ab === 'krake') ereignis(['krakeAuf', z.krake.phase]);
     if (z.ab === 'drache') ereignis(['drachAuf', z.drache.phase]);
   } else {
     // Erst abblenden – die neuen Rollen gelten ab dem neuen Abschnitt
     z.rollenNaechste = neu; z.phase = 'uebergang';
-    blendeStarten(z, { schiff: 'zumSchiff', insel: 'zurInsel', krake: 'zurKrake', hof: 'zumHof', turm: 'zumTurm', drache: 'zumDrachen' }[fuer]);
+    blendeStarten(z, { schiff: 'zumSchiff', insel: 'zurInsel', krake: 'zurKrake', hof: 'zumHof', turm: 'zumTurm', drache: 'zumDrachen', kueche: 'zurKueche' }[fuer]);
   }
 }
 function rollenUebernehmen(z) { if (z.rollenNaechste) { z.rollenFest = z.rollenNaechste; z.rollenNaechste = null; } }
@@ -4247,6 +4550,460 @@ function drachenSchluessel(z, dt) {
   ritterSiegSchritt(z, dt);
 }
 
+// ═══ Welt 3: der Zoo ═══
+const ZOO = {
+  fluchtR: 240,                                   // so nah kommen die Figuren, bevor ein Tier wegläuft
+  tempo: { ferkel: 165, ente: 140, kueken: 210, lamm: 122 },
+  radius: { ferkel: 17, ente: 17, kueken: 10, lamm: 19 },
+  bummel: 36,                                     // gemütliches Umherlaufen
+  heimR: 300,                                     // nahe am eigenen Gehege läuft ein Tier gern hinein
+  lieferZiel: 8, geduld: 50, schneidZeit: 1.2, greifR: 80,
+  waschbaerTempo: 150, waschbaerFlucht: 205, waschbaerSchreck: 115,   // auf der Flucht etwas langsamer als die Figuren (235): Hinterherrennen lohnt sich
+};
+const WASCHBAER_ZUSTAND = ['versteckt', 'schleicht', 'wartet', 'flieht'];
+const gehegeVon = (typ) => WELT_STREICHEL.gehege.find((g) => g.typ === (typ === 'kueken' ? 'ente' : typ));
+function neuerSpielzustandZoo() {
+  const sd = Spielstand.d.welt3;
+  const z = {
+    welt: 'zoo',
+    tick: 0, zeit: 0, ab: 'streichel', phase: 'spiel', blende: 0, blendeAktion: null, blendeErledigt: true,
+    spieler: [0, 1].map((i) => neuerSpieler(i, WELT_STREICHEL.start[i])),
+    tutorial: fertigesTutorial(), tutorialGeaendert: false,
+    intro: 0, wachGemeldet: true, markZaehler: 0, kugelZaehler: 0,
+    rollen: null, rollenFest: null, rollenNaechste: null,
+    streichel: null, kueche: null, br: null, hof: null, turm: null, drache: null, schiff: null, kugeln: [], insel: null, krake: null,
+    siegZeit: 0, siegWerte: null, neuerSchluessel: false, siegArt: null,
+  };
+  // Fortsetzen in der Futterküche: erst die Rollen wählen
+  if (sd.abschnitt === 'kueche') { kuecheAufbauen(z); z.phase = 'rollen'; z.rollen = neueRollenwahl('kueche'); }
+  else streichelAufbauen(z);
+  return z;
+}
+// Münzen im Zoo (Streichelzoo und Futterküche)
+const ZOO_MUENZEN = {
+  streichel: [() => WELT_STREICHEL, (z) => z.streichel, 'muenzen', 'm7'],
+  kueche: [() => WELT_KUECHE, (z) => z.kueche, 'kuecheMuenzen', 'm8'],
+};
+function zooMuenzenPruefen(z, ab) {
+  const [welt, zustand, liste, art] = ZOO_MUENZEN[ab], W = welt(), Z = zustand(z);
+  const r2 = KONFIG.muenzRadius * KONFIG.muenzRadius;
+  W.muenzen.forEach((m, k) => {
+    if (Z.muenzenWeg[k]) return;
+    for (let i = 0; i < 2; i++) {
+      const sp = z.spieler[i], dx = sp.x - m.x, dy = sp.y - m.y;
+      if (sp.ko || dx * dx + dy * dy >= r2) continue;
+      Z.muenzenWeg[k] = true;
+      sp.kombo = sp.komboZeit > 0 ? sp.kombo + 1 : 0; sp.komboZeit = 1.5;
+      const sd = Spielstand.d;
+      sd.muenzenGesamt++;
+      if (!sd.welt3[liste].includes(m.id)) sd.welt3[liste].push(m.id);
+      ereignis([art, k, i, sp.kombo]);
+      for (const h of Spielstand.huetePruefen()) ereignis(['hut', h]);
+      Spielstand.bald();
+      break;
+    }
+  });
+}
+
+// ═══ Abschnitt 1: der Streichelzoo ═══
+// Tiere laufen vor den Figuren weg (Ferkel im Zickzack, Lämmer bleiben manchmal bockig stehen).
+// Die Küken folgen der Spur ihrer Mama. Wer im eigenen Gehege ankommt, bleibt drin.
+function neuesTier(d, k, drin) {
+  let x = d.x, y = d.y;
+  if (drin) { const I = gehegeVon(d.typ).innen; x = I.x + 40 + ((k * 97) % Math.max(1, I.w - 80)); y = I.y + 40 + ((k * 61) % Math.max(1, I.h - 80)); }
+  return { typ: d.typ, x, y, vx: 0, vy: 0, w: Math.random() * TAU, drin, pause: 0, zitter: 0, zitterT: 0, trotz: 0, sprint: 0, quiekCool: 0 };
+}
+function streichelAufbauen(z) {
+  const sd = Spielstand.d.welt3, W = WELT_STREICHEL;
+  z.ab = 'streichel'; z.kueche = null;
+  z.streichel = {
+    muenzenWeg: W.muenzen.map((m) => sd.muenzen.includes(m.id)),
+    tiere: W.tiere.map((d, k) => neuesTier(d, k, sd.tiere.includes(k))),
+    spur: [], spurT: 0, tor: 0, einstiegZeit: 0, fertig: false,
+  };
+  const S = z.streichel;
+  S.fertig = S.tiere.every((a) => a.drin);
+  if (S.fertig) S.tor = 1;
+  Weltschalter.zooTor = S.fertig;
+  streichelFigurenSetzen(z);
+}
+function streichelFigurenSetzen(z) {
+  const S = WELT_STREICHEL.start;
+  z.spieler.forEach((sp, i) => Object.assign(sp, { x: S[i].x, y: S[i].y, px: S[i].x, py: S[i].y, vx: 0, vy: 0, herzen: KONFIG.herzen, ko: false, wb: 0,
+    unv: 1.2, hand: 0, hf: 0, hat: 0, schneiden: 0, kurbelt: false, versteckt: false, entdeckt: 0, tp: sp.tp + 1 }));
+}
+function streichelTick(z, eigene, gast) {
+  const spielt = z.phase === 'spiel' && z.blende <= 0, S = z.streichel, W = WELT_STREICHEL;
+  Weltschalter.zooTor = S.tor > 0.5;
+  ritterSpielerSchritt(z, 0, eigene, spielt, W, true);
+  for (const f of gast) { ritterSpielerSchritt(z, 1, f, spielt, W, true); z.spieler[1].ack = f.s; }
+  spielerTimer(z, DT);
+  spielerTrennen(z, W);
+  tiereSchritt(z, DT, spielt);
+  zooMuenzenPruefen(z, 'streichel');
+  if (S.fertig) S.tor = Math.min(1, S.tor + DT * 1.2);
+  if (spielt && S.fertig && S.tor >= 1) streichelAusgangPruefen(z, DT);
+}
+// Fluchtrichtung: weg von allen Figuren in der Nähe (je näher, desto stärker)
+function tierFlucht(z, a) {
+  let fx = 0, fy = 0, nah = Infinity;
+  for (const sp of z.spieler) {
+    if (sp.ko) continue;
+    const dx = a.x - sp.x, dy = a.y - sp.y, d = Math.hypot(dx, dy) || 0.01;
+    if (d > ZOO.fluchtR) continue;
+    const w = 1 - d / ZOO.fluchtR;
+    fx += (dx / d) * w; fy += (dy / d) * w; nah = Math.min(nah, d);
+  }
+  return nah < Infinity ? { fx, fy, nah } : null;
+}
+// Wohin zieht es ein Tier nahe am eigenen Gehege? Steht es schon in der Spur vor der Öffnung:
+// hindurch zur Gehegemitte – sonst erst einmal vor die Öffnung.
+function heimZiel(g, a) {
+  const I = g.innen, x1 = g.x + g.w, y1 = g.y + g.h, rand = 8;
+  const vor = g.seite === 's' ? a.x > g.von + rand && a.x < g.bis - rand && a.y > y1 - 60 && a.y < y1 + 70
+    : g.seite === 'o' ? a.y > g.von + rand && a.y < g.bis - rand && a.x > x1 - 60 && a.x < x1 + 70
+    : a.y > g.von + rand && a.y < g.bis - rand && a.x > g.x - 70 && a.x < g.x + 60;
+  return vor ? { x: I.x + I.w / 2, y: I.y + I.h / 2 } : g.eingang;
+}
+function tiereSchritt(z, dt, spielt) {
+  const S = z.streichel, W = WELT_STREICHEL, mama = S.tiere.find((a) => a.typ === 'ente');
+  // Spur der Entenmama (die Küken laufen genau dort entlang – auch durch die Gehegeöffnung)
+  S.spurT -= dt;
+  if (mama && S.spurT <= 0) {
+    const l = S.spur[S.spur.length - 1];
+    if (!l || Math.hypot(l.x - mama.x, l.y - mama.y) > 9) { S.spur.push({ x: mama.x, y: mama.y }); if (S.spur.length > 60) S.spur.shift(); }
+    S.spurT = 0.1;
+  }
+  let kuekenNr = 0;
+  S.tiere.forEach((a, k) => {
+    const g = gehegeVon(a.typ), r = ZOO.radius[a.typ], I = g.innen;
+    let dx = 0, dy = 0, tempo = 0;
+    if (a.quiekCool > 0) a.quiekCool -= dt;
+    if (a.typ === 'kueken' && !(a.drin && !mama.drin)) {
+      // Küken laufen die Spur der Mama entlang: vom nächsten Spurpunkt aus vorwärts bis zu ihrem Platz
+      // in der Reihe – so finden sie auch um Zäune herum. (Ist ein Küken schon drin, die Mama aber
+      // noch draußen, wartet es im Gehege, statt sich von innen an die Öffnung zu drücken.)
+      const nr = kuekenNr++, platz = S.spur.length - 1 - (nr + 1) * 4;
+      let ziel = mama;
+      if (platz >= 0) {
+        let j = 0, jd = Infinity;
+        for (let q = 0; q <= platz; q++) { const p = S.spur[q], d2 = (p.x - a.x) ** 2 + (p.y - a.y) ** 2; if (d2 < jd) { jd = d2; j = q; } }
+        ziel = S.spur[Math.min(platz, j + 2)];
+      }
+      const zx = ziel.x - a.x, zy = ziel.y - a.y, d = Math.hypot(zx, zy);
+      if (d > 14) { dx = zx / d; dy = zy / d; tempo = Math.min(ZOO.tempo.kueken, 40 + d * 2.2); }
+    } else {
+      const fl = spielt ? tierFlucht(z, a) : null;
+      if (a.trotz > 0) a.trotz -= dt;
+      if (fl && a.trotz <= 0) {
+        const l = Math.hypot(fl.fx, fl.fy) || 1;
+        dx = fl.fx / l; dy = fl.fy / l;
+        // ein bisschen Zickzack, damit die Tiere nicht wie auf Schienen laufen
+        a.zitterT -= dt;
+        if (a.zitterT <= 0) { a.zitter = zufall(-1, 1) * (a.typ === 'ferkel' ? 0.75 : 0.35); a.zitterT = a.typ === 'ferkel' ? zufall(0.2, 0.45) : zufall(0.4, 0.9); }
+        const c = Math.cos(a.zitter), s = Math.sin(a.zitter);
+        [dx, dy] = [dx * c - dy * s, dx * s + dy * c];
+        // nahe am eigenen Gehege zieht es das Tier nach Hause
+        if (!a.drin) {
+          const e = g.eingang, ex = e.x - a.x, ey = e.y - a.y, ed = Math.hypot(ex, ey);
+          if (ed < ZOO.heimR) {
+            const ziel = heimZiel(g, a), tx = ziel.x - a.x, ty = ziel.y - a.y, td = Math.hypot(tx, ty) || 1, hw = 1.3 * (1 - ed / ZOO.heimR) + 0.25;
+            dx += (tx / td) * hw; dy += (ty / td) * hw;
+            const l2 = Math.hypot(dx, dy) || 1; dx /= l2; dy /= l2;
+          }
+        }
+        tempo = ZOO.tempo[a.typ] * clamp(0.5 + (1 - fl.nah / ZOO.fluchtR) * 0.9, 0.5, 1);
+        if (a.typ === 'ferkel') {
+          if (a.sprint > 0) { a.sprint -= dt; tempo *= 1.25; }
+          else if (Math.random() < dt * 0.35) { a.sprint = 0.45; if (a.quiekCool <= 0) { a.quiekCool = 2.5; ereignis(['quiek', k]); } }
+        }
+        if (a.typ === 'lamm' && Math.random() < dt * 0.1) { a.trotz = 1.1; ereignis(['maeh', k]); }
+        a.pause = 0;
+      } else if (a.trotz <= 0) {
+        // gemütlich umherlaufen und ab und zu stehen bleiben (grasen)
+        if (a.pause > 0) a.pause -= dt;
+        else {
+          if (Math.random() < dt * 0.25) a.pause = zufall(0.8, 2.2);
+          a.w += zufall(-1.6, 1.6) * dt * 2;
+          dx = Math.cos(a.w); dy = Math.sin(a.w); tempo = ZOO.bummel;
+          if (a.drin) {       // im Gehege: nicht an den Zaun drücken
+            const mx = I.x + I.w / 2 - a.x, my = I.y + I.h / 2 - a.y, md = Math.hypot(mx, my) || 1;
+            if (md > Math.min(I.w, I.h) * 0.3) { dx += (mx / md) * 0.8; dy += (my / md) * 0.8; const l2 = Math.hypot(dx, dy) || 1; dx /= l2; dy /= l2; a.w = Math.atan2(dy, dx); }
+          }
+        }
+        // die Entenmama wartet auf ihre Küken
+        if (a.typ === 'ente') { const letztes = S.tiere.filter((q) => q.typ === 'kueken').reduce((m, q) => Math.max(m, Math.hypot(q.x - a.x, q.y - a.y)), 0); if (letztes > 160) tempo *= 0.3; }
+      }
+    }
+    // weich beschleunigen, bewegen, an Hindernissen entlanggleiten
+    const kb = 1 - Math.exp(-7 * dt);
+    a.vx += (dx * tempo - a.vx) * kb; a.vy += (dy * tempo - a.vy) * kb;
+    let nx = a.x + a.vx * dt, ny = a.y + a.vy * dt;
+    // Figuren sind feste Hindernisse für Tiere (so kann man ihnen den Weg versperren)
+    for (const sp of z.spieler) {
+      if (sp.ko) continue;
+      const ox = nx - sp.x, oy = ny - sp.y, od = Math.hypot(ox, oy) || 0.01, min = r + KONFIG.radius;
+      if (od < min) { nx = sp.x + (ox / od) * min; ny = sp.y + (oy / od) * min; }
+    }
+    [nx, ny] = kollidieren(a.drin ? W.tierWeltDrin : W.tierWelt[a.typ], nx, ny, r);
+    a.vx = (nx - a.x) / dt; a.vy = (ny - a.y) / dt; a.x = nx; a.y = ny;
+    if (Math.hypot(a.vx, a.vy) > 6) a.w = Math.atan2(a.vy, a.vx);
+    if (!a.drin && imRechteck(a, I)) tierZuHause(z, k);
+  });
+  // Tiere schubsen sich sanft auseinander
+  const T = S.tiere;
+  for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
+    const a = T[i], b = T[j], ox = b.x - a.x, oy = b.y - a.y, d = Math.hypot(ox, oy) || 0.01, min = ZOO.radius[a.typ] + ZOO.radius[b.typ] + 2;
+    if (d >= min) continue;
+    const nx = ox / d, ny = oy / d, s = (min - d) / 2;
+    [a.x, a.y] = kollidieren(a.drin ? W.tierWeltDrin : W.tierWelt[a.typ], a.x - nx * s, a.y - ny * s, ZOO.radius[a.typ]);
+    [b.x, b.y] = kollidieren(b.drin ? W.tierWeltDrin : W.tierWelt[b.typ], b.x + nx * s, b.y + ny * s, ZOO.radius[b.typ]);
+  }
+}
+function tierZuHause(z, k) {
+  const S = z.streichel, a = S.tiere[k], sd = Spielstand.d;
+  a.drin = true;
+  if (!sd.welt3.tiere.includes(k)) sd.welt3.tiere.push(k);
+  sd.muenzenGesamt += 2;
+  const gruppe = S.tiere.filter((q) => gehegeVon(q.typ) === gehegeVon(a.typ));
+  ereignis(['tierDrin', k, gruppe.filter((q) => q.drin).length, gruppe.length]);
+  for (const h of Spielstand.huetePruefen()) ereignis(['hut', h]);
+  if (S.tiere.every((q) => q.drin) && !S.fertig) { S.fertig = true; ereignis(['alleTiere']); }
+  Spielstand.bald();
+}
+// Alle Tiere zu Hause: beide durch das Tor im Nordosten → Rollen für die Futterküche
+function streichelAusgangPruefen(z, dt) {
+  const S = z.streichel;
+  if (z.spieler.every((sp) => !sp.ko && imRechteck(sp, WELT_STREICHEL.ausgang))) {
+    S.einstiegZeit += dt;
+    if (S.einstiegZeit > 0.6) { z.phase = 'rollen'; z.rollen = neueRollenwahl('kueche'); ereignis(['rollen']); }
+  } else S.einstiegZeit = 0;
+}
+
+// ═══ Abschnitt 2: die Futterküche ═══
+// Bestellungen: jedes Tier will sein Futter (Möhren und Äpfel kleingeschnitten). Der Koch nimmt Futter
+// aus den Kisten, schneidet am Brett (E halten) und legt es auf die Durchreiche. Der Lieferant bringt
+// es zur Futterluke. Ein Waschbär klaut gern von der Durchreiche – Lieferant oder Gong verscheuchen ihn.
+function kuecheAufbauen(z) {
+  const sd = Spielstand.d.welt3, W = WELT_KUECHE;
+  z.ab = 'kueche'; z.streichel = null;
+  Weltschalter.zooTor = false;
+  const v = W.verstecke[0];
+  z.kueche = {
+    muenzenWeg: W.muenzen.map((m) => sd.kuecheMuenzen.includes(m.id)),
+    plaetze: [0, 0, 0], bestellungen: [], naechste: 2.5, zaehler: 0, geliefert: Math.min(sd.geliefert | 0, ZOO.lieferZiel - 1),
+    satt: W.tiere.map(() => 0), gongCool: 0, fertig: false,
+    waschbaer: { x: v.x, y: v.y, vx: 0, vy: 0, zustand: 'versteckt', t: 35, beute: 0, versteck: 0, warten: 0 },
+  };
+  kuecheFigurenSetzen(z);
+}
+function kuecheFigurenSetzen(z) {
+  const rf = z.rollenFest || { koch: 0, lieferant: 1 }, W = WELT_KUECHE;
+  z.spieler.forEach((sp, i) => {
+    const p = i === rf.koch ? W.kochStart : W.lieferStart;
+    Object.assign(sp, { x: p.x, y: p.y, px: p.x, py: p.y, vx: 0, vy: 0, herzen: KONFIG.herzen, ko: false, wb: 0, unv: 1.2, hand: 0, hf: 0,
+      hat: 0, schneiden: 0, kurbelt: false, versteckt: false, entdeckt: 0, tp: sp.tp + 1 });
+  });
+}
+function kuecheStarten(z) {
+  rollenUebernehmen(z);
+  const sd = Spielstand.d.welt3;
+  sd.abschnitt = 'kueche'; sd.checkpoint = 'kueche';
+  kuecheAufbauen(z);
+  z.phase = 'spiel';
+  Spielstand.bald();
+  ereignis(['abschnitt', 'kueche']);
+}
+function kuecheTick(z, eigene, gast) {
+  const spielt = z.phase === 'spiel' && z.blende <= 0, K = z.kueche, rf = z.rollenFest || { koch: 0, lieferant: 1 };
+  const welt = (i) => (i === rf.koch ? WELT_KUECHE.koch : WELT_KUECHE.draussen);
+  const schritt = (i, f) => {
+    const sp = z.spieler[i];
+    sp.halten = f.h | 0;
+    sp.kannLaufen = spielt && !sp.ko && sp.hf <= KONFIG.highFiveZeit - 0.35;
+    bewegeSpieler(sp, f, welt(i), null);
+    if (!f.ev) return;
+    for (const e of f.ev) {
+      if (e === '1' || e === '2' || e === '3' || e === '4') emoteZeigen(z, i, +e);
+      else if (e === 'q') markierungSetzen(z, i, f);
+      else if (e === 'a' && spielt && !kuecheAktion(z, i, rf)) highFiveVersuch(z, i);   // E: erst die Küche, sonst High-Five
+    }
+  };
+  schritt(0, eigene);
+  for (const f of gast) { schritt(1, f); z.spieler[1].ack = f.s; }
+  spielerTimer(z, DT);
+  if (K.gongCool > 0) K.gongCool = Math.max(0, K.gongCool - DT);
+  for (let k = 0; k < K.satt.length; k++) if (K.satt[k] > 0) K.satt[k] = Math.max(0, K.satt[k] - DT);
+  if (spielt) { schneidenSchritt(z, DT, rf); bestellungenSchritt(z, DT); waschbaerSchritt(z, DT, rf); }
+  zooMuenzenPruefen(z, 'kueche');
+  ritterSiegSchritt(z, DT);
+}
+const greifbar = (sp, p, r = ZOO.greifR) => Math.hypot(sp.x - p.x, sp.y - p.y) < r;
+// nächster Platz auf der Durchreiche, der belegt (true) bzw. frei (false) ist
+function naechsterPlatz(sp, K, belegt) {
+  let best = -1, bd = Infinity;
+  WELT_KUECHE.plaetze.forEach((p, k) => { if (!!K.plaetze[k] !== belegt) return; const d = Math.hypot(sp.x - p.x, sp.y - p.y); if (d < bd) { bd = d; best = k; } });
+  return best >= 0 && bd < ZOO.greifR ? best : -1;
+}
+// E in der Küche – liefert true, wenn etwas passiert ist (dann gibt es kein High-Five)
+function kuecheAktion(z, i, rf) {
+  const K = z.kueche, W = WELT_KUECHE, sp = z.spieler[i];
+  if (i === rf.koch) {
+    if (greifbar(sp, W.gong, 75)) {                       // Gong: verscheucht den Waschbären
+      if (K.gongCool <= 0) { K.gongCool = 6; ereignis(['gong']); waschbaerErschrecken(z, rf, true); }
+      return true;
+    }
+    if (sp.hat) {
+      const p = naechsterPlatz(sp, K, false);
+      if (p >= 0) { K.plaetze[p] = sp.hat; sp.hat = 0; sp.schneiden = 0; ereignis(['ablegen', p]); return true; }
+      if (greifbar(sp, W.muell, 70)) { sp.hat = 0; sp.schneiden = 0; ereignis(['weg', i]); return true; }
+      return greifbar(sp, W.brett, 90) && (sp.hat === 3 || sp.hat === 5);   // am Brett: E halten zum Schneiden
+    }
+    for (const k of W.kisten) if (greifbar(sp, k, 82)) { sp.hat = k.futter; ereignis(['nehmen', i, k.futter]); return true; }
+    const p = naechsterPlatz(sp, K, true);
+    if (p >= 0) { sp.hat = K.plaetze[p]; K.plaetze[p] = 0; ereignis(['nehmen', i, sp.hat]); return true; }
+    return false;
+  }
+  // Lieferant
+  if (sp.hat) {
+    for (let t = 0; t < W.tiere.length; t++) if (greifbar(sp, W.tiere[t].luke, 88)) { fuettern(z, i, t); return true; }
+    const p = naechsterPlatz(sp, K, false);
+    if (p >= 0) { K.plaetze[p] = sp.hat; sp.hat = 0; ereignis(['ablegen', p]); return true; }
+    return false;
+  }
+  const p = naechsterPlatz(sp, K, true);
+  if (p >= 0) { sp.hat = K.plaetze[p]; K.plaetze[p] = 0; ereignis(['nehmen', i, sp.hat]); return true; }
+  return false;
+}
+// Möhren und Äpfel: am Brett E gedrückt halten
+function schneidenSchritt(z, dt, rf) {
+  const sp = z.spieler[rf.koch], W = WELT_KUECHE;
+  const kann = (sp.hat === 3 || sp.hat === 5) && (sp.halten & 1) && greifbar(sp, W.brett, 90);
+  if (!kann) { sp.schneiden = 0; return; }
+  sp.schneiden = Math.min(1, sp.schneiden + dt / ZOO.schneidZeit);
+  if (sp.schneiden >= 1) { sp.hat += 1; sp.schneiden = 0; ereignis(['geschnitten', rf.koch, sp.hat]); }
+}
+function bestellungenSchritt(z, dt) {
+  const K = z.kueche, W = WELT_KUECHE;
+  for (let n = K.bestellungen.length - 1; n >= 0; n--) {
+    const b = K.bestellungen[n];
+    b.rest -= dt;
+    if (b.rest <= 0) { K.bestellungen.splice(n, 1); ereignis(['beleidigt', b.tier]); K.naechste = Math.min(K.naechste, 3); }
+  }
+  if (K.fertig) return;
+  K.naechste -= dt;
+  const maxAktiv = K.geliefert >= 3 ? 3 : 2;
+  if (K.naechste <= 0 && K.bestellungen.length < maxAktiv) {
+    const frei = W.tiere.map((t, k) => k).filter((k) => !K.bestellungen.some((b) => b.tier === k) && !(K.satt[k] > 0));
+    if (frei.length) {
+      const tier = frei[(Math.random() * frei.length) | 0], geduld = ZOO.geduld - Math.min(12, K.geliefert * 1.5);
+      K.bestellungen.push({ id: ++K.zaehler, tier, rest: geduld, geduld });
+      ereignis(['bestellung', tier]);
+    }
+    K.naechste = zufall(6, 10);
+  }
+}
+function fuettern(z, i, t) {
+  const K = z.kueche, W = WELT_KUECHE, sp = z.spieler[i], tier = W.tiere[t];
+  const b = K.bestellungen.find((q) => q.tier === t);
+  if (!b) { ereignis(['satt', t]); return; }
+  if (sp.hat !== tier.futter) { ereignis(['falsch', t, sp.hat]); return; }
+  sp.hat = 0;
+  K.bestellungen.splice(K.bestellungen.indexOf(b), 1);
+  K.geliefert++; K.satt[t] = 6;
+  const schnell = b.rest > b.geduld * 0.5, sd = Spielstand.d;
+  sd.muenzenGesamt += schnell ? 3 : 2; sd.welt3.geliefert = K.geliefert;
+  ereignis(['gefuettert', t, schnell ? 3 : 2, K.geliefert]);
+  for (const h of Spielstand.huetePruefen()) ereignis(['hut', h]);
+  Spielstand.bald();
+  if (K.geliefert >= ZOO.lieferZiel && !K.fertig) { K.fertig = true; K.bestellungen = []; zooZwischenziel(z); }
+}
+// Der Waschbär: kommt aus einem Busch, schleicht zur Durchreiche und klaut Futter
+function waschbaerSchritt(z, dt, rf) {
+  const K = z.kueche, W = WELT_KUECHE, B = K.waschbaer, L = z.spieler[rf.lieferant];
+  // läuft zum Ziel (um die Küche herum) – true, sobald es erreicht ist
+  const laufe = (ziel, tempo) => {
+    const p = waschbaerWeg(B, ziel), dx = p.x - B.x, dy = p.y - B.y, d = Math.hypot(dx, dy);
+    if (d < 6) { B.vx = B.vy = 0; return p === ziel; }
+    const s = Math.min(d, tempo * dt), ax = B.x, ay = B.y;
+    [B.x, B.y] = kollidieren(W.draussen, B.x + (dx / d) * s, B.y + (dy / d) * s, 14);
+    B.vx = (B.x - ax) / dt; B.vy = (B.y - ay) / dt;
+    return false;
+  };
+  switch (B.zustand) {
+    case 'versteckt':
+      B.t -= dt;
+      if (B.t <= 0 && !K.fertig) { const v = W.verstecke[B.versteck]; B.x = v.x; B.y = v.y; B.zustand = 'schleicht'; ereignis(['waschbaer']); }
+      break;
+    case 'schleicht': {
+      const voll = K.plaetze.findIndex((q) => q);
+      const p = W.plaetze[voll >= 0 ? voll : 1];
+      if (laufe({ x: p.x, y: W.theke.y - 24 }, ZOO.waschbaerTempo)) { B.zustand = 'wartet'; B.warten = 0; }
+      break;
+    }
+    case 'wartet': {
+      const voll = K.plaetze.findIndex((q) => q);
+      if (voll >= 0) {
+        const p = W.plaetze[voll];
+        if (Math.abs(B.x - p.x) > 20) { laufe({ x: p.x, y: W.theke.y - 24 }, ZOO.waschbaerTempo); break; }
+        B.beute = K.plaetze[voll]; K.plaetze[voll] = 0;
+        ereignis(['geklaut', voll, B.beute]);
+        waschbaerFlucht(B);
+      } else if ((B.warten += dt) > 3) waschbaerFlucht(B);
+      break;
+    }
+    case 'flieht':
+      if (laufe(W.verstecke[B.versteck], ZOO.waschbaerFlucht)) { B.zustand = 'versteckt'; B.t = zufall(20, 30); B.beute = 0; B.versteck = (Math.random() * W.verstecke.length) | 0; }
+      break;
+  }
+  // Kommt der Lieferant zu nah, rennt er weg – und lässt dabei seine Beute fallen
+  if (B.zustand !== 'versteckt' && !L.ko && Math.hypot(L.x - B.x, L.y - B.y) < ZOO.waschbaerSchreck) waschbaerErschrecken(z, rf, false);
+}
+// Liegt die Küche im Weg, läuft der Waschbär erst zu einer der beiden Ecken an der Nordseite
+function waschbaerWeg(B, ziel) {
+  const H = WELT_KUECHE.haus, rand = 18;
+  let imWeg = false;
+  for (let k = 0; k <= 20 && !imWeg; k++) {
+    const x = B.x + (ziel.x - B.x) * (k / 20), y = B.y + (ziel.y - B.y) * (k / 20);
+    imWeg = x > H.x - rand && x < H.x + H.w + rand && y > H.y - rand && y < H.y + H.h + rand;
+  }
+  if (!imWeg) return ziel;
+  let best = null, bd = Infinity;
+  for (const e of [{ x: H.x - 34, y: H.y - 34 }, { x: H.x + H.w + 34, y: H.y - 34 }]) {
+    const d = Math.hypot(e.x - B.x, e.y - B.y) + Math.hypot(ziel.x - e.x, ziel.y - e.y);
+    if (d < bd) { bd = d; best = e; }
+  }
+  return best;
+}
+// Fluchtweg: zum nächsten Busch
+function waschbaerFlucht(B) {
+  let best = 0, bd = Infinity;
+  WELT_KUECHE.verstecke.forEach((v, k) => { const d = Math.hypot(v.x - B.x, v.y - B.y); if (d < bd) { bd = d; best = k; } });
+  B.versteck = best; B.zustand = 'flieht';
+}
+function waschbaerErschrecken(z, rf, gong) {
+  const K = z.kueche, B = K.waschbaer, W = WELT_KUECHE;
+  if (B.zustand === 'versteckt' || (B.zustand === 'flieht' && !B.beute)) return;
+  if (gong && Math.hypot(B.x - W.plaetze[1].x, B.y - W.plaetze[1].y) > 560) return;     // zu weit weg, hört den Gong nicht
+  if (!gong && B.beute) {
+    const L = z.spieler[rf.lieferant];
+    if (!L.hat) { L.hat = B.beute; ereignis(['zurueckgeholt', rf.lieferant, B.beute]); }
+    B.beute = 0;
+  }
+  if (B.zustand !== 'flieht') ereignis(['verscheucht', Math.round(B.x), Math.round(B.y)]);
+  waschbaerFlucht(B);
+}
+// Meilenstein 6 endet nach der Futterküche: Fortsetzung folgt (Pinguin-Eisbahn und Affenkönig kommen als Nächstes)
+function zooZwischenziel(z) {
+  const sd = Spielstand.d;
+  z.siegWerte = { muenzen: sd.muenzenGesamt, zeit: Math.round(sd.welt3.zeit), highFives: sd.highFives };
+  z.siegArt = 'zooFortsetzung';
+  sd.welt3.abschnitt = 'eis'; sd.welt3.checkpoint = 'eis';
+  Spielstand.speichern();
+  z.siegZeit = 2.4;
+  ereignis(['kuecheFertig']);
+}
+
 const tutorialKompakt = (t) => [t.laufen, t.emote[0], t.emote[1], t.mark[0], t.mark[1], t.highfive, t.alle].map((b) => (b ? 1 : 0)).join('');
 const tutorialAusKompakt = (s) => {
   s = String(s || '');
@@ -4263,7 +5020,7 @@ function snapshotSenden(z) {
     sp: z.spieler.map((p) => [rund1(p.x), rund1(p.y), rund1(p.vx), rund1(p.vy), p.kannLaufen ? 1 : 0,
       rund2(p.hand), rund2(p.hf), p.hfRichtung, p.emote, rund2(p.emoteRest), p.tp, p.herzen, p.ko ? 1 : 0, rund2(p.wb), rund2(p.unv),
       rund2(p.sand > 0 ? Math.min(1, p.sand / SAND_ZEIT) : 0), rund2(p.grab), p.karte ? 1 : 0, rund2(p.sandHilfe),
-      p.kurbelt ? 1 : 0, p.versteckt ? 1 : 0, rund2(p.entdeckt || 0), rund2(p.schildW || 0)]),
+      p.kurbelt ? 1 : 0, p.versteckt ? 1 : 0, rund2(p.entdeckt || 0), rund2(p.schildW || 0), p.hat | 0, rund2(p.schneiden || 0)]),
     mk: z.spieler.map((p) => (p.mark ? [Math.round(p.mark.x), Math.round(p.mark.y), rund2(p.mark.rest), p.mark.id] : 0)),
     tu: tutorialKompakt(z.tutorial),
     in: rund2(z.intro),
@@ -4317,6 +5074,21 @@ function snapshotSenden(z) {
     s.db = D.bolzen.map((b) => [b.id, rund1(b.x), rund1(b.y), r3(b.w)]);
     s.df = D.baelle.map((b) => [b.id, Math.round(b.x1), Math.round(b.y1), rund2(b.t), rund2(b.dauer)]);
     if (z.siegWerte) s.sw = [z.siegWerte.muenzen, z.siegWerte.zeit, z.siegWerte.highFives, z.neuerSchluessel ? 1 : 0];
+    if (z.siegArt) s.sa = z.siegArt;
+  } else if (z.ab === 'streichel') {
+    const S = z.streichel;
+    s.zm = S.muenzenWeg.map((w) => (w ? 1 : 0)).join('');
+    s.zt = S.tiere.map((a) => [rund1(a.x), rund1(a.y), rund1(a.vx), rund1(a.vy), r3(a.w), a.drin ? 1 : 0, a.trotz > 0 ? 1 : 0]);
+    s.zo = [rund2(S.tor), S.fertig ? 1 : 0];
+  } else if (z.ab === 'kueche') {
+    const K = z.kueche, B = K.waschbaer;
+    s.km = K.muenzenWeg.map((w) => (w ? 1 : 0)).join('');
+    s.kp = K.plaetze.join('');
+    s.kb = K.bestellungen.map((b) => [b.id, b.tier, rund1(b.rest), rund1(b.geduld)]);
+    s.kg = [K.geliefert, rund1(K.gongCool), K.fertig ? 1 : 0];
+    s.ks = K.satt.map(rund1);
+    s.kw = [rund1(B.x), rund1(B.y), rund1(B.vx), rund1(B.vy), WASCHBAER_ZUSTAND.indexOf(B.zustand), B.beute | 0];
+    if (z.siegWerte) s.sw = [z.siegWerte.muenzen, z.siegWerte.zeit, z.siegWerte.highFives, 0];
     if (z.siegArt) s.sa = z.siegArt;
   } else {
     const h = z.schiff;
@@ -4389,13 +5161,15 @@ const schiffAusSnap = (h) => ({ x: h[0], y: h[1], w: h[2], v: h[3], gas: h[4], d
   kanoneW: h[9], sinkt: h[10], sx: h[11], sy: h[12], ruder: h[13], unv: h[14] });
 const snapSpielt = (s) => s.ph === 'spiel' && !(s.bl > 0);
 // Abschnitte zu Fuß (Strand, Schatzinsel) bzw. mit dem Schiff (Seefahrt, Krakenbucht)
-const zuFuss = (ab) => ab === 'strand' || ab === 'insel' || ab === 'bruecke' || ab === 'hof' || ab === 'turm' || ab === 'drache';
+const zuFuss = (ab) => ab === 'strand' || ab === 'insel' || ab === 'bruecke' || ab === 'hof' || ab === 'turm' || ab === 'drache'
+  || ab === 'streichel' || ab === 'kueche';
 const mitSchiff = (ab) => ab === 'schiff' || ab === 'krake';
 // Kollisionswelt zu Fuß – im Burghof je nach Rolle: der Späher auf der Mauer, der Schleicher im Hof
 const laufWelt = (ab, rolle) => (ab === 'insel' ? WELT_INSEL : ab === 'bruecke' ? WELT_BRUECKE
-  : ab === 'hof' ? (rolle === 'spaeher' ? WELT_HOF.mauer : WELT_HOF.hof) : ab === 'turm' ? WELT_TURM : ab === 'drache' ? WELT_DRACHE : WELT);
+  : ab === 'hof' ? (rolle === 'spaeher' ? WELT_HOF.mauer : WELT_HOF.hof) : ab === 'turm' ? WELT_TURM : ab === 'drache' ? WELT_DRACHE : ab === 'streichel' ? WELT_STREICHEL
+  : ab === 'kueche' ? (rolle === 'koch' ? WELT_KUECHE.koch : WELT_KUECHE.draussen) : WELT);
 // Ohne „Leine“: im Burghof sind beide getrennt unterwegs, im Turm und auf der Turmspitze zeigt die Kamera alles
-const ohneLeine = (ab) => ab === 'hof' || ab === 'turm' || ab === 'drache';
+const ohneLeine = (ab) => ab === 'hof' || ab === 'turm' || ab === 'drache' || ab === 'kueche';
 // Uhrwerk-Turm: die Stege drehen sich beim Gast schon vorab weiter (genau wie beim Host) – wer darauf steht, dreht mit
 function turmVorhersage(v, s) {
   const alt = Gast.turmW == null ? s.tz[1] : Gast.turmW, neu = turmWinkelSchritt(alt, s.tz[0]);
@@ -4405,6 +5179,7 @@ function turmVorhersage(v, s) {
 // Ein Tick der eigenen Figur beim Gast (Vorhersage und erneutes Anwenden nach einem Snapshot)
 function gastSchritt(v, f, W, partner, s) {
   if (s.ab === 'turm') turmVorhersage(v, s);
+  if (s.ab === 'streichel') Weltschalter.zooTor = !!(s.zo && s.zo[0] > 0.5);
   bewegeSpieler(v, f, W, partner);
 }
 // Uhrwerk-Turm & Turmspitze: wohin die Figuren schauen (Kurbel bzw. Schild/Armbrust) und was sie tragen
@@ -4461,7 +5236,7 @@ function gastAktionVorhersagen(e, f, s) {
 function muenzenVorhersagen(v, s) {
   const jetzt = performance.now(), r2 = KONFIG.muenzRadius * KONFIG.muenzRadius;
   const [liste, weg, basis] = { insel: [WELT_INSEL.muenzen, s.im, 1000], bruecke: [WELT_BRUECKE.muenzen, s.bm, 2000], hof: [WELT_HOF.muenzen, s.hm, 3000],
-    turm: [WELT_TURM.muenzen, s.tm, 4000] }[s.ab]
+    turm: [WELT_TURM.muenzen, s.tm, 4000], streichel: [WELT_STREICHEL.muenzen, s.zm, 5000], kueche: [WELT_KUECHE.muenzen, s.km, 6000] }[s.ab]
     || [WELT.muenzen, s.mw, 0];
   if (typeof weg !== 'string' || !v.kannLaufen) return;
   for (let k = 0; k < liste.length; k++) {
@@ -4487,6 +5262,8 @@ function snapGueltig(s) {
     case 'hof': return typeof s.hm === 'string' && typeof s.wp === 'string' && Array.isArray(s.wa) && Array.isArray(s.st) && Array.isArray(s.ho);
     case 'turm': return typeof s.tm === 'string' && typeof s.tt === 'string' && Array.isArray(s.tz);
     case 'drache': return Array.isArray(s.dk) && Array.isArray(s.db) && Array.isArray(s.df);
+    case 'streichel': return typeof s.zm === 'string' && Array.isArray(s.zt) && Array.isArray(s.zo);
+    case 'kueche': return typeof s.km === 'string' && typeof s.kp === 'string' && Array.isArray(s.kb) && Array.isArray(s.kg) && Array.isArray(s.ks) && Array.isArray(s.kw);
     case 'krake': return Array.isArray(s.sh) && Array.isArray(s.kk) && Array.isArray(s.ta) && Array.isArray(s.ku) && Array.isArray(s.kf);
   }
   return false;
@@ -4571,6 +5348,7 @@ function hostAnsicht(alpha) {
       sand: sp.sand > 0 ? Math.min(1, sp.sand / SAND_ZEIT) : 0, grab: sp.grab, karte: sp.karte, sandHilfe: sp.sandHilfe,
       kurbelt: sp.kurbelt, versteckt: sp.versteckt, entdeckt: sp.entdeckt,
       zielW: z.ab === 'drache' ? sp.schildW : null,
+      hat: sp.hat | 0, schneiden: sp.schneiden || 0,
       profil: App.profile[i],
     })),
     tutorial: z.tutorial,
@@ -4603,6 +5381,11 @@ function hostAnsicht(alpha) {
     v.turm = { muenzenWeg: T.muenzenWeg, teile: T.teile, raste: T.raste, winkel: T.winkel, pendelX: T.pendelX, offen: T.offen, fertig: T.fertig };
   } else if (z.ab === 'drache') {
     v.drache = z.drache; v.siegWerte = z.siegWerte; v.neuerSchluessel = z.neuerSchluessel;
+  } else if (z.ab === 'streichel') {
+    const S = z.streichel;
+    v.streichel = { muenzenWeg: S.muenzenWeg, tiere: S.tiere, tor: S.tor, fertig: S.fertig };
+  } else if (z.ab === 'kueche') {
+    v.kueche = z.kueche; v.siegWerte = z.siegWerte;
   } else {
     const s = z.schiff;
     v.schiff = { ...s, x: lerp(s.px, s.x, alpha), y: lerp(s.py, s.y, alpha), w: winkelLerp(s.pw, s.w, alpha) };
@@ -4641,12 +5424,13 @@ function gastAnsicht() {
       sand: pb[15] > 0 ? lerp(pa[15] || 0, pb[15], t) : 0, grab: pb[16] || 0, karte: !!pb[17], sandHilfe: pb[18] || 0,
       kurbelt: !!pb[19], versteckt: !!pb[20], entdeckt: lerp(pa[21] || 0, pb[21] || 0, t),
       zielW: b.ab === 'drache' ? winkelLerp(pa[22] || 0, pb[22] || 0, t) : null,
+      hat: pb[23] | 0, schneiden: pb[24] || 0,
       mark: mb ? { x: mb[0], y: mb[1], rest: ma && ma[3] === mb[3] ? lerp(ma[2], mb[2], t) : mb[2], id: mb[3] } : null,
       profil: App.profile[i],
     };
   });
   // vorhergesagte Münzen (Strand: Index, Schatzinsel: 1000 + Index), die der Host noch nicht bestätigt hat
-  const bestaetigt = (k) => { const q = k >= 4000 ? neu.tm : k >= 3000 ? neu.hm : k >= 2000 ? neu.bm : k >= 1000 ? neu.im : neu.mw; return typeof q === 'string' && q[k % 1000] === '1'; };
+  const bestaetigt = (k) => { const q = k >= 6000 ? neu.km : k >= 5000 ? neu.zm : k >= 4000 ? neu.tm : k >= 3000 ? neu.hm : k >= 2000 ? neu.bm : k >= 1000 ? neu.im : neu.mw; return typeof q === 'string' && q[k % 1000] === '1'; };
   const offen = [...Gast.muenzVorhersage.keys()].filter((k) => !bestaetigt(k)).length;
   const v = {
     ab: b.ab, we: b.we || 'pirat', phase: b.ph, blende: timerLerp(a.bl, b.bl, t), intro: lerp(a.in, b.in, t), siegArt: neu.sa || null,
@@ -4725,6 +5509,25 @@ function gastAnsicht() {
     if (rolleVon(b.rf, App.ich) === 'armbrust') v.drache.munition = Math.max(0, db[6] - Gast.offeneSchuesse.length);
     v.siegWerte = Array.isArray(neu.sw) ? { muenzen: neu.sw[0], zeit: neu.sw[1], highFives: neu.sw[2] } : null;
     v.neuerSchluessel = Array.isArray(neu.sw) && !!neu.sw[3];
+  } else if (v.ab === 'streichel') {
+    v.streichel = {
+      muenzenWeg: WELT_STREICHEL.muenzen.map((m, k) => b.zm[k] === '1' || Gast.muenzVorhersage.has(5000 + k)),
+      tiere: b.zt.map((q, k) => {
+        const qa = a.zt[k] || q;
+        return { typ: WELT_STREICHEL.tiere[k].typ, x: lerp(qa[0], q[0], t), y: lerp(qa[1], q[1], t), vx: q[2], vy: q[3], w: q[4], drin: !!q[5], trotz: q[6] ? 1 : 0 };
+      }),
+      tor: lerp(a.zo[0], b.zo[0], t), fertig: !!b.zo[1],
+    };
+  } else if (v.ab === 'kueche') {
+    const wa = a.kw[4] === 0 ? b.kw : a.kw, wb = b.kw;      // aus dem Versteck: nicht quer über die Wiese gleiten
+    v.kueche = {
+      muenzenWeg: WELT_KUECHE.muenzen.map((m, k) => b.km[k] === '1' || Gast.muenzVorhersage.has(6000 + k)),
+      plaetze: [...b.kp].map(Number),
+      bestellungen: b.kb.map((q) => { const qa = a.kb.find((x) => x[0] === q[0]); return { id: q[0], tier: q[1], rest: qa ? lerp(qa[2], q[2], t) : q[2], geduld: q[3] }; }),
+      geliefert: b.kg[0], gongCool: b.kg[1], fertig: !!b.kg[2], satt: b.ks.slice(),
+      waschbaer: { x: lerp(wa[0], wb[0], t), y: lerp(wa[1], wb[1], t), vx: wb[2], vy: wb[3], zustand: WASCHBAER_ZUSTAND[wb[4]] || 'versteckt', beute: wb[5] | 0 },
+    };
+    v.siegWerte = Array.isArray(neu.sw) ? { muenzen: neu.sw[0], zeit: neu.sw[1], highFives: neu.sw[2] } : null;
   } else {
     const ha = a.sh, hb = b.sh;
     v.schiff = { ...schiffAusSnap(hb), x: lerp(ha[0], hb[0], t), y: lerp(ha[1], hb[1], t), w: winkelLerp(ha[2], hb[2], t), v: lerp(ha[3], hb[3], t),
@@ -5045,6 +5848,46 @@ const Effekte = {
         Sound.spiele('feuerballAuf'); Kamera.schuetteln(treffer ? 0.35 : 0.12);
         break;
       }
+      // ── Zoo: Streichelzoo ──
+      case 'm7': case 'm8': {
+        const [, k, i, kombo] = e, streichel = e[0] === 'm7', m = (streichel ? WELT_STREICHEL : WELT_KUECHE).muenzen[k], basis = streichel ? 5000 : 6000;
+        if (!m) return;
+        if (gast && i === ich && Gast.muenzVorhersage.has(basis + k)) { Gast.muenzVorhersage.delete(basis + k); return; } // schon gezeigt
+        this.muenze(m.x, m.y, kombo | 0);
+        break;
+      }
+      case 'quiek': { const a = v && v.streichel && v.streichel.tiere[e[1]]; Sound.spiele('quiek'); if (a) Partikel.text(a.x, a.y - 50, 'Quiek!', '#ff8fb3', 0.9); break; }
+      case 'maeh': { const a = v && v.streichel && v.streichel.tiere[e[1]]; Sound.spiele('maeh'); if (a) Partikel.text(a.x, a.y - 58, 'Mäh! (bockig)', '#ffffff', 0.9); break; }
+      case 'tierDrin': {
+        const [, k, n, gesamt] = e, a = v && v.streichel && v.streichel.tiere[k];
+        Sound.spiele('tierDrin'); UI.muenzPlopp();
+        if (a) { Partikel.funken(a.x, a.y - 24, 12, '#ff9ac8'); Partikel.text(a.x, a.y - 62, n >= gesamt ? 'Alle zu Hause! +2' : 'Zu Hause! +2', '#ffd84a', 1.1); }
+        if (a && (a.typ === 'ente' || a.typ === 'kueken')) Sound.spiele('quak');
+        break;
+      }
+      case 'alleTiere': Sound.spiele('fanfare'); UI.toast('Alle Tiere sind wieder zu Hause! Das Tor zur Futterküche geht auf.', 'gold'); break;
+      // ── Zoo: Futterküche ──
+      case 'nehmen': Sound.spiele('nehmen'); break;
+      case 'ablegen': Sound.spiele('ablegen'); break;
+      case 'weg': Sound.spiele('wegwerfen'); break;
+      case 'geschnitten': { const f = figur(e[1]); Sound.spiele('geschnitten'); if (f) Partikel.text(f.x, f.y - 124, 'Geschnitten!', '#7ddf8f', 0.95); break; }
+      case 'bestellung': { const tr = WELT_KUECHE.tiere[e[1]]; Sound.spiele('bestellung'); if (tr) Partikel.text(tr.luke.x, tr.luke.y - 176, `${tr.name} hat Hunger!`, '#ffffff', 0.9); break; }
+      case 'gefuettert': {
+        const [, t, m, n] = e, tr = WELT_KUECHE.tiere[t];
+        Sound.spiele('mampf'); UI.muenzPlopp();
+        if (tr) { Partikel.konfetti(tr.luke.x, tr.luke.y - 60, 40); Partikel.text(tr.luke.x, tr.luke.y - 100, '+' + m, '#ffd84a', 1.3); }
+        UI.toast(`${tr ? tr.name : 'Das Tier'} ist satt! (${n} von ${ZOO.lieferZiel})`, 'gold');
+        break;
+      }
+      case 'falsch': { const tr = WELT_KUECHE.tiere[e[1]]; Sound.spiele('falsch'); if (tr) Partikel.text(tr.luke.x, tr.luke.y - 96, `Bäh! Ich möchte ${FUTTER[tr.futter].name}.`, '#ff8a7a', 0.9); break; }
+      case 'satt': { const tr = WELT_KUECHE.tiere[e[1]]; if (tr) Partikel.text(tr.luke.x, tr.luke.y - 96, 'Danke, ich bin noch satt!', '#ffffff', 0.85); break; }
+      case 'beleidigt': { const tr = WELT_KUECHE.tiere[e[1]]; Sound.spiele('hmpf'); if (tr) Partikel.text(tr.luke.x, tr.luke.y - 100, 'Hmpf! Zu spät …', '#ff8a7a', 0.95); break; }
+      case 'waschbaer': Sound.spiele('waschbaer'); UI.toast('Ein Waschbär schleicht zur Durchreiche! Verscheucht ihn!', 'warn'); break;
+      case 'geklaut': { const p = WELT_KUECHE.plaetze[e[1]]; Sound.spiele('geklaut'); if (p) Partikel.text(p.x, p.y - 84, 'Geklaut!', '#ff8a7a', 1.1); break; }
+      case 'verscheucht': { const [, x, y] = e; Sound.spiele('husch'); Partikel.rauch(x, y, 5); Partikel.text(x, y - 52, 'Husch!', '#ffffff', 1); break; }
+      case 'zurueckgeholt': { const f = figur(e[1]); Sound.spiele('tierDrin'); if (f) Partikel.text(f.x, f.y - 124, 'Zurückgeholt!', '#7ddf8f', 1.05); break; }
+      case 'gong': Sound.spiele('gong'); Kamera.schuetteln(0.15); break;
+      case 'kuecheFertig': Sound.spiele('sieg'); UI.toast('Alle Tiere sind satt! 🎉', 'gold'); break;
       case 'fassNeu': Partikel.spritzer(e[1], e[2], 12); break;
       case 'fass2': {
         const [, x, y] = e;
@@ -5061,6 +5904,7 @@ const Effekte = {
     if (e[0] === 'm3' && App.rolle === 'gast' && e[2] === App.ich) Gast.muenzVorhersage.delete(1000 + e[1]);
     if ((e[0] === 'm4' || e[0] === 'm5') && App.rolle === 'gast' && e[2] === App.ich) Gast.muenzVorhersage.delete((e[0] === 'm5' ? 3000 : 2000) + e[1]);
     if (e[0] === 'm6' && App.rolle === 'gast' && e[2] === App.ich) Gast.muenzVorhersage.delete(4000 + e[1]);
+    if ((e[0] === 'm7' || e[0] === 'm8') && App.rolle === 'gast' && e[2] === App.ich) Gast.muenzVorhersage.delete((e[0] === 'm8' ? 6000 : 5000) + e[1]);
     if (e[0] === 'bolzen' && App.rolle === 'gast' && e[1] === App.ich && Gast.schussEcho > 0) Gast.schussEcho--;
     if (e[0] === 'schuss' && App.rolle === 'gast' && e[4] === App.ich && Gast.schussEcho > 0) Gast.schussEcho--;
   },
@@ -9318,6 +10162,608 @@ function dracheEffekteLokal(v, dt) {
   }
 }
 
+
+/* ════ Welt 3: der Zoo ════ */
+const RIESEN_ZOO = [
+  { typ: 'klotz', x: -330, y: 900, g: 280, farbe: '#43be63', buchstabe: 'Z', r: 420 },
+  { typ: 'murmel', x: 2700, y: 520, g: 60, farbe: '#ff6f9e', r: 110 },
+  { typ: 'klotz', x: 2720, y: 1500, g: 230, farbe: '#4d8ff0', buchstabe: 'O', r: 330 },
+  { typ: 'stift', x: 300, y: 2250, rot: 0.02, g: 1100, farbe: '#ffc928', r: 1150 },
+  { typ: 'murmel', x: -240, y: 1850, g: 52, farbe: '#8d5bd8', r: 100 },
+];
+// Sandige Wege (nur Optik)
+function zeichneZooWege(wege) {
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const [breite, farbe] of [[100, '#d9b47a'], [84, '#f0d39c']]) {
+    ctx.strokeStyle = farbe; ctx.lineWidth = breite;
+    for (const w of wege) { ctx.beginPath(); w.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); }
+  }
+  ctx.fillStyle = 'rgba(160,120,70,0.25)';
+  for (const w of wege) for (let i = 1; i < w.length; i++) {
+    const [x0, y0] = w[i - 1], [x1, y1] = w[i], l = Math.hypot(x1 - x0, y1 - y0);
+    for (let s = 20; s < l; s += 46) { const p = s / l, q = ((s * 7 + i * 13) % 50) - 25; kreis(ctx, lerp(x0, x1, p) + q * 0.6, lerp(y0, y1, p) + q * 0.3, 3); ctx.fill(); }
+  }
+}
+// Zaun aus Holz in Stücke zerlegen (damit Figuren richtig davor bzw. dahinter stehen)
+function zaunStuecke(boxen) {
+  const liste = [];
+  for (const b of boxen) {
+    if (b.w >= b.h) { for (let x = b.x; x < b.x + b.w - 1; x += 48) liste.push({ typ: 'zaun', x, y: b.y + b.h / 2, l: Math.min(48, b.x + b.w - x), quer: true }); }
+    else for (let y = b.y; y < b.y + b.h - 1; y += 48) liste.push({ typ: 'zaun', x: b.x + b.w / 2, y: y + Math.min(48, b.y + b.h - y), l: Math.min(48, b.y + b.h - y), quer: false });
+  }
+  return liste;
+}
+function zeichneZaunStueck(c, o) {
+  c.lineCap = 'round';
+  if (o.quer) {         // Ost-West: Bretter und Pfosten von vorn
+    c.fillStyle = '#9b6233'; rundRechteck(c, 0, -34, o.l, 8, 3); c.fill(); rundRechteck(c, 0, -18, o.l, 8, 3); c.fill();
+    c.fillStyle = 'rgba(255,230,190,0.35)'; c.fillRect(1, -33, o.l - 2, 2); c.fillRect(1, -17, o.l - 2, 2);
+    for (const x of [0, o.l]) { c.fillStyle = '#7a4a22'; rundRechteck(c, x - 4, -44, 8, 46, 3); c.fill(); c.fillStyle = '#b97b43'; ellipse(c, x, -44, 4, 2); c.fill(); }
+  } else {              // Nord-Süd: man sieht den Zaun schmal von der Seite
+    c.fillStyle = '#8a5528'; rundRechteck(c, -4, -o.l - 34, 8, o.l + 34, 3); c.fill();
+    c.fillStyle = '#b97b43'; c.fillRect(-1.5, -o.l - 32, 3, o.l + 28);
+    for (const y of [-o.l, 0]) { c.fillStyle = '#7a4a22'; rundRechteck(c, -5, y - 44, 10, 46, 3); c.fill(); c.fillStyle = '#b97b43'; ellipse(c, 0, y - 44, 5, 2.4); c.fill(); }
+  }
+}
+// Schild am Gehege: Tierbild und wie viele schon zu Hause sind
+function zeichneGehegeSchild(c, g, drin, gesamt, t) {
+  c.fillStyle = '#8a5528'; rundRechteck(c, -3, -60, 6, 60, 2); c.fill();
+  c.fillStyle = drin >= gesamt ? '#7ddf8f' : g.farbe; rundRechteck(c, -34, -104, 68, 50, 9); c.fill();
+  c.strokeStyle = 'rgba(70,40,20,0.45)'; c.lineWidth = 2; c.stroke();
+  c.save(); c.translate(-12, -76); c.scale(0.55, 0.55);
+  if (g.typ === 'ferkel') zeichneFerkel(c, 1, 0, 0); else if (g.typ === 'ente') zeichneEnte(c, 1, 0, 0, true); else zeichneLamm(c, 1, 0, 0, false);
+  c.restore();
+  c.fillStyle = '#3b2a55'; c.font = `900 15px ${SCHRIFT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(drin >= gesamt ? '✓' : `${drin}/${gesamt}`, 17, -78);
+}
+// Boden im Gehege: Schlamm (Ferkel), Teich (Enten), Heu (Lämmer)
+function zeichneGehegeBoden(g, t) {
+  const I = g.innen, mx = I.x + I.w / 2, my = I.y + I.h / 2;
+  ctx.fillStyle = 'rgba(120,180,80,0.35)'; rundRechteck(ctx, g.x + 10, g.y + 10, g.w - 20, g.h - 20, 24); ctx.fill();
+  if (g.typ === 'ferkel') {
+    for (const [x, y, rx, ry] of [[-60, -40, 90, 46], [70, 60, 70, 36], [-90, 100, 46, 22]]) {
+      ctx.fillStyle = '#8a5a34'; ellipse(ctx, mx + x, my + y, rx, ry); ctx.fill();
+      ctx.fillStyle = 'rgba(255,230,200,0.25)'; ellipse(ctx, mx + x - rx * 0.3, my + y - ry * 0.35, rx * 0.35, ry * 0.18); ctx.fill();
+    }
+  } else if (g.typ === 'ente') {
+    ctx.fillStyle = '#cf9a4f'; ellipse(ctx, mx + 40, my - 20, 150, 80); ctx.fill();
+    ctx.fillStyle = verlauf(ctx, 'entenpfuhl', (c) => radVerlauf(c, mx, my - 40, 10, mx + 40, my - 20, 150, [[0, '#8fe6f5'], [1, '#3aa2dc']]));
+    ellipse(ctx, mx + 40, my - 24, 142, 72); ctx.fill();
+    const ph = (t * 0.5) % 1;
+    ctx.strokeStyle = `rgba(255,255,255,${(0.5 * (1 - ph)).toFixed(2)})`; ctx.lineWidth = 2; ellipse(ctx, mx + 20, my - 24, 14 + ph * 50, (14 + ph * 50) * 0.55); ctx.stroke();
+    ctx.strokeStyle = '#3fae4f'; ctx.lineWidth = 3;
+    for (const x of [-120, -110, -100, 160, 170]) { ctx.beginPath(); ctx.moveTo(mx + x, my + 30); ctx.lineTo(mx + x + 4, my - 10); ctx.stroke(); }
+  } else {
+    ctx.fillStyle = '#f0c254'; ellipse(ctx, mx - 60, my + 60, 80, 34); ctx.fill();
+    ctx.strokeStyle = 'rgba(150,100,20,0.5)'; ctx.lineWidth = 2;
+    for (let k = 0; k < 14; k++) { const x = mx - 120 + k * 9, y = my + 50 + (k % 3) * 8; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 8, y - 6); ctx.stroke(); }
+  }
+}
+// ── Die Spielzeugtiere (Seitenansicht, s = 1 schaut nach rechts, −1 nach links) ──
+function tierBein(c, x, y, l, farbe, phase) { c.strokeStyle = farbe; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.sin(phase) * 4, y + l); c.stroke(); }
+function zeichneFerkel(c, s, lauf, t) {
+  const ph = t * 16, hub = lauf > 0.2 ? Math.abs(Math.sin(ph)) * 3 : 0;
+  c.save(); c.scale(s, 1); c.translate(0, -hub);
+  for (const [x, p] of [[-11, 0], [9, Math.PI]]) tierBein(c, x, -10, 10, '#e98aa8', lauf > 0.2 ? ph + p : 0);
+  c.fillStyle = verlauf(c, 'ferkel', (g) => radVerlauf(g, -4, -26, 2, 0, -18, 20, [[0, '#ffd1df'], [1, '#ff9fbd']]));
+  ellipse(c, 0, -18, 20, 13); c.fill();
+  c.fillStyle = '#ffb3c9'; kreis(c, 15, -22, 9); c.fill();
+  c.fillStyle = '#ff8fb3'; ellipse(c, 23, -21, 4, 4.5); c.fill();
+  c.fillStyle = '#c45c7e'; kreis(c, 22.5, -22, 0.9); c.fill(); kreis(c, 24, -20, 0.9); c.fill();
+  c.fillStyle = '#ff8fb3'; c.beginPath(); c.moveTo(10, -29); c.lineTo(14, -36); c.lineTo(17, -28); c.closePath(); c.fill();
+  c.fillStyle = '#2b1a2e'; kreis(c, 17, -24, 1.6); c.fill();
+  c.strokeStyle = '#ff8fb3'; c.lineWidth = 2; c.beginPath(); c.moveTo(-20, -20); c.quadraticCurveTo(-27, -24, -23, -28); c.quadraticCurveTo(-19, -31, -22, -34); c.stroke();
+  glanz(c, -6, -26, 7, 3, -0.3, 0.45);
+  c.restore();
+}
+function zeichneEnte(c, s, lauf, t, gross) {
+  const ph = t * 18, wackel = lauf > 0.2 ? Math.sin(ph) * 0.12 : 0, g = gross ? 1 : 0.6;
+  c.save(); c.scale(s * g, g); c.rotate(wackel);
+  c.fillStyle = '#ff9a2a'; for (const x of [-5, 5]) { ellipse(c, x + 2, 0, 6, 2.5); c.fill(); }
+  c.fillStyle = gross ? '#ffffff' : '#ffe04d'; ellipse(c, 0, -14, 16, 12); c.fill();
+  c.fillStyle = gross ? '#f2f2f6' : '#ffd23f'; ellipse(c, -4, -14, 9, 7, -0.3); c.fill();
+  c.fillStyle = gross ? '#ffffff' : '#ffe04d'; kreis(c, 10, -27, 9); c.fill();
+  c.fillStyle = '#ff9a2a'; c.beginPath(); c.moveTo(17, -28); c.lineTo(26, -26); c.lineTo(17, -23); c.closePath(); c.fill();
+  c.fillStyle = '#2b1a2e'; kreis(c, 12, -29, 1.7); c.fill();
+  c.fillStyle = gross ? '#ffffff' : '#ffe04d'; c.beginPath(); c.moveTo(-14, -16); c.lineTo(-22, -22); c.lineTo(-13, -11); c.closePath(); c.fill();
+  if (gross) { c.fillStyle = '#4d8ff0'; c.fillRect(2, -21, 14, 3); }      // blaues Halstuch der Entenmama
+  glanz(c, -4, -21, 5, 2.5, -0.3, 0.5);
+  c.restore();
+}
+function zeichneLamm(c, s, lauf, t, trotzig) {
+  const ph = t * 12, hub = lauf > 0.2 ? Math.abs(Math.sin(ph)) * 2.5 : 0;
+  c.save(); c.scale(s, 1); c.translate(0, -hub);
+  for (const [x, p] of [[-12, 0], [10, Math.PI]]) tierBein(c, x, -12, 12, '#3b2a3e', lauf > 0.2 ? ph + p : 0);
+  c.fillStyle = '#ffffff';
+  for (const [x, y, r] of [[-12, -22, 10], [0, -26, 11], [11, -22, 10], [-6, -16, 10], [7, -16, 10]]) { kreis(c, x, y, r); c.fill(); }
+  c.strokeStyle = 'rgba(180,170,200,0.6)'; c.lineWidth = 1.5;
+  for (const [x, y, r] of [[-12, -22, 10], [0, -26, 11], [11, -22, 10]]) { c.beginPath(); c.arc(x, y, r, Math.PI * 1.1, Math.PI * 1.7); c.stroke(); }
+  c.fillStyle = '#3b2a3e'; ellipse(c, 19, -26, 8, 7); c.fill();
+  c.fillStyle = '#ffffff'; kreis(c, 17, -33, 5); c.fill();
+  c.fillStyle = '#3b2a3e'; ellipse(c, 13, -26, 5, 2.5, -0.4); c.fill();
+  c.fillStyle = '#ffffff'; kreis(c, 22, -27, 1.6); c.fill();
+  if (trotzig) { c.strokeStyle = '#ffffff'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(20, -31); c.lineTo(25, -30); c.stroke(); }
+  c.restore();
+}
+function zeichneTier(c, a, t, k) {
+  const s = Math.cos(a.w) >= 0 ? 1 : -1, lauf = clamp(Math.hypot(a.vx, a.vy) / 60, 0, 1), tt = t + k * 0.37;
+  if (a.typ === 'ferkel') zeichneFerkel(c, s, lauf, tt);
+  else if (a.typ === 'ente') zeichneEnte(c, s, lauf, tt, true);
+  else if (a.typ === 'kueken') zeichneEnte(c, s, lauf, tt, false);
+  else zeichneLamm(c, s, lauf, tt, a.trotz > 0);
+  if (a.drin && Math.sin(t * 2 + k) > 0.92) { c.fillStyle = '#ff6fae'; herzPfad(c, 0, -46, 7); c.fill(); }
+}
+function zeichneBank(c) {
+  c.fillStyle = '#7a4a22'; for (const x of [-38, 34]) { c.fillRect(x, -16, 5, 16); }
+  c.fillStyle = '#c88a4e'; rundRechteck(c, -46, -22, 92, 9, 3); c.fill();
+  c.fillStyle = '#b97b43'; rundRechteck(c, -46, -44, 92, 8, 3); c.fill(); rundRechteck(c, -46, -33, 92, 7, 3); c.fill();
+  c.fillStyle = '#7a4a22'; c.fillRect(-40, -44, 4, 24); c.fillRect(36, -44, 4, 24);
+}
+function zeichneBallons(c, d, t) {
+  const farben = ['#ef5a48', '#ffd23f', '#4d8ff0', '#43be63', '#ff6fae'];
+  c.strokeStyle = '#ffffff'; c.lineWidth = 1.2;
+  for (let k = 0; k < 4; k++) {
+    const w = Math.sin(t * 1.4 + k + d.seed) * 6, x = (k - 1.5) * 16 + w, y = -110 - (k % 2) * 22;
+    c.beginPath(); c.moveTo(0, -8); c.quadraticCurveTo(x * 0.3, y * 0.5, x, y + 18); c.stroke();
+    c.fillStyle = farben[(k + d.seed) % farben.length]; ellipse(c, x, y, 13, 16); c.fill();
+    glanz(c, x - 4, y - 6, 3.5, 5, -0.4, 0.6);
+  }
+  c.fillStyle = '#8a5528'; rundRechteck(c, -3, -10, 6, 10, 2); c.fill();
+}
+// Eingangsbogen des Zoos (vorne am Rand der Platte)
+function zeichneZooBogen(c, t) {
+  for (const x of [-170, 170]) { c.fillStyle = '#8a5528'; rundRechteck(c, x - 12, -170, 24, 170, 6); c.fill(); c.fillStyle = '#b97b43'; c.fillRect(x - 4, -166, 6, 160); }
+  c.fillStyle = verlauf(c, 'zoobogen', (g) => linVerlauf(g, 0, -210, 0, -150, [[0, '#7ddf8f'], [1, '#2f9a4f']]));
+  c.beginPath(); c.moveTo(-200, -150); c.quadraticCurveTo(0, -250, 200, -150); c.lineTo(200, -128); c.quadraticCurveTo(0, -226, -200, -128); c.closePath(); c.fill();
+  c.fillStyle = '#ffd23f'; c.font = `900 40px ${SCHRIFT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.lineWidth = 6; c.strokeStyle = '#2f6a3a'; c.strokeText('ZOO', 0, -186); c.fillText('ZOO', 0, -186);
+  for (const [x, f] of [[-120, '#ef5a48'], [120, '#4d8ff0']]) { c.fillStyle = f; ellipse(c, x, -210 + Math.sin(t * 2 + x) * 4, 14, 17); c.fill(); }
+}
+
+/* ════ Abschnitt 1: der Streichelzoo ════ */
+const ZOO_ZAEUNE = (() => {
+  const W = WELT_STREICHEL, liste = [];
+  // nur die Zäune der Gehege und der Zaun zum Tor (nicht die Bänke)
+  const zaunBoxen = W.boxen.filter((b) => (b.w === 16 || b.h === 16) && !b.schalter);
+  liste.push(...zaunStuecke(zaunBoxen));
+  return liste;
+})();
+function zeichneSchattenStreichel(v) {
+  const W = WELT_STREICHEL, S = v.streichel;
+  W.muenzen.forEach((m, k) => { if (!S.muenzenWeg[k]) weicherSchatten(ctx, m.x, m.y + 1, 8.5, 3.6, 0.22); });
+  for (const a of S.tiere) { const r = ZOO.radius[a.typ]; weicherSchatten(ctx, a.x, a.y + 1, r + 2, r * 0.42, 0.3); }
+  v.spieler.forEach((sp, i) => { const h = Anim[i].hoehe; weicherSchatten(ctx, sp.x, sp.y + 1, 16 - h * 0.35, 6.5 - h * 0.12, 0.34 - h * 0.008); });
+}
+function zeichneObjekteStreichel(v, t, s) {
+  const liste = Grafik.liste, W = WELT_STREICHEL, S = v.streichel;
+  liste.length = 0;
+  for (const d of W.deko) if (imBild(d, s)) liste.push(d);
+  for (const z of ZOO_ZAEUNE) if (imBild(z, s)) liste.push(z);
+  W.muenzen.forEach((m, k) => { if (!S.muenzenWeg[k] && imBild(m, s)) liste.push({ typ: 'muenze', x: m.x, y: m.y, k }); });
+  S.tiere.forEach((a, k) => liste.push({ typ: 'tier', x: a.x, y: a.y, a, k }));
+  W.gehege.forEach((g) => {
+    const gruppe = S.tiere.filter((a) => gehegeVon(a.typ) === g);
+    const p = g.seite === 's' ? { x: g.bis + 50, y: g.y + g.h + 30 } : g.seite === 'o' ? { x: g.x + g.w + 40, y: g.bis + 50 } : { x: g.x - 40, y: g.bis + 50 };
+    liste.push({ typ: 'gehegeschild', x: p.x, y: p.y, g, drin: gruppe.filter((a) => a.drin).length, gesamt: gruppe.length });
+  });
+  liste.push({ typ: 'tor', x: W.tor.x + W.tor.w / 2, y: W.zaunY + 8 });
+  v.spieler.forEach((sp, i) => liste.push({ typ: 'figur', x: sp.x, y: sp.y + 0.5, i, sp }));
+  liste.sort((a, b) => a.y - b.y);
+  for (const o of liste) {
+    ctx.save(); ctx.translate(o.x, o.y);
+    switch (o.typ) {
+      case 'figur': if (Anim[o.i].flackern) ctx.globalAlpha = 0.45; Figur.zeichnen(ctx, o.sp.profil || standardProfil(o.i), Anim[o.i]); break;
+      case 'tier': zeichneTier(ctx, o.a, t, o.k); break;
+      case 'zaun': zeichneZaunStueck(ctx, o); break;
+      case 'gehegeschild': zeichneGehegeSchild(ctx, o.g, o.drin, o.gesamt, t); break;
+      case 'tor': zeichneTor(ctx, { breite: W.tor.w }, S.tor); break;
+      case 'muenze': zeichneMuenze(ctx, t, o.k + 200); break;
+      case 'baum': zeichneBaum(ctx, o, t, v.spieler.some((sp) => sp.y < o.y - 4 && sp.y > o.y - 170 * o.s && Math.abs(sp.x - o.x) < 62 * o.s)); break;
+      case 'busch': zeichneBusch(ctx, o); break;
+      case 'brunnen': zeichneBrunnen(ctx, t); break;
+      case 'bank': zeichneBank(ctx); break;
+      case 'ballons': zeichneBallons(ctx, o, t); break;
+      case 'schild': zeichneSchild(ctx, o); break;
+    }
+    ctx.restore();
+  }
+}
+function bildZeichnenStreichel(v, jetzt, dt) {
+  const W = Kamera.breite, H = Kamera.hoehe, z = Kamera.zoom, t = jetzt / 1000, R = WELT_STREICHEL;
+  ctx.setTransform(z * dpr, 0, 0, z * dpr, (W / 2 - Kamera.x * z + Kamera.sx) * dpr, (H / 2 - Kamera.y * z + Kamera.sy) * dpr);
+  const s = { x0: Kamera.x - (W / 2 + 40) / z, y0: Kamera.y - (H / 2 + 40) / z, x1: Kamera.x + (W / 2 + 40) / z, y1: Kamera.y + (H / 2 + 40) / z };
+  zeichneTeppich(s);
+  zeichneRiesenListe(RIESEN_ZOO, s);
+  zeichnePlatte(R);
+  zeichneZooWege(R.wege);
+  for (const g of R.gehege) zeichneGehegeBoden(g, t);
+  zeichneBoden(s, t, R.boden);
+  if (v.streichel.fertig) zeichneEinstiegLeuchten(R.ausgang, t);
+  zeichneSchattenStreichel(v);
+  zeichneMarkierungenBoden(v, t);
+  Partikel.zeichnenUnten(ctx);
+  zeichneObjekteStreichel(v, t, s);
+  ctx.save(); ctx.translate(1200, 1990); zeichneZooBogen(ctx, t); ctx.restore();
+  Partikel.zeichnen(ctx);
+  zeichneMarkierungsNadeln(v, t);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  zeichneVignette();
+  zeichneSchilderInfo(v, dt, R.schilder);
+  zeichneNamenUndBlasen(v, t);
+  zeichneMarkierungsPfeile(v);
+  Partikel.zeichneTexte(ctx);
+  zeichneBlende(v);
+}
+
+/* ════ Abschnitt 2: die Futterküche ════ */
+// Futter als kleines Bild (auch für Durchreiche, Hände, Bestellungen und den Waschbären)
+function zeichneFutter(c, code, gr = 1) {
+  const f = FUTTER[code];
+  if (!f) return;
+  c.save(); c.scale(gr, gr);
+  switch (f.id) {
+    case 'banane':
+      c.fillStyle = '#ffd23f'; c.beginPath(); c.moveTo(-14, -6); c.quadraticCurveTo(0, 14, 15, -7); c.quadraticCurveTo(0, 4, -14, -6); c.closePath(); c.fill();
+      c.fillStyle = '#ffe680'; c.beginPath(); c.moveTo(-10, -4); c.quadraticCurveTo(0, 8, 11, -5); c.quadraticCurveTo(0, 3, -10, -4); c.closePath(); c.fill();
+      c.fillStyle = '#5c3a1e'; kreis(c, -14, -6, 2); c.fill(); kreis(c, 15, -7, 1.6); c.fill();
+      break;
+    case 'fisch':
+      c.fillStyle = '#6fb6ff'; ellipse(c, -2, 0, 12, 7); c.fill();
+      c.beginPath(); c.moveTo(8, 0); c.lineTo(16, -7); c.lineTo(16, 7); c.closePath(); c.fill();
+      c.fillStyle = '#ffffff'; kreis(c, -8, -2, 2.2); c.fill(); c.fillStyle = '#2b1a2e'; kreis(c, -8.5, -2, 1.1); c.fill();
+      c.strokeStyle = 'rgba(30,80,160,0.5)'; c.lineWidth = 1.5; c.beginPath(); c.arc(-2, 0, 5, -1, 1); c.stroke();
+      break;
+    case 'moehre':
+      c.fillStyle = '#ff8a2a'; c.beginPath(); c.moveTo(-5, -9); c.lineTo(5, -9); c.lineTo(0, 13); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(160,70,10,0.5)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-3, -3); c.lineTo(1, -3); c.moveTo(-2, 3); c.lineTo(1.5, 3); c.stroke();
+      c.fillStyle = '#43be63'; for (const w of [-0.5, 0, 0.5]) { c.beginPath(); c.ellipse(Math.sin(w) * 5, -13, 2.5, 6, w, 0, TAU); c.fill(); }
+      break;
+    case 'moehre2':
+      for (const [x, y] of [[-7, 3], [0, -3], [7, 3]]) { c.fillStyle = '#ff8a2a'; kreis(c, x, y, 5); c.fill(); c.fillStyle = '#ffb066'; kreis(c, x, y, 2.2); c.fill(); }
+      break;
+    case 'apfel':
+      c.fillStyle = '#ef3b2c'; kreis(c, -3, 1, 8); c.fill(); kreis(c, 3, 1, 8); c.fill();
+      c.strokeStyle = '#5c3a1e'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -6); c.lineTo(1, -11); c.stroke();
+      c.fillStyle = '#43be63'; c.beginPath(); c.ellipse(5, -10, 4, 2, -0.4, 0, TAU); c.fill();
+      glanz(c, -5, -3, 2.5, 1.5, -0.5, 0.7);
+      break;
+    case 'apfel2':
+      for (const [x, y, w] of [[-7, 2, -0.3], [0, -3, 0], [7, 2, 0.3]]) {
+        c.save(); c.translate(x, y); c.rotate(w);
+        c.fillStyle = '#ef3b2c'; c.beginPath(); c.arc(0, 0, 6, 0, Math.PI); c.closePath(); c.fill();
+        c.fillStyle = '#fff3d6'; c.beginPath(); c.arc(0, 0.5, 4.6, 0, Math.PI); c.closePath(); c.fill();
+        c.restore();
+      }
+      break;
+  }
+  if (f.geschnitten) { c.fillStyle = '#ffffff'; c.font = `900 10px ${SCHRIFT}`; c.textAlign = 'center'; c.fillText('✂', 13, -9); }
+  c.restore();
+}
+// Die Küche: Fliesenboden, Mauern, Durchreiche (die Mauern werden als Stücke mit den Figuren sortiert)
+const KUECHEN_MAUERN = (() => {
+  const K = WELT_KUECHE, H = K.haus, T = K.theke, liste = [];
+  const quer = (x0, x1, y, hoch, art) => { for (let x = x0; x < x1 - 1; x += 60) liste.push({ typ: 'mauer', x, y, l: Math.min(60, x1 - x), quer: true, hoch, art }); };
+  const laengs = (x, y0, y1, hoch) => { for (let y = y0; y < y1 - 1; y += 60) liste.push({ typ: 'mauer', x, y: y + Math.min(60, y1 - y), l: Math.min(60, y1 - y), quer: false, hoch }); };
+  quer(H.x, T.x, H.y + 20, 64); quer(T.x + T.w, H.x + H.w, H.y + 20, 64);
+  liste.push({ typ: 'theke', x: T.x, y: H.y + 20, l: T.w });
+  quer(H.x, H.x + H.w, H.y + H.h, 44);
+  laengs(H.x + 10, H.y + 20, H.y + H.h, 64); laengs(H.x + H.w - 10, H.y + 20, H.y + H.h, 64);
+  return liste;
+})();
+function zeichneMauerStueck(c, o) {
+  if (o.quer) {
+    c.fillStyle = '#e9dcc6'; c.fillRect(0, -o.hoch, o.l, o.hoch);
+    c.fillStyle = 'rgba(120,90,60,0.18)'; for (let y = -o.hoch + 14; y < 0; y += 14) c.fillRect(0, y, o.l, 2);
+    c.fillStyle = '#c88a4e'; c.fillRect(0, -o.hoch - 10, o.l, 12);
+    c.fillStyle = 'rgba(255,240,220,0.5)'; c.fillRect(0, -o.hoch - 10, o.l, 3);
+  } else {
+    c.fillStyle = '#c88a4e'; c.fillRect(-10, -o.l - o.hoch - 10, 20, o.l + 12);
+    c.fillStyle = '#e9dcc6'; c.fillRect(-10, -o.hoch, 20, o.hoch);
+    c.fillStyle = 'rgba(255,240,220,0.4)'; c.fillRect(-10, -o.l - o.hoch - 10, 4, o.l + 10);
+  }
+}
+function zeichneTheke(c, o, K, W) {
+  c.fillStyle = '#8a5528'; c.fillRect(0, -34, o.l, 34);
+  c.fillStyle = 'rgba(0,0,0,0.12)'; for (let x = 20; x < o.l; x += 40) c.fillRect(x, -30, 2, 28);
+  c.fillStyle = '#c98c52'; rundRechteck(c, -6, -48, o.l + 12, 18, 6); c.fill();
+  c.fillStyle = 'rgba(255,235,200,0.4)'; c.fillRect(0, -47, o.l, 3);
+  W.plaetze.forEach((p, k) => {
+    const x = p.x - o.x;
+    c.fillStyle = '#f3e7d2'; ellipse(c, x, -40, 24, 8); c.fill();
+    c.strokeStyle = 'rgba(120,90,60,0.4)'; c.lineWidth = 1.5; c.stroke();
+    if (K.plaetze[k]) { c.save(); c.translate(x, -50); zeichneFutter(c, K.plaetze[k], 1.15); c.restore(); }
+  });
+}
+function zeichneKuechenBoden(K) {
+  const I = K.innen;
+  ctx.fillStyle = '#e8e2f0'; ctx.fillRect(I.x, I.y, I.w, I.h);
+  ctx.fillStyle = '#cfc6de';
+  for (let y = I.y, r = 0; y < I.y + I.h; y += 40, r++) for (let x = I.x + (r % 2) * 40; x < I.x + I.w; x += 80) ctx.fillRect(x, y, 40, Math.min(40, I.y + I.h - y));
+  ctx.fillStyle = 'rgba(60,40,90,0.12)'; ctx.fillRect(I.x, I.y, I.w, 16);
+}
+function zeichneKiste(c, code, t) {
+  c.fillStyle = '#9b6233'; rundRechteck(c, -46, -40, 92, 42, 6); c.fill();
+  c.fillStyle = '#b97b43'; for (let k = 0; k < 3; k++) { rundRechteck(c, -44, -38 + k * 13, 88, 11, 3); c.fill(); }
+  c.fillStyle = '#7a4a22'; c.fillRect(-46, -40, 6, 42); c.fillRect(40, -40, 6, 42);
+  for (const [x, y, w] of [[-26, -44, -0.3], [0, -48, 0.1], [24, -44, 0.35], [-12, -40, 0.2], [14, -40, -0.2]]) { c.save(); c.translate(x, y); c.rotate(w); zeichneFutter(c, code, 0.95); c.restore(); }
+}
+function zeichneBrettTisch(c, sp, t) {
+  c.fillStyle = '#7a4a22'; for (const x of [-40, 26]) c.fillRect(x, -36, 7, 36);
+  c.fillStyle = '#c98c52'; rundRechteck(c, -46, -48, 92, 16, 5); c.fill();
+  c.fillStyle = '#e8c890'; rundRechteck(c, -30, -58, 54, 14, 5); c.fill();
+  c.strokeStyle = 'rgba(120,80,40,0.4)'; c.lineWidth = 1; for (let x = -24; x < 20; x += 8) { c.beginPath(); c.moveTo(x, -56); c.lineTo(x + 4, -47); c.stroke(); }
+  c.save(); c.translate(26, -56); c.rotate(-0.4);
+  c.fillStyle = '#d9dde6'; c.beginPath(); c.moveTo(0, -2); c.lineTo(22, -4); c.lineTo(22, 2); c.lineTo(0, 3); c.closePath(); c.fill();
+  c.fillStyle = '#5c3a1e'; rundRechteck(c, -12, -3, 13, 6, 2); c.fill();
+  c.restore();
+}
+function zeichneMuelleimer(c) {
+  c.fillStyle = '#6b8a9e'; c.beginPath(); c.moveTo(-18, -40); c.lineTo(18, -40); c.lineTo(14, 0); c.lineTo(-14, 0); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(30,50,70,0.35)'; c.lineWidth = 2; for (const x of [-8, 0, 8]) { c.beginPath(); c.moveTo(x, -36); c.lineTo(x * 0.8, -4); c.stroke(); }
+  c.fillStyle = '#8fb0c4'; ellipse(c, 0, -42, 21, 6); c.fill();
+  c.fillStyle = '#4a6a7e'; rundRechteck(c, -5, -50, 10, 6, 3); c.fill();
+}
+function zeichneGong(c, t, cool) {
+  // Holzgestell mit Messinggong – schwingt nach dem Schlag kurz nach
+  c.fillStyle = '#6b3f1d'; c.fillRect(-38, -4, 14, 5); c.fillRect(24, -4, 14, 5);
+  c.fillStyle = '#8a5528'; rundRechteck(c, -34, -92, 7, 92, 3); c.fill(); rundRechteck(c, 27, -92, 7, 92, 3); c.fill();
+  c.fillStyle = '#a5683a'; rundRechteck(c, -40, -98, 80, 9, 4); c.fill();
+  const w = cool > 5 ? Math.sin(t * 30) * 0.22 * (cool - 5) : 0;
+  c.save(); c.translate(0, -89); c.rotate(w);
+  c.strokeStyle = '#3d3846'; c.lineWidth = 2; c.beginPath(); c.moveTo(-9, 0); c.lineTo(-6, 18); c.moveTo(9, 0); c.lineTo(6, 18); c.stroke();
+  c.fillStyle = verlauf(c, 'gong', (g) => radVerlauf(g, -7, 32, 2, 0, 40, 24, [[0, '#ffe08a'], [0.55, '#e0a63a'], [1, '#9a6418']]));
+  kreis(c, 0, 40, 22); c.fill();
+  c.strokeStyle = '#7a4c12'; c.lineWidth = 2; c.stroke();
+  c.strokeStyle = 'rgba(122,76,18,0.45)'; c.lineWidth = 1.5; kreis(c, 0, 40, 14); c.stroke();
+  c.fillStyle = '#c98a2a'; kreis(c, 0, 40, 6); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.55)'; ellipse(c, -8, 31, 5, 3); c.fill();
+  c.restore();
+  // Schlegel lehnt am Gestell
+  c.save(); c.translate(42, -4); c.rotate(-0.35);
+  c.fillStyle = '#8a5528'; rundRechteck(c, -2, -40, 4, 40, 2); c.fill();
+  c.fillStyle = '#ef5a48'; kreis(c, 0, -42, 6); c.fill();
+  c.restore();
+}
+// Gehege mit Futterluke: Tier, Hunger-Blase und Herzchen, wenn es satt ist
+function zeichneFutterGehegeBoden(tr, t) {
+  const b = tr.b;
+  const farbe = { affe: 'rgba(120,190,90,0.5)', elefant: 'rgba(210,180,120,0.55)', pinguin: 'rgba(200,230,255,0.75)', hase: 'rgba(140,210,100,0.55)' }[tr.id];
+  ctx.fillStyle = farbe; rundRechteck(ctx, b.x + 8, b.y + 8, b.w - 16, b.h - 16, 26); ctx.fill();
+  const mx = b.x + b.w / 2, my = b.y + b.h / 2;
+  if (tr.id === 'pinguin') {
+    ctx.fillStyle = verlauf(ctx, 'pinguinbecken', (c) => radVerlauf(c, mx, my, 10, mx, my, 170, [[0, '#8fe6f5'], [1, '#3aa2dc']]));
+    rundRechteck(ctx, mx - 170, my - 110, 240, 150, 40); ctx.fill();
+    ctx.fillStyle = '#ffffff'; for (const [x, y, w] of [[-120, -60, 40], [10, 20, 30]]) { ellipse(ctx, mx + x, my + y, w, w * 0.4); ctx.fill(); }
+  } else if (tr.id === 'elefant') {
+    ctx.fillStyle = '#8fc6ea'; ellipse(ctx, mx + 150, my - 60, 90, 44); ctx.fill();
+  } else if (tr.id === 'hase') {
+    ctx.fillStyle = '#8a5a34'; for (const [x, y] of [[-110, -90], [100, 60]]) { ellipse(ctx, mx + x, my + y, 26, 14); ctx.fill(); }
+  }
+}
+function zeichneAffe(c, t, satt) {
+  const hub = Math.abs(Math.sin(t * (satt ? 9 : 2.5))) * (satt ? 10 : 3);
+  c.fillStyle = '#8a5528'; rundRechteck(c, -30, -26, 60, 26, 8); c.fill();            // Baumstumpf
+  c.fillStyle = '#b97b43'; ellipse(c, 0, -26, 30, 8); c.fill();
+  c.save(); c.translate(0, -26 - hub);
+  c.strokeStyle = '#8a5a34'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-14, -12); c.quadraticCurveTo(-34, -20, -28, -42); c.stroke();
+  c.fillStyle = '#9a6a3c'; ellipse(c, 0, -16, 16, 18); c.fill();
+  c.fillStyle = '#f0c896'; ellipse(c, 0, -12, 9, 11); c.fill();
+  c.fillStyle = '#9a6a3c'; kreis(c, 0, -40, 14); c.fill();
+  for (const s of [-1, 1]) { c.fillStyle = '#9a6a3c'; kreis(c, s * 15, -42, 6); c.fill(); c.fillStyle = '#f0c896'; kreis(c, s * 15, -42, 3); c.fill(); }
+  c.fillStyle = '#f0c896'; ellipse(c, 0, -37, 10, 8); c.fill();
+  c.fillStyle = '#2b1a2e'; kreis(c, -4, -42, 1.8); c.fill(); kreis(c, 4, -42, 1.8); c.fill();
+  c.strokeStyle = '#2b1a2e'; c.lineWidth = 1.5; c.beginPath(); c.arc(0, -36, 4, 0.2, Math.PI - 0.2); c.stroke();
+  const arm = satt ? -1.2 + Math.sin(t * 9) * 0.3 : 0.3;
+  for (const s of [-1, 1]) { c.strokeStyle = '#9a6a3c'; c.lineWidth = 5; c.beginPath(); c.moveTo(s * 12, -24); c.lineTo(s * (12 + Math.cos(arm) * 12), -24 + Math.sin(arm) * 14); c.stroke(); }
+  c.restore();
+}
+function zeichneElefant(c, t, satt) {
+  const wipp = Math.sin(t * (satt ? 6 : 1.8)) * (satt ? 0.25 : 0.08);
+  for (const x of [-30, -12, 12, 30]) { c.fillStyle = '#8f97a6'; rundRechteck(c, x - 7, -26, 14, 26, 5); c.fill(); }
+  c.fillStyle = verlauf(c, 'elefant', (g) => radVerlauf(g, -10, -60, 4, 0, -44, 50, [[0, '#c4cad6'], [1, '#8f97a6']]));
+  ellipse(c, 0, -44, 44, 28); c.fill();
+  c.fillStyle = '#a3abba'; kreis(c, 38, -60, 22); c.fill();
+  c.fillStyle = '#b6bdcb'; ellipse(c, 26, -62, 14, 18, -0.2); c.fill();
+  c.save(); c.translate(54, -56); c.rotate(wipp + (satt ? -0.9 : 0));
+  c.strokeStyle = '#a3abba'; c.lineWidth = 10; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(14, 18, 8, 36); c.stroke();
+  c.restore();
+  c.fillStyle = '#2b1a2e'; kreis(c, 44, -66, 2.2); c.fill();
+  c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(48, -50); c.lineTo(60, -46); c.lineTo(50, -44); c.closePath(); c.fill();
+  c.strokeStyle = '#8f97a6'; c.lineWidth = 3; c.beginPath(); c.moveTo(-44, -46); c.lineTo(-52, -30); c.stroke();
+  glanz(c, -14, -60, 14, 6, -0.3, 0.35);
+}
+function zeichnePinguin(c, t, satt) {
+  const hub = satt ? Math.abs(Math.sin(t * 10)) * 8 : 0, wackel = Math.sin(t * (satt ? 10 : 2)) * (satt ? 0.2 : 0.06);
+  c.save(); c.translate(0, -hub); c.rotate(wackel);
+  c.fillStyle = '#ff9a2a'; for (const x of [-7, 7]) { ellipse(c, x, 0, 7, 3); c.fill(); }
+  c.fillStyle = '#2b2a3a'; ellipse(c, 0, -24, 17, 24); c.fill();
+  c.fillStyle = '#ffffff'; ellipse(c, 0, -20, 11, 18); c.fill();
+  c.fillStyle = '#2b2a3a'; kreis(c, 0, -46, 12); c.fill();
+  c.fillStyle = '#ffffff'; for (const s of [-1, 1]) { kreis(c, s * 4.5, -48, 3.5); c.fill(); }
+  c.fillStyle = '#2b1a2e'; for (const s of [-1, 1]) { kreis(c, s * 4.5, -48, 1.6); c.fill(); }
+  c.fillStyle = '#ff9a2a'; c.beginPath(); c.moveTo(-4, -43); c.lineTo(4, -43); c.lineTo(0, -37); c.closePath(); c.fill();
+  const fl = satt ? -0.9 + Math.sin(t * 14) * 0.4 : 0.15;
+  for (const s of [-1, 1]) { c.save(); c.translate(s * 15, -30); c.rotate(s * fl); c.fillStyle = '#2b2a3a'; ellipse(c, s * 3, 8, 4.5, 12); c.fill(); c.restore(); }
+  c.restore();
+}
+function zeichneHase(c, t, satt) {
+  const hub = satt ? Math.abs(Math.sin(t * 8)) * 12 : Math.abs(Math.sin(t * 1.5)) * 1.5;
+  c.save(); c.translate(0, -hub);
+  c.fillStyle = '#f2eef6'; ellipse(c, 0, -14, 18, 14); c.fill();
+  c.fillStyle = '#ffffff'; kreis(c, -16, -12, 6); c.fill();
+  c.fillStyle = '#f2eef6'; kreis(c, 12, -28, 11); c.fill();
+  for (const [x, w] of [[8, -0.15], [16, 0.2]]) { c.save(); c.translate(x, -36); c.rotate(w + Math.sin(t * 3 + x) * 0.08); c.fillStyle = '#f2eef6'; ellipse(c, 0, -14, 4.5, 14); c.fill(); c.fillStyle = '#ffc2d6'; ellipse(c, 0, -14, 2, 10); c.fill(); c.restore(); }
+  c.fillStyle = '#2b1a2e'; kreis(c, 15, -30, 1.8); c.fill();
+  c.fillStyle = '#ff8fb3'; kreis(c, 22, -26, 2); c.fill();
+  c.restore();
+}
+function zeichneFutterTier(c, tr, t, satt) {
+  if (tr.id === 'affe') zeichneAffe(c, t, satt);
+  else if (tr.id === 'elefant') zeichneElefant(c, t, satt);
+  else if (tr.id === 'pinguin') zeichnePinguin(c, t, satt);
+  else zeichneHase(c, t, satt);
+}
+// Futterluke am Zaun: kleine Holzklappe mit Napf
+function zeichneLuke(c, offen) {
+  c.fillStyle = '#7a4a22'; rundRechteck(c, -30, -56, 60, 50, 6); c.fill();
+  c.fillStyle = offen ? '#3b2a20' : '#b97b43'; rundRechteck(c, -24, -50, 48, 34, 4); c.fill();
+  c.fillStyle = '#d9dde6'; ellipse(c, 0, -6, 22, 7); c.fill();
+  c.fillStyle = '#9aa0ad'; ellipse(c, 0, -7, 16, 4); c.fill();
+}
+// Bestellblase über der Luke: gewünschtes Futter und wie viel Geduld noch übrig ist
+function zeichneBestellBlase(c, code, rest, geduld, t) {
+  const p = clamp(rest / geduld, 0, 1), wackel = p < 0.3 ? Math.sin(t * 20) * 3 : 0;
+  c.save(); c.translate(wackel, Math.sin(t * 3) * 3);
+  c.fillStyle = '#ffffff'; c.beginPath(); c.arc(0, -120, 28, 0, TAU); c.fill();
+  c.beginPath(); c.moveTo(-8, -96); c.lineTo(0, -82); c.lineTo(8, -96); c.closePath(); c.fill();
+  c.strokeStyle = p < 0.3 ? '#ef3b2c' : p < 0.6 ? '#ffb020' : '#43be63'; c.lineWidth = 5; c.lineCap = 'round';
+  c.beginPath(); c.arc(0, -120, 32, -Math.PI / 2, -Math.PI / 2 + TAU * p); c.stroke();
+  c.translate(0, -120); zeichneFutter(c, code, 1.5);
+  c.restore();
+}
+function zeichneWaschbaer(c, B, t) {
+  const s = B.vx >= 0 ? 1 : -1, lauf = Math.hypot(B.vx, B.vy) > 10, ph = t * 18;
+  c.save(); c.scale(s, 1);
+  for (const [x, p] of [[-10, 0], [8, Math.PI]]) tierBein(c, x, -8, 8, '#4a4552', lauf ? ph + p : 0);
+  c.save(); c.translate(-20, -14); c.rotate(-0.5 + (lauf ? Math.sin(ph) * 0.2 : 0));
+  for (let k = 0; k < 4; k++) { c.fillStyle = k % 2 ? '#3d3846' : '#9aa0ad'; ellipse(c, -k * 6, -k * 2, 6, 5); c.fill(); }
+  c.restore();
+  c.fillStyle = '#9aa0ad'; ellipse(c, 0, -14, 17, 10); c.fill();
+  c.fillStyle = '#b6bdcb'; kreis(c, 16, -20, 9); c.fill();
+  c.fillStyle = '#2b2733'; ellipse(c, 17, -21, 8, 3.5); c.fill();
+  c.fillStyle = '#ffffff'; kreis(c, 15, -21.5, 1.6); c.fill(); kreis(c, 20, -21.5, 1.6); c.fill();
+  for (const x of [11, 19]) { c.fillStyle = '#9aa0ad'; c.beginPath(); c.moveTo(x - 3, -27); c.lineTo(x, -33); c.lineTo(x + 3, -27); c.closePath(); c.fill(); }
+  c.fillStyle = '#2b1a2e'; kreis(c, 25, -18, 1.8); c.fill();
+  c.restore();
+  if (B.beute) { c.save(); c.translate(0, -44); zeichneFutter(c, B.beute, 1); c.restore(); }
+}
+const FUTTER_ZAEUNE = (() => {
+  const liste = [];
+  for (const tr of WELT_KUECHE.tiere) {
+    const b = tr.b, D = 16;
+    liste.push(...zaunStuecke([{ x: b.x, y: b.y, w: b.w, h: D }, { x: b.x, y: b.y + b.h - D, w: b.w, h: D }, { x: b.x, y: b.y, w: D, h: b.h }, { x: b.x + b.w - D, y: b.y, w: D, h: b.h }]));
+  }
+  return liste;
+})();
+function zeichneSchattenKueche(v) {
+  const W = WELT_KUECHE, K = v.kueche;
+  W.muenzen.forEach((m, k) => { if (!K.muenzenWeg[k]) weicherSchatten(ctx, m.x, m.y + 1, 8.5, 3.6, 0.22); });
+  v.spieler.forEach((sp, i) => { const h = Anim[i].hoehe; weicherSchatten(ctx, sp.x, sp.y + 1, 16 - h * 0.35, 6.5 - h * 0.12, 0.34 - h * 0.008); });
+  const B = K.waschbaer;
+  if (B.zustand !== 'versteckt') weicherSchatten(ctx, B.x, B.y + 1, 18, 6, 0.3);
+}
+function zeichneObjekteKueche(v, t, s) {
+  const liste = Grafik.liste, W = WELT_KUECHE, K = v.kueche;
+  liste.length = 0;
+  for (const d of W.deko) if (imBild(d, s)) liste.push(d);
+  for (const z of FUTTER_ZAEUNE) if (imBild(z, s)) liste.push(z);
+  for (const m of KUECHEN_MAUERN) liste.push(m);
+  W.muenzen.forEach((m, k) => { if (!K.muenzenWeg[k] && imBild(m, s)) liste.push({ typ: 'muenze', x: m.x, y: m.y, k }); });
+  W.kisten.forEach((k) => liste.push({ typ: 'kiste', x: k.x, y: k.y + 26, futter: k.futter }));
+  liste.push({ typ: 'brett', x: W.brett.x, y: W.brett.y + 50 }, { typ: 'muell', x: W.muell.x, y: W.muell.y + 12 }, { typ: 'gong', x: W.gong.x, y: W.gong.y - 26 });
+  W.tiere.forEach((tr, k) => {
+    liste.push({ typ: 'futtertier', x: tr.b.x + tr.b.w / 2, y: tr.b.y + tr.b.h * 0.62, tr, k });
+    liste.push({ typ: 'luke', x: tr.luke.x, y: tr.luke.y - 8, tr, k });
+  });
+  if (K.waschbaer.zustand !== 'versteckt') liste.push({ typ: 'waschbaer', x: K.waschbaer.x, y: K.waschbaer.y });
+  v.spieler.forEach((sp, i) => liste.push({ typ: 'figur', x: sp.x, y: sp.y + 0.5, i, sp }));
+  liste.sort((a, b) => a.y - b.y);
+  for (const o of liste) {
+    ctx.save(); ctx.translate(o.x, o.y);
+    switch (o.typ) {
+      case 'figur': {
+        const sp = o.sp;
+        if (Anim[o.i].flackern) ctx.globalAlpha = 0.45;
+        Figur.zeichnen(ctx, sp.profil || standardProfil(o.i), Anim[o.i]);
+        if (sp.hat) { ctx.save(); ctx.translate(0, -96 - (Anim[o.i].hoehe || 0)); zeichneFutter(ctx, sp.hat, 1.3); ctx.restore(); }
+        if (sp.schneiden > 0) {
+          ctx.fillStyle = 'rgba(40,24,70,0.6)'; rundRechteck(ctx, -26, -128, 52, 10, 5); ctx.fill();
+          ctx.fillStyle = '#7ddf8f'; rundRechteck(ctx, -24, -126, 48 * sp.schneiden, 6, 3); ctx.fill();
+        }
+        break;
+      }
+      case 'mauer': zeichneMauerStueck(ctx, o); break;
+      case 'theke': zeichneTheke(ctx, o, K, W); break;
+      case 'zaun': zeichneZaunStueck(ctx, o); break;
+      case 'muenze': zeichneMuenze(ctx, t, o.k + 240); break;
+      case 'kiste': zeichneKiste(ctx, o.futter, t); break;
+      case 'brett': zeichneBrettTisch(ctx, null, t); break;
+      case 'muell': zeichneMuelleimer(ctx); break;
+      case 'gong': zeichneGong(ctx, t, K.gongCool); break;
+      case 'futtertier': {
+        zeichneFutterTier(ctx, o.tr, t + o.k, K.satt[o.k] > 0);
+        if (K.satt[o.k] > 0 && Math.sin(t * 6 + o.k) > 0.3) { ctx.fillStyle = '#ff6fae'; herzPfad(ctx, 0, -110, 9); ctx.fill(); }
+        break;
+      }
+      case 'luke': zeichneLuke(ctx, K.bestellungen.some((b) => b.tier === o.k)); break;
+      case 'waschbaer': zeichneWaschbaer(ctx, K.waschbaer, t); break;
+      case 'baum': zeichneBaum(ctx, o, t, v.spieler.some((sp) => sp.y < o.y - 4 && sp.y > o.y - 170 * o.s && Math.abs(sp.x - o.x) < 62 * o.s)); break;
+      case 'busch': zeichneBusch(ctx, o); break;
+      case 'schild': zeichneSchild(ctx, o); break;
+    }
+    ctx.restore();
+  }
+  // Bestellblasen ganz obenauf, damit sie nie verdeckt sind
+  for (const b of K.bestellungen) {
+    const tr = W.tiere[b.tier];
+    if (!tr) continue;
+    ctx.save(); ctx.translate(tr.luke.x, tr.luke.y - 8); zeichneBestellBlase(ctx, tr.futter, b.rest, b.geduld, t + b.tier); ctx.restore();
+  }
+}
+function bildZeichnenKueche(v, jetzt, dt) {
+  const W = Kamera.breite, H = Kamera.hoehe, z = Kamera.zoom, t = jetzt / 1000, R = WELT_KUECHE;
+  ctx.setTransform(z * dpr, 0, 0, z * dpr, (W / 2 - Kamera.x * z + Kamera.sx) * dpr, (H / 2 - Kamera.y * z + Kamera.sy) * dpr);
+  const s = { x0: Kamera.x - (W / 2 + 40) / z, y0: Kamera.y - (H / 2 + 40) / z, x1: Kamera.x + (W / 2 + 40) / z, y1: Kamera.y + (H / 2 + 40) / z };
+  zeichneTeppich(s);
+  zeichneRiesenListe(RIESEN_ZOO, s);
+  zeichnePlatte(R);
+  zeichneZooWege(R.wege);
+  for (const tr of R.tiere) zeichneFutterGehegeBoden(tr, t);
+  zeichneBoden(s, t, R.boden);
+  zeichneKuechenBoden(R);
+  zeichneLichter(t, R.lichter);
+  zeichneSchattenKueche(v);
+  zeichneMarkierungenBoden(v, t);
+  Partikel.zeichnenUnten(ctx);
+  zeichneObjekteKueche(v, t, s);
+  Partikel.zeichnen(ctx);
+  zeichneMarkierungsNadeln(v, t);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  zeichneVignette();
+  zeichneSchilderInfo(v, dt, R.schilder);
+  zeichneNamenUndBlasen(v, t);
+  zeichneMarkierungsPfeile(v);
+  Partikel.zeichneTexte(ctx);
+  zeichneBlende(v);
+}
+// Kamera in der Futterküche: der Koch sieht die ganze Küche, der Lieferant läuft mit Blick nach vorn
+Kamera.folgenKueche = function (v, dt, sofort) {
+  const K = WELT_KUECHE, rolle = meineRolleInAnsicht(v);
+  let zx, zy, ziel;
+  if (rolle === 'koch') {
+    zx = K.innen.x + K.innen.w / 2; zy = K.innen.y + K.innen.h / 2 - 40;
+    ziel = Math.min(this.maxZoom(), this.breite / 1000, this.hoehe / 820);
+  } else {
+    const ich = v.spieler[App.ich];
+    zx = lerp(K.mitte.x, ich.x, 0.6); zy = lerp(K.mitte.y, ich.y - 30, 0.6);
+    ziel = Math.min(this.maxZoom(), this.breite / 1500, this.hoehe / 1150);
+  }
+  if (sofort) { this.zoom = ziel; this.x = zx; this.y = zy; return; }
+  this.zoom = glatt(this.zoom, ziel, 3, dt);
+  this.x = glatt(this.x, zx, 4, dt); this.y = glatt(this.y, zy, 4, dt);
+};
+// Rein optisch (jeder PC für sich): Hackgeräusch beim Schneiden, Piepen der Küken
+let zooTon = 0, kuekenTon = 2;
+function zooEffekteLokal(v, dt) {
+  zooTon -= dt; kuekenTon -= dt;
+  if (v.ab === 'kueche' && v.spieler.some((sp) => sp.schneiden > 0) && zooTon <= 0) { zooTon = 0.16; Sound.spiele('hacken'); }
+  if (v.ab === 'streichel' && kuekenTon <= 0) {
+    kuekenTon = zufall(1.8, 4);
+    const k = v.streichel.tiere.find((a) => a.typ === 'kueken' && !a.drin);
+    if (k) Sound.spiele('piep');
+  }
+}
+
 /* ── Ein komplettes Bild zeichnen ── */
 function bildZeichnen(v, jetzt, dt) {
   if (v.ab === 'schiff') { bildZeichnenSee(v, jetzt, dt); return; }
@@ -9327,6 +10773,8 @@ function bildZeichnen(v, jetzt, dt) {
   if (v.ab === 'hof') { bildZeichnenHof(v, jetzt, dt); return; }
   if (v.ab === 'turm') { bildZeichnenTurm(v, jetzt, dt); return; }
   if (v.ab === 'drache') { bildZeichnenDrache(v, jetzt, dt); return; }
+  if (v.ab === 'streichel') { bildZeichnenStreichel(v, jetzt, dt); return; }
+  if (v.ab === 'kueche') { bildZeichnenKueche(v, jetzt, dt); return; }
   const W = Kamera.breite, H = Kamera.hoehe, z = Kamera.zoom, t = jetzt / 1000;
   ctx.setTransform(z * dpr, 0, 0, z * dpr, (W / 2 - Kamera.x * z + Kamera.sx) * dpr, (H / 2 - Kamera.y * z + Kamera.sy) * dpr);
   const s = { x0: Kamera.x - (W / 2 + 40) / z, y0: Kamera.y - (H / 2 + 40) / z, x1: Kamera.x + (W / 2 + 40) / z, y1: Kamera.y + (H / 2 + 40) / z };
@@ -9628,7 +11076,7 @@ function partnerVorschauZeichnen(dt) {
 /* ── HUD im Spiel ── */
 const GAS_NAMEN = [[-0.05, 'Rückwärts'], [0.08, 'Stopp'], [0.4, 'Langsam'], [0.75, 'Halbe Fahrt'], [9, 'Volle Fahrt']];
 const HUD = {
-  m: -1, h: null, ab: '', team: '', schiff: '', rolle: '', schatz: '', boss: '',
+  m: -1, h: null, ab: '', team: '', schiff: '', rolle: '', schatz: '', boss: '', bestellungen: '',
   aktualisieren(v) {
     // Münzen und Fortschritt zum nächsten Hut
     if (v.muenzenGesamt !== this.m) {
@@ -9644,7 +11092,7 @@ const HUD = {
     }
     const h = hinweisText(v);
     if (h !== this.h) { this.h = h; $('hud-hinweis').innerHTML = h; }
-    if (v.ab !== this.ab) { this.ab = v.ab; $('hud').dataset.ab = v.ab; this.team = this.schiff = this.rolle = this.schatz = this.boss = ''; }
+    if (v.ab !== this.ab) { this.ab = v.ab; $('hud').dataset.ab = v.ab; this.team = this.schiff = this.rolle = this.schatz = this.boss = this.bestellungen = ''; }
     const rolle = meineRolleInAnsicht(v), pi = 1 - App.ich, partnerName = esc(anzeigeName(v.spieler[pi].profil, pi));
     let html = '';
     if (zuFuss(v.ab)) {
@@ -9653,6 +11101,7 @@ const HUD = {
       if (team !== this.team) { this.team = team; $('hud-team').innerHTML = v.spieler.map(teamZeile).join(''); }
       if (v.ab === 'strand') return;
       if (v.ab === 'bruecke' || v.ab === 'hof' || v.ab === 'turm' || v.ab === 'drache') { this.ritter(v, rolle, partnerName); return; }
+      if (v.ab === 'streichel' || v.ab === 'kueche') { this.zoo(v, rolle, partnerName); return; }
       // Schatzinsel: gefundene Schätze und die eigene Rolle
       const I = v.insel, n = I.schaetze.filter(Boolean).length;
       if (String(n) !== this.schatz) {
@@ -9710,6 +11159,48 @@ const HUD = {
       const laden = s.laden > 0 ? `<span class="ladebalken"><i style="width:${((1 - s.laden / SCHIFF.ladeZeit) * 100).toFixed(0)}%"></i></span><span>lädt …</span>` : '';
       html = `<span class="rollen-name">💥 Kanone</span><span class="kugeln">${kugeln}</span>${laden}`
         + `<span class="tasten-info"><span class="taste">Klick</span>Feuer <span class="taste">E</span>nachladen</span><span class="partner-info">${partner}</span>`;
+    }
+    if (html !== this.rolle) { this.rolle = html; $('hud-rolle').innerHTML = html; }
+  },
+  // Zoo: Tiere zu Hause bzw. satte Tiere, Bestellungen und die eigene Rolle
+  zoo(v, rolle, partnerName) {
+    let html = '';
+    if (v.ab === 'streichel') {
+      const T = v.streichel.tiere, n = T.filter((a) => a.drin).length;
+      if ('s' + n !== this.schatz) {
+        this.schatz = 's' + n;
+        $('hud-schatz-name').textContent = '🐾 Tiere zu Hause';
+        $('hud-schatz-zahl').textContent = `${n} von ${T.length}`;
+        $('hud-schatz-symbole').innerHTML = T.map((a) => `<b class="${a.drin ? 'ja' : ''}"></b>`).join('');
+      }
+    } else {
+      const K = v.kueche, n = Math.min(K.geliefert, ZOO.lieferZiel);
+      if ('k' + n !== this.schatz) {
+        this.schatz = 'k' + n;
+        $('hud-schatz-name').textContent = '🍽️ Satt';
+        $('hud-schatz-zahl').textContent = `${n} von ${ZOO.lieferZiel}`;
+        $('hud-schatz-symbole').innerHTML = Array.from({ length: ZOO.lieferZiel }, (_, k) => `<b class="${k < n ? 'ja' : ''}"></b>`).join('');
+      }
+      // Bestellungen (Geduld auf 10 % gerundet, damit die Liste nicht ständig neu gebaut wird)
+      const best = K.bestellungen.map((b) => `${b.tier}|${Math.round((b.rest / b.geduld) * 10)}`).join(';');
+      if (best !== this.bestellungen) {
+        this.bestellungen = best;
+        $('hud-bestellungen').innerHTML = '<div class="bestell-titel">Hunger haben:</div>' + (K.bestellungen.length
+          ? K.bestellungen.map((b) => {
+            const tr = WELT_KUECHE.tiere[b.tier], p = clamp(b.rest / b.geduld, 0, 1);
+            return `<div class="bestellung"><span>${ZOO_EMOJI[tr.id]}</span><span>${FUTTER_EMOJI[tr.futter]}</span>`
+              + `<span class="geduld"><i style="width:${Math.round(p * 10) * 10}%;background:${p < 0.3 ? '#ef3b2c' : p < 0.6 ? '#ffb020' : '#43be63'}"></i></span></div>`;
+          }).join('')
+          : '<div class="bestellung leer">Gerade niemand …</div>');
+      }
+      const ich = v.spieler[App.ich], halt = ich.hat ? `<span class="tasten-info">hält: ${FUTTER_EMOJI[ich.hat]}</span>` : '';
+      if (rolle === 'koch') {
+        html = `<span class="rollen-name">🧑‍🍳 Koch</span>${halt}<span class="tasten-info"><span class="taste">E</span>nehmen · ablegen · am Brett halten</span>`
+          + (K.gongCool > 0 ? '' : '<span class="bereit-info">Gong bereit</span>') + `<span class="partner-info">${partnerName}: Lieferant</span>`;
+      } else if (rolle === 'lieferant') {
+        html = `<span class="rollen-name">🧺 Lieferant</span>${halt}<span class="tasten-info"><span class="taste">E</span>nehmen · füttern</span>`
+          + `<span class="partner-info">${partnerName}: Koch</span>`;
+      }
     }
     if (html !== this.rolle) { this.rolle = html; $('hud-rolle').innerHTML = html; }
   },
@@ -9861,6 +11352,25 @@ function hinweisText(v) {
     if (A && A.art === 'keuchen') return `Er keucht – <b>jetzt</b>! ${an}: auf die <b>leuchtende Brust</b> schießen!`;
     if (seit < 20) return `${sn} hält mit der <b>Maus</b> den Schild gegen das Feuer. ${an} schießt, wenn der Drache keucht.`;
     return `Spielzeugdrache, Phase <b>${D.phase} von 3</b>: noch <b>${DRACHE.treffer - D.treffer}</b> Treffer auf die leuchtende Brust!`;
+  }
+  if (v.ab === 'streichel') {
+    const S = v.streichel, T = S.tiere, draussen = T.filter((a) => !a.drin).length;
+    if (S.fertig) {
+      const drin = v.spieler.map((sp) => imRechteck(sp, WELT_STREICHEL.ausgang));
+      if (drin[0] !== drin[1]) return `Hinter dem Tor wartet ${n[drin[0] ? 0 : 1]} auf ${n[drin[0] ? 1 : 0]} …`;
+      return 'Alle Tiere sind zu Hause! Geht zusammen durch das <b>Tor im Nordosten</b> zur Futterküche.';
+    }
+    if (seit < 20) return 'Die Tiere sind ausgebüxt! Treibt sie in ihre <b>Gehege</b> – sie laufen vor euch weg. Kommt von <b>zwei Seiten</b>!';
+    const zahl = (typ) => { const g = T.filter((a) => gehegeVon(a.typ) === gehegeVon(typ)); return `${g.filter((a) => a.drin).length}/${g.length}`; };
+    return `Noch <b>${draussen}</b> Tiere draußen – Ferkel ${zahl('ferkel')}, Enten ${zahl('ente')}, Lämmer ${zahl('lamm')}. Die Küken laufen ihrer Mama nach!`;
+  }
+  if (v.ab === 'kueche') {
+    const K = v.kueche, rf = v.rollenFest || {}, ko = n[rf.koch] || 'Koch', li = n[rf.lieferant] || 'Lieferant', B = K.waschbaer;
+    if (K.fertig || K.geliefert >= ZOO.lieferZiel) return 'Alle Tiere sind satt! 🎉';
+    if (B.zustand === 'schleicht' || B.zustand === 'wartet') return `Der <b>Waschbär</b> will an die Durchreiche! ${li}: verscheuch ihn – ${ko}: schlag den <b>Gong</b>!`;
+    if (B.beute) return `Der Waschbär hat Futter geklaut! ${li}: hinterher – wer ihn erwischt, bekommt das Futter zurück.`;
+    if (seit < 22) return `${ko}: Futter aus den Kisten auf die <b>Durchreiche</b> legen (Möhren und Äpfel vorher am Brett <b>schneiden</b>). ${li}: zu den hungrigen Tieren bringen!`;
+    return `Macht die Tiere satt: <b>${K.geliefert} von ${ZOO.lieferZiel}</b>. Wer gerade Hunger hat, steht links unter „Hunger haben“.`;
   }
   if (v.ab === 'insel') {
     const I = v.insel, rf = v.rollenFest || {}, kl = n[rf.karte] || 'Kartenleser', gr = n[rf.graeber] || 'Gräber';
@@ -10045,6 +11555,28 @@ function rollenBild(cv, id) {
     c.save(); c.translate(0, -2); c.scale(1.7, 1.7); zeichneSchildFront(c); c.restore();
   } else if (id === 'armbrust') {          // Spielzeug-Armbrust mit Saugnapf-Bolzen
     c.save(); c.rotate(-0.4); c.translate(-14, 4); c.scale(2.3, 2.3); zeichneArmbrustForm(c, true); c.restore();
+  } else if (id === 'koch') {              // Kochmütze und Pfanne mit Apfelschnitzen
+    // Mütze: Bauschen über einem Band – erst der Umriss, dann die weiße Füllung darüber
+    const bausch = [[-31, -26, 16], [-15, -37, 18], [1, -26, 16], [-15, -22, 15]];
+    c.strokeStyle = 'rgba(120,100,160,0.5)'; c.lineWidth = 5;
+    for (const [x, y, r] of bausch) { kreis(c, x, y, r); c.stroke(); }
+    c.fillStyle = '#ffffff';
+    for (const [x, y, r] of bausch) { kreis(c, x, y, r); c.fill(); }
+    c.fillStyle = '#f3eef8'; rundRechteck(c, -42, -16, 54, 22, 6); c.fill();
+    c.strokeStyle = 'rgba(120,100,160,0.5)'; c.lineWidth = 2.5; c.stroke();
+    c.strokeStyle = 'rgba(120,100,160,0.25)'; c.lineWidth = 2;
+    for (const x of [-27, -15, -3]) { c.beginPath(); c.moveTo(x, -12); c.lineTo(x, 2); c.stroke(); }
+    c.save(); c.translate(26, 22); c.rotate(-0.35);
+    c.fillStyle = '#5c3a1e'; rundRechteck(c, 16, -4, 34, 8, 3); c.fill();
+    c.fillStyle = '#3d3846'; kreis(c, 0, 0, 20); c.fill(); c.fillStyle = '#5a5466'; kreis(c, 0, 0, 15); c.fill();
+    zeichneFutter(c, 6, 1.1);
+    c.restore();
+  } else if (id === 'lieferant') {          // Korb voller Futter
+    c.fillStyle = '#b97b43'; c.beginPath(); c.moveTo(-46, -2); c.lineTo(46, -2); c.lineTo(36, 38); c.lineTo(-36, 38); c.closePath(); c.fill();
+    c.strokeStyle = '#8a5528'; c.lineWidth = 3;
+    for (let y = 8; y < 38; y += 9) { const e = (y + 2) * 0.25; c.beginPath(); c.moveTo(-46 + e, y); c.lineTo(46 - e, y); c.stroke(); }
+    c.lineWidth = 5; c.beginPath(); c.arc(0, -2, 38, Math.PI, TAU); c.stroke();
+    for (const [code, x, y, w] of [[1, -24, -10, -0.4], [2, 0, -14, 0.1], [4, 24, -8, 0.3]]) { c.save(); c.translate(x, y); c.rotate(w); zeichneFutter(c, code, 1.4); c.restore(); }
   }
 }
 
@@ -10065,9 +11597,20 @@ function ritterburgStarten() {
   Netz.senden({ t: 'start', profile: App.profile, frisch: false });
   spielBeginnen(false);
 }
+// ── Host: den Zoo starten bzw. am letzten Checkpoint fortsetzen ──
+const EIS_BALD = 'Die Pinguin-Eisbahn wird gerade noch gebaut – kommt im nächsten Update! (↺ Zoo von vorn geht schon.)';
+function zooStarten() {
+  if (App.rolle !== 'host') return;
+  if (!(Spielstand.d.schluessel >= 2) && !App.testOffen) { UI.toast('Dieses Fach ist noch verschlossen.'); return; }
+  if (Spielstand.d.welt3.abschnitt === 'eis') { UI.toast(EIS_BALD, 'gold'); return; }
+  Host.z = neuerSpielzustandZoo(); Host.queue = []; Host.puffern = true; Host.ausgehend = [];
+  Netz.senden({ t: 'start', profile: App.profile, frisch: false });
+  spielBeginnen(false);
+}
 // „Nochmal“ auf dem Siegerbildschirm: dieselbe Welt von vorn
 function nochmalSpielen() {
   if (Host.z && Host.z.welt === 'ritter') { Spielstand.weltNeu('ritter'); ritterburgStarten(); }
+  else if (Host.z && Host.z.welt === 'zoo') { Spielstand.weltNeu('zoo'); zooStarten(); }
   else pirateninselStarten();
 }
 
@@ -10087,18 +11630,20 @@ const SiegAnzeige = {
     const w = v.siegWerte || { muenzen: v.muenzenGesamt, zeit: 0, highFives: 0 };
     const min = Math.floor(w.zeit / 60), sek = w.zeit % 60;
     this.art = v.siegArt || 'schluessel';
-    const ritter = this.art === 'ritter';
-    $('sieg-titel').textContent = 'Geschafft! 🎉';
-    $('sieg-text').innerHTML = ritter
+    const ritter = this.art === 'ritter', zoo = this.art === 'zooFortsetzung';
+    $('sieg-titel').textContent = zoo ? 'Fortsetzung folgt! 🐧' : 'Geschafft! 🎉';
+    $('sieg-text').innerHTML = zoo
+      ? 'Ihr habt alle Tiere eingefangen und satt gemacht. Die <b>Pinguin-Eisbahn</b> und der <b>Affenkönig</b> werden gerade noch gebaut – euer Fortschritt ist gespeichert.'
+      : ritter
       ? 'Ihr habt den <b>Spielzeugdrachen</b> besiegt und den <b>goldenen Schlüssel</b> der Ritterburg gefunden. Damit lässt sich das nächste Fach der Spielkiste öffnen!'
       : 'Ihr habt die Riesenkrake besiegt und den <b>goldenen Schlüssel</b> der Pirateninsel gefunden. Damit lässt sich das nächste Fach der Spielkiste öffnen!';
-    $('k-sieg-nochmal').textContent = ritter ? 'Ritterburg nochmal' : 'Pirateninsel nochmal';
-    $('sieg-werte').innerHTML = [[w.muenzen, 'Münzen im Team-Schatz'], ritter ? ['6 / 6', 'Wappen & Zahnräder'] : ['3 / 3', 'Schätze gefunden'], [w.highFives, 'High-Fives'], [`${min}:${String(sek).padStart(2, '0')}`, 'Spielzeit']]
+    $('k-sieg-nochmal').textContent = zoo ? 'Zoo von vorn' : ritter ? 'Ritterburg nochmal' : 'Pirateninsel nochmal';
+    $('sieg-werte').innerHTML = [[w.muenzen, 'Münzen im Team-Schatz'], zoo ? ['8 + 8', 'Tiere zu Hause & satt'] : ritter ? ['6 / 6', 'Wappen & Zahnräder'] : ['3 / 3', 'Schätze gefunden'], [w.highFives, 'High-Fives'], [`${min}:${String(sek).padStart(2, '0')}`, 'Spielzeit']]
       .map(([zahl, text]) => `<div><b>${esc(zahl)}</b><span>${esc(text)}</span></div>`).join('');
     const pi = 1 - App.ich;
     $('sieg-info').textContent = `Was für ein Team – du und ${anzeigeName(App.profile[pi], pi)}! Ihr könnt beide weiterklicken.`;
     if (!this.cv) { this.cv = $('sieg-schluessel'); canvasGroesse(this.cv, 240, 130); }
-    Sound.musik(ritter ? 'burg' : 'strand');
+    Sound.musik(zoo ? 'zoo' : ritter ? 'burg' : 'strand');
   },
   schluesselZeichnen() {
     const c = this.cv.getContext('2d'), d = this.cv.width / 240, t = performance.now() / 1000;
@@ -10107,6 +11652,14 @@ const SiegAnzeige = {
     c.save(); c.rotate(t * 0.3); c.fillStyle = 'rgba(255,210,63,0.25)';           // Strahlenkranz
     for (let k = 0; k < 12; k++) { c.rotate(TAU / 12); c.beginPath(); c.moveTo(0, 0); c.lineTo(-12, -80); c.lineTo(12, -80); c.closePath(); c.fill(); }
     c.restore();
+    if (this.art === 'zooFortsetzung') {     // drei hüpfende Tiere statt des Schlüssels
+      [['ferkel', -82], ['ente', -4], ['lamm', 82]].forEach(([typ, x], k) => {
+        c.save(); c.translate(x, 30 - Math.abs(Math.sin(t * 4 + k)) * 14); c.scale(1.35, 1.35);
+        if (typ === 'ferkel') zeichneFerkel(c, 1, 1, t); else if (typ === 'ente') zeichneEnte(c, 1, 1, t, true); else zeichneLamm(c, -1, 1, t, false);
+        c.restore();
+      });
+      return;
+    }
     c.save(); c.rotate(Math.sin(t * 1.6) * 0.12); c.translate(-6, Math.sin(t * 2.2) * 4); zeichneSchluessel(c, 1.9); c.restore();
     const f = (t * 0.7) % 1;
     if (f < 0.3) { const g = Math.sin((f / 0.3) * Math.PI) * 12; c.fillStyle = '#fff'; sternPfad(c, 44, -22, g, g * 0.25, 0, 4); c.fill(); }
@@ -10138,21 +11691,30 @@ function fortschrittTextRitter(ab, cp, wappen, teile) {
   if (ab === 'drache') return `Spielzeugdrache (Phase ${String(cp).replace('drache', '') || 1})`;
   return cp === 'unten' ? 'Zugbrücke (ist schon unten)' : 'Zugbrücke';
 }
+function fortschrittTextZoo(ab, tiere, geliefert) {
+  if (ab === 'kueche') return `Futterküche (${geliefert} von 8 Tieren satt)`;
+  if (ab === 'eis') return 'Pinguin-Eisbahn – kommt bald!';
+  return `Streichelzoo (${tiere} von 8 Tieren zu Hause)`;
+}
 // Was die Spielkiste über den Spielstand (beim Host) wissen muss
 function kistenInfo() {
   const d = Spielstand.d, w = d.welt1;
-  return { schluessel: App.testOffen ? Math.max(1, d.schluessel | 0) : d.schluessel | 0, pirat: { ab: w.abschnitt, cp: w.checkpoint, schaetze: w.schaetze.length, geschafft: d.geschafft.includes('pirat'),
+  return { schluessel: App.testOffen ? Math.max(2, d.schluessel | 0) : d.schluessel | 0, pirat: { ab: w.abschnitt, cp: w.checkpoint, schaetze: w.schaetze.length, geschafft: d.geschafft.includes('pirat'),
     begonnen: w.muenzen.length > 0 || w.abschnitt !== 'strand' || w.checkpoint !== 'start' },
     ritter: { ab: d.welt2.abschnitt, cp: d.welt2.checkpoint, wappen: d.welt2.wappen.length, teile: d.welt2.teile.length, geschafft: d.geschafft.includes('ritter'),
-      begonnen: d.welt2.muenzen.length > 0 || d.welt2.abschnitt !== 'bruecke' || d.welt2.checkpoint !== 'start' || d.welt2.rast > 0 } };
+      begonnen: d.welt2.muenzen.length > 0 || d.welt2.abschnitt !== 'bruecke' || d.welt2.checkpoint !== 'start' || d.welt2.rast > 0 },
+    zoo: { ab: d.welt3.abschnitt, cp: d.welt3.checkpoint, tiere: d.welt3.tiere.length, geliefert: d.welt3.geliefert | 0, geschafft: d.geschafft.includes('zoo'),
+      begonnen: d.welt3.muenzen.length > 0 || d.welt3.tiere.length > 0 || d.welt3.abschnitt !== 'streichel' } };
 }
 function kistenInfoPruefen(i) {
-  const p = (i && i.pirat) || {}, r = (i && i.ritter) || {};
+  const p = (i && i.pirat) || {}, r = (i && i.ritter) || {}, zz = (i && i.zoo) || {};
   return { schluessel: Math.max(0, (i && i.schluessel) | 0), pirat: { ab: ['strand', 'schiff', 'insel', 'krake'].includes(p.ab) ? p.ab : 'strand',
     cp: String(p.cp || '').slice(0, 10), schaetze: clamp(p.schaetze | 0, 0, 3), geschafft: !!p.geschafft, begonnen: !!p.begonnen },
     ritter: { ab: ['bruecke', 'hof', 'turm', 'drache'].includes(r.ab) ? r.ab : 'bruecke', cp: String(r.cp || '').slice(0, 10), wappen: clamp(r.wappen | 0, 0, 3),
       teile: clamp(r.teile | 0, 0, 3),
-      geschafft: !!r.geschafft, begonnen: !!r.begonnen } };
+      geschafft: !!r.geschafft, begonnen: !!r.begonnen },
+    zoo: { ab: ['streichel', 'kueche', 'eis'].includes(zz.ab) ? zz.ab : 'streichel', cp: String(zz.cp || '').slice(0, 10), tiere: clamp(zz.tiere | 0, 0, 8),
+      geliefert: clamp(zz.geliefert | 0, 0, 8), geschafft: !!zz.geschafft, begonnen: !!zz.begonnen } };
 }
 const Kiste = {
   gebaut: false, faecher: {}, info: null, vollInfo: null,
@@ -10185,25 +11747,29 @@ const Kiste = {
         const r = info.ritter;
         f.info.innerHTML = (r.geschafft ? '<span class="abzeichen">🔑 Geschafft!</span> ' : '')
           + (r.begonnen ? `Weiter: <b>${esc(fortschrittTextRitter(r.ab, r.cp, r.wappen, r.teile))}</b>` : r.geschafft ? 'Nochmal spielen?' : '<span class="abzeichen offen">Neu!</span> Zugbrücke · Burghof · Turm · Drache');
+      } else if (w.id === 'zoo' && offen) {
+        const zz = info.zoo;
+        f.info.innerHTML = (zz.geschafft ? '<span class="abzeichen">🔑 Geschafft!</span> ' : '')
+          + (zz.begonnen ? `Weiter: <b>${esc(fortschrittTextZoo(zz.ab, zz.tiere, zz.geliefert))}</b>` : '<span class="abzeichen offen">Neu!</span> Streichelzoo · Futterküche · …');
       } else f.info.innerHTML = offen ? '<span class="abzeichen offen">Schloss offen</span> Kommt bald!' : '<span class="bald">Bald!</span>';
     }
     $('k-kiste-neu').hidden = !(App.rolle === 'host' && info.pirat.begonnen);
     $('k-kiste-neu2').hidden = !(App.rolle === 'host' && info.schluessel >= 1 && info.ritter.begonnen);
-    $('kiste-status').textContent = 'Klickt auf ein Fach – dann geht’s los!' + (App.testOffen && App.rolle === 'host' ? ' (Testmodus: Ritterburg offen)' : '');
+    $('k-kiste-neu3').hidden = !(App.rolle === 'host' && info.schluessel >= 2 && info.zoo.begonnen);
+    $('kiste-status').textContent = 'Klickt auf ein Fach – dann geht’s los!' + (App.testOffen && App.rolle === 'host' ? ' (Testmodus: Ritterburg und Zoo offen)' : '');
   },
   klick(id, b) {
     const ritterOffen = id === 'ritter' && this.info && this.info.schluessel >= 1;
-    if (id === 'zoo' && this.info && this.info.schluessel >= 2) {
-      Sound.spiele('klick'); UI.toast('Der Zoo ist schon aufgeschlossen – diese Welt kommt in einem der nächsten Updates!', 'gold'); return;
-    }
-    if (id !== 'pirat' && !ritterOffen) {
+    const zooOffen = id === 'zoo' && this.info && this.info.schluessel >= 2;
+    if (zooOffen && this.info.zoo.ab === 'eis') { Sound.spiele('schlossZu'); UI.toast(EIS_BALD, 'gold'); return; }
+    if (id !== 'pirat' && !ritterOffen && !zooOffen) {
       b.classList.remove('wackeln'); void b.offsetWidth; b.classList.add('wackeln');
       Sound.spiele('schlossZu');
       UI.toast('Dieses Fach ist noch verschlossen. Bald!');
       return;
     }
     Sound.spiele('klick');
-    if (App.rolle === 'host') { if (id === 'ritter') ritterburgStarten(); else pirateninselStarten(); }
+    if (App.rolle === 'host') { if (id === 'ritter') ritterburgStarten(); else if (id === 'zoo') zooStarten(); else pirateninselStarten(); }
     else { Netz.senden({ t: 'wunsch', w: id }); $('kiste-status').textContent = 'Gleich geht’s los …'; }
   },
   // Nach dem Sieg fliegt der goldene Schlüssel zum nächsten Fach und schließt es auf
@@ -10346,7 +11912,7 @@ function miniaturZeichnen(cv, id, offen) {
     }
   }
   if (!offen) { c.fillStyle = 'rgba(30,18,60,0.55)'; c.fillRect(0, 0, 220, 140); zeichneVorhaengeschloss(c, 110, 76, false); }
-  else if (id !== 'pirat' && id !== 'ritter') { c.fillStyle = 'rgba(30,18,60,0.28)'; c.fillRect(0, 0, 220, 140); zeichneVorhaengeschloss(c, 110, 76, true); }
+  else if (id !== 'pirat' && id !== 'ritter' && id !== 'zoo') { c.fillStyle = 'rgba(30,18,60,0.28)'; c.fillRect(0, 0, 220, 140); zeichneVorhaengeschloss(c, 110, 76, true); }
   c.restore();
 }
 function zeichneVorhaengeschloss(c, x, y, offen) {
@@ -10487,6 +12053,7 @@ function hostNachricht(d) {
       const sieg = App.phase === 'spiel' && Host.z && Host.z.phase === 'sieg';
       if (d.w === 'pirat' && App.phase === 'kiste') pirateninselStarten();
       else if (d.w === 'ritter' && App.phase === 'kiste') ritterburgStarten();
+      else if (d.w === 'zoo' && App.phase === 'kiste') zooStarten();
       else if (d.w === 'lobby' && App.phase === 'kiste') zurLobbyAusKiste();
       else if (d.w === 'kiste' && sieg) kisteOeffnen(Host.z.neuerSchluessel);
       else if (d.w === 'nochmal' && sieg) nochmalSpielen();
@@ -10660,9 +12227,10 @@ function introAbspielen() {
   setTimeout(() => { ov.classList.remove('aktiv'); App.introLaeuft = false; if (App.modus === 'spiel') titelkarteZeigen(App.abschnitt || 'strand'); }, 3800);
 }
 function titelkarteZeigen(ab) {
-  const ritter = ab === 'bruecke' || ab === 'hof' || ab === 'turm' || ab === 'drache';
-  $('titelkarte-band').textContent = ritter ? 'Fach 2 · Die Ritterburg' : 'Fach 1 · Die Pirateninsel';
-  $('titelkarte-unter').textContent = ROLLEN[ab] ? ROLLEN[ab].titel : ab === 'bruecke' ? 'Abschnitt 1: Die Zugbrücke' : 'Abschnitt 1: Der Strand';
+  const ritter = ab === 'bruecke' || ab === 'hof' || ab === 'turm' || ab === 'drache', zoo = ab === 'streichel' || ab === 'kueche';
+  $('titelkarte-band').textContent = zoo ? 'Fach 3 · Der Zoo' : ritter ? 'Fach 2 · Die Ritterburg' : 'Fach 1 · Die Pirateninsel';
+  $('titelkarte-unter').textContent = ROLLEN[ab] ? ROLLEN[ab].titel : ab === 'streichel' ? 'Abschnitt 1: Der Streichelzoo'
+    : ab === 'bruecke' ? 'Abschnitt 1: Die Zugbrücke' : 'Abschnitt 1: Der Strand';
   const k = $('titelkarte');
   k.classList.add('an');
   clearTimeout(k._t);
@@ -10746,6 +12314,9 @@ function oberflaecheVerdrahten() {
   });
   zweiKlick($('k-kiste-neu2'), 'Wirklich? (Münzen, Hüte & Schlüssel bleiben)', () => {
     Spielstand.weltNeu('ritter'); kisteOeffnen(false); UI.toast('Die Ritterburg beginnt wieder an der Zugbrücke.');
+  });
+  zweiKlick($('k-kiste-neu3'), 'Wirklich? (Münzen, Hüte & Schlüssel bleiben)', () => {
+    Spielstand.weltNeu('zoo'); kisteOeffnen(false); UI.toast('Der Zoo beginnt wieder im Streichelzoo.');
   });
   // lokale Tasten
   Eingabe.beiTaste('Escape', () => {
@@ -10851,6 +12422,7 @@ function bild() {
   else if (v.ab === 'hof') Kamera.folgenHof(v, dt);
   else if (v.ab === 'turm') Kamera.folgenTurm(v, dt);
   else if (v.ab === 'drache') Kamera.folgenDrache(v, dt);
+  else if (v.ab === 'kueche') Kamera.folgenKueche(v, dt);
   else Kamera.folgen(v, dt);
   Kamera.wackeln(t, dt);
   const schiff = mitSchiff(v.ab) ? v.schiff : null;
@@ -10871,6 +12443,7 @@ function bild() {
   else if (v.ab === 'bruecke' || v.ab === 'hof') ritterEffekteLokal(v, dt);
   else if (v.ab === 'turm') turmEffekteLokal(v, dt);
   else if (v.ab === 'drache') dracheEffekteLokal(v, dt);
+  else if (v.ab === 'streichel' || v.ab === 'kueche') zooEffekteLokal(v, dt);
   else if (Math.random() < dt * 5) Partikel.glut(1060, 1200);
   // Siegesfeier: Konfetti regnet von oben ins Bild
   if (v.phase === 'sieg' && Math.random() < dt * 2.5) { const p = Kamera.bildZuWelt(Math.random() * Kamera.breite, Kamera.hoehe * 0.15); Partikel.konfetti(p.x, p.y, 24); }
@@ -10895,7 +12468,7 @@ function bild() {
 function abschnittGewechselt(v) {
   const erster = App.abschnitt === null;
   App.abschnitt = v.ab; App.abschnittSeit = performance.now(); App.karteOffen = false;
-  Sound.musik({ strand: 'strand', schiff: 'schiff', insel: 'insel', krake: 'krake', bruecke: 'burg', hof: 'hof', turm: 'turm', drache: 'drache' }[v.ab] || 'strand');
+  Sound.musik({ strand: 'strand', schiff: 'schiff', insel: 'insel', krake: 'krake', bruecke: 'burg', hof: 'hof', turm: 'turm', drache: 'drache', streichel: 'zoo', kueche: 'kueche' }[v.ab] || 'strand');
   for (const a of Anim) Object.assign(a, neueAnim());
   Spuren.length = 0;
   if (!erster) Partikel.leeren();
@@ -10904,7 +12477,8 @@ function abschnittGewechselt(v) {
   else if (v.ab === 'hof') Kamera.folgenHof(v, 0, true);
   else if (v.ab === 'turm') Kamera.folgenTurm(v, 0, true);
   else if (v.ab === 'drache') Kamera.folgenDrache(v, 0, true);
-  else if (!erster || v.ab === 'insel' || v.ab === 'bruecke') { Kamera.x = (v.spieler[0].x + v.spieler[1].x) / 2; Kamera.y = (v.spieler[0].y + v.spieler[1].y) / 2; }
+  else if (v.ab === 'kueche') Kamera.folgenKueche(v, 0, true);
+  else if (!erster || v.ab === 'insel' || v.ab === 'bruecke' || v.ab === 'streichel') { Kamera.x = (v.spieler[0].x + v.spieler[1].x) / 2; Kamera.y = (v.spieler[0].y + v.spieler[1].y) / 2; }
   if (!App.introLaeuft) titelkarteZeigen(v.ab);
 }
 
@@ -10933,7 +12507,7 @@ function starten() {
   if (hashCode) { $('code-eingabe').value = hashCode; beitretenZeigen(); }
 }
 // Kleiner Zugang für die Fehlersuche in der Browser-Konsole
-window.Spielkiste = { App, Host, Gast, Netz, Spielstand, WELT, WELT_SEE, WELT_INSEL, WELT_KRAKE, WELT_BRUECKE, WELT_HOF, WELT_TURM, WELT_DRACHE, Kamera, KONFIG, Sound };
+window.Spielkiste = { App, Host, Gast, Netz, Spielstand, WELT, WELT_SEE, WELT_INSEL, WELT_KRAKE, WELT_BRUECKE, WELT_HOF, WELT_TURM, WELT_DRACHE, WELT_STREICHEL, WELT_KUECHE, Kamera, KONFIG, Sound };
 starten();
 </script>
 </body>

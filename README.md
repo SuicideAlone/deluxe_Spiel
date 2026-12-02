@@ -2,7 +2,7 @@
 
 Ein kleines Online-Koop-Abenteuer für genau zwei Spieler im Browser.
 
-Nachts wachen zwei Spielzeugfiguren in einer Spielkiste auf. Jedes Fach der Kiste ist eine eigene Themenwelt, und wer dort den goldenen Schlüssel findet, schließt das nächste Fach auf. Spielbar ist **Welt 1: die Pirateninsel** (etwa 15–20 Minuten) mit Strand, Schiffsfahrt, Schatzinsel und dem Kampf gegen die Riesenkrake. Ihr goldener Schlüssel öffnet **Welt 2: die Ritterburg** mit Zugbrücke, Burghof, Uhrwerk-Turm und dem Kampf gegen den Spielzeugdrachen. Der Schlüssel der Ritterburg schließt das Fach „Zoo“ auf; diese Welt kommt bald.
+Nachts wachen zwei Spielzeugfiguren in einer Spielkiste auf. Jedes Fach der Kiste ist eine eigene Themenwelt, und wer dort den goldenen Schlüssel findet, schließt das nächste Fach auf. Spielbar ist **Welt 1: die Pirateninsel** (etwa 15–20 Minuten) mit Strand, Schiffsfahrt, Schatzinsel und dem Kampf gegen die Riesenkrake. Ihr goldener Schlüssel öffnet **Welt 2: die Ritterburg** mit Zugbrücke, Burghof, Uhrwerk-Turm und dem Kampf gegen den Spielzeugdrachen. Der Schlüssel der Ritterburg schließt **Welt 3: den Zoo** auf. Davon sind die ersten beiden Abschnitte spielbar: der Streichelzoo und die Futterküche. Die Pinguin-Eisbahn und der Affenkönig kommen als Nächstes.
 
 **▶ Jetzt spielen: https://suicidealone.github.io/deluxe_Spiel/**
 
@@ -32,7 +32,9 @@ In der Ritterburg senkt sich die Zugbrücke nur, wenn beide gleichzeitig an je e
 
 Im Uhrwerk-Turm dreht der **Kurbler** mit A/D die große Kurbel. Beide Stege drehen sich mit, der rechte doppelt so weit und andersherum. Der **Läufer** fährt auf den Stegen mit und holt drei goldene Zahnräder. Auf der Turmspitze dreht der **Schild** den Schild mit der Maus gegen das Feuer des Drachen; dahinter ist es sicher. Die **Armbrust** zielt mit der Maus und schießt per Klick, E lädt nach. Treffer zählen nur, solange der Drache keucht und seine Brust leuchtet.
 
-Zum Ausprobieren ohne Schlüssel hängt die Person, die den Raum erstellt, `?test` an die Adresse (zum Beispiel https://suicidealone.github.io/deluxe_Spiel/?test). Dann ist die Ritterburg offen. Einen Schlüssel gibt es im Testmodus nur, wenn die Pirateninsel schon geschafft ist.
+Im Streichelzoo sind die Spielzeugtiere ausgebüxt. Sie laufen vor den Figuren weg, also treibt man sie am besten von zwei Seiten in ihre Gehege. Die Küken laufen ihrer Entenmama hinterher. In der Futterküche bleibt der **Koch** drinnen: E an einer Kiste nimmt Futter, E an der Durchreiche legt es ab, Möhren und Äpfel schneidet er am Brett (E halten). Der **Lieferant** nimmt das Futter an der Durchreiche und füttert damit an der Futterluke (E). Wer gerade Hunger hat, steht links in der Liste. Klaut der Waschbär etwas von der Durchreiche, verscheucht ihn der Lieferant oder der Gong in der Küche.
+
+Zum Ausprobieren ohne Schlüssel hängt die Person, die den Raum erstellt, `?test` an die Adresse (zum Beispiel https://suicidealone.github.io/deluxe_Spiel/?test). Dann sind die Ritterburg und der Zoo offen. Einen Schlüssel gibt es im Testmodus nur, wenn die Welt davor schon geschafft ist.
 
 ## Technik
 
